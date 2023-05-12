@@ -1,0 +1,38 @@
+body{
+    background-color: black;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    color: white;
+  }
+  h1{
+    font-size: 3rem;
+    margin: auto;
+    text-align: center;
+    /* margin-top: 5%; */
+  }
+  p{
+    font-size: 1.8rem;
+    max-width: 40rem;
+  }
+  .container{
+    margin-top: 0%;
+  }
+  .Home{
+    margin-top: 1%;
+  }
+  .center-left{
+    float: left;
+    margin-left: 10vw;
+    margin-top: 5rem;
+  }
+  .bigLogo{
+    float: right;
+    /* margin-top: 5%; */
+    margin-right: 10vw;
+
+  }
+  .button-container {
+    display: flex;
+    justify-content: center;
+  }
