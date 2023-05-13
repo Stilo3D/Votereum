@@ -4,5 +4,6 @@ export const API_URL =
 export const TITLE="VOTEREUM"
 export const PATHS = {
     Home: '/',
-    About: 'about'
+    About: '/about',
+    Logout: '/logout'
   }

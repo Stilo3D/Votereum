@@ -8,6 +8,7 @@ import { PATHS } from './utils/consts';
 import { BrowserRouter as Router, Routes, Route }
     from "react-router-dom";
 import NavBar from './Components/NavBar/NavBar';
+import Logout from './Pages/Logout/Logout';
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
@@ -19,6 +20,7 @@ root.render(
     <App />
       <Routes>
         <Route path={PATHS.Home} element={<Home/>}/>
+        <Route path={PATHS.Logout} element={<Logout/>}/>
         
       </Routes>
     </Router>

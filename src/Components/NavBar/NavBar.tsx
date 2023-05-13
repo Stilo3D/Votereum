@@ -10,7 +10,7 @@ const NavBar: React.FC<{}> = () => (
             <img src={Logo} alt="Logo" width="60" height="60" />
             <a className="HomeLink" href={PATHS.Home}>{TITLE}</a>
             {/* <Links/> */}
-            <a href={PATHS.About}>O nas</a>
+            {localStorage.getItem("address") !== null ? <Links/>: <a href={PATHS.About}>O nas</a>}
             {/* <Button text="Connect wallet"/> */}
         </div>
     </nav>
