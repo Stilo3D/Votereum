@@ -40,8 +40,11 @@ const Home = () => {
         })                                               
         updateWallet(accounts) 
         localStorage.setItem("address",wallet.accounts[0])
-        navigate(PATHS.About); 
+        //navigate(PATHS.About); 
         window.location.reload();                         
+    }
+    if(localStorage.getItem("address") !== null){  
+        navigate(PATHS.About); 
     }
     return (
         <div className="Home">
