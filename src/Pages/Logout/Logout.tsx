@@ -1,16 +1,12 @@
-import { PATHS } from "../../utils/consts";
+import { PATHS } from '../../utils/consts';
 
 const Logout = () => {
-    console.log(localStorage)
+    console.log(localStorage);
     localStorage.clear();
-    console.log(localStorage)
+    console.log(localStorage);
     //window.location.reload();
     window.location.href = PATHS.Home;
 
-    return(
-        <div>
-
-        </div>
-    );
-}
+    return <div></div>;
+};
 export default Logout;

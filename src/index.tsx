@@ -5,26 +5,24 @@ import App from './App';
 import reportWebVitals from './reportWebVitals';
 import Home from './Pages/Home/Home';
 import { PATHS } from './utils/consts';
-import { BrowserRouter as Router, Routes, Route }
-    from "react-router-dom";
+import { Route, BrowserRouter as Router, Routes } from 'react-router-dom';
 import NavBar from './Components/NavBar/NavBar';
 import Logout from './Pages/Logout/Logout';
 
 const root = ReactDOM.createRoot(
-  document.getElementById('root') as HTMLElement
+    document.getElementById('root') as HTMLElement
 );
 root.render(
-  <React.StrictMode>
-    <Router>
-    <NavBar/>
-    <App />
-      <Routes>
-        <Route path={PATHS.Home} element={<Home/>}/>
-        <Route path={PATHS.Logout} element={<Logout/>}/>
-        
-      </Routes>
-    </Router>
-  </React.StrictMode>
+    <React.StrictMode>
+        <Router>
+            <NavBar />
+            <App />
+            <Routes>
+                <Route path={PATHS.Home} element={<Home />} />
+                <Route path={PATHS.Logout} element={<Logout />} />
+            </Routes>
+        </Router>
+    </React.StrictMode>
 );
 
 // If you want to start measuring performance in your app, pass a function

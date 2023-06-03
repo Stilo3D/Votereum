@@ -1,7 +1,7 @@
-  nav{
+nav {
     padding: 1%;
-  }
-  a{
+}
+a {
     padding-left: 20px;
     margin-bottom: 0;
     font-size: 30px;
@@ -11,8 +11,8 @@
     background-color: transparent;
     border: none;
     cursor: pointer;
-  }
-  .HomeLink{
+}
+.HomeLink {
     padding: 0.5rem;
     margin-bottom: 0;
     font-size: 2rem;
@@ -22,8 +22,8 @@
     background-color: transparent;
     border: none;
     cursor: pointer;
-  }
-  .Logo{
+}
+.Logo {
     display: flex;
     align-items: center;
-  }
+}

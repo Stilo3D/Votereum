@@ -1,11 +1,11 @@
 {
-  "Version": 1,
-  "Hash": "u5k4Y4CGiT8qyg4WlQmBDLf8V9BuRFjyaXnlRdTcJaw=",
-  "Source": "Voterum",
-  "BasePath": "_content/Voterum",
-  "Mode": "Default",
-  "ManifestType": "Build",
-  "ReferencedProjectsConfiguration": [],
-  "DiscoveryPatterns": [],
-  "Assets": []
+    "Version": 1,
+    "Hash": "u5k4Y4CGiT8qyg4WlQmBDLf8V9BuRFjyaXnlRdTcJaw=",
+    "Source": "Voterum",
+    "BasePath": "_content/Voterum",
+    "Mode": "Default",
+    "ManifestType": "Build",
+    "ReferencedProjectsConfiguration": [],
+    "DiscoveryPatterns": [],
+    "Assets": []
 }
