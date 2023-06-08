@@ -41,7 +41,7 @@ using (var scope = app.Services.CreateScope())
 
         if (!dbContext.Users.Any())
         {
-            var newUser=new User("012345678901","Admin","Admin","admin@gmail,com","123456789","Admin123#");
+            var newUser=new User("012345678901","Admin","Admin","admin@gmail.com","123456789","Admin123#","Admin");
             newUser.PasswordHash();
             dbContext.Add(newUser);
             dbContext.SaveChanges();

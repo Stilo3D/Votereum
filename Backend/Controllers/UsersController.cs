@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using Voterum.Data;
 using Voterum.Models;
 
@@ -25,21 +26,49 @@ namespace Voterum.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<User>>> GetUsers()
         {
-          if (_context.Users == null)
-          {
-              return NotFound();
-          }
+            if (_context.Users == null)
+            {
+                return NotFound();
+            }
             return await _context.Users.ToListAsync();
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<User>> Login([FromForm] UserLogin user)
+        {
+            if (ModelState.IsValid)
+            {
+                var hasher = new PasswordHasher<User>();
+                var userDB = await _context.Users.FirstOrDefaultAsync(u => u.Email.Equals(user.Email));
+
+                if (userDB == null)
+                {
+                    return Unauthorized("Invalid email or password");
+                }
+
+                var passwordValid = hasher.VerifyHashedPassword(null, userDB.Password, user.Password) == PasswordVerificationResult.Success;
+
+                if (!passwordValid)
+                {
+                    return Unauthorized("Invalid email or password");
+                }
+
+                return Ok("Login successful. You have "+userDB.Role+" rights");
+            }
+            else
+            {
+                return BadRequest();
+            }
         }
 
         // GET: api/Users/5
         [HttpGet("{id}")]
         public async Task<ActionResult<User>> GetUser(string id)
         {
-          if (_context.Users == null)
-          {
-              return NotFound();
-          }
+            if (_context.Users == null)
+            {
+                return NotFound();
+            }
             var user = await _context.Users.FindAsync(id);
 
             if (user == null)
@@ -81,34 +110,34 @@ namespace Voterum.Controllers
             return NoContent();
         }
 
-        // POST: api/Users
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        [HttpPost]
-        public async Task<ActionResult<User>> PostUser(User user)
-        {
-          if (_context.Users == null)
-          {
-              return Problem("Entity set 'VoterumContext.Users'  is null.");
-          }
-            _context.Users.Add(user);
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateException)
-            {
-                if (UserExists(user.Pesel))
-                {
-                    return Conflict();
-                }
-                else
-                {
-                    throw;
-                }
-            }
+        //// POST: api/Users
+        //// To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        //[HttpPost]
+        //public async Task<ActionResult<User>> PostUser(User user)
+        //{
+        //    if (_context.Users == null)
+        //    {
+        //        return Problem("Entity set 'VoterumContext.Users'  is null.");
+        //    }
+        //    _context.Users.Add(user);
+        //    try
+        //    {
+        //        await _context.SaveChangesAsync();
+        //    }
+        //    catch (DbUpdateException)
+        //    {
+        //        if (UserExists(user.Pesel))
+        //        {
+        //            return Conflict();
+        //        }
+        //        else
+        //        {
+        //            throw;
+        //        }
+        //    }
 
-            return CreatedAtAction("GetUser", new { id = user.Pesel }, user);
-        }
+        //    return CreatedAtAction("GetUser", new { id = user.Pesel }, user);
+        //}
 
         // DELETE: api/Users/5
         [HttpDelete("{id}")]

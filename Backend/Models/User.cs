@@ -25,9 +25,12 @@ namespace Voterum.Models
         public string Password { get; set; }
 
         [Required]
+        public string Role { get; set; }
+
+        [Required]
         public bool IsVerified { get; set; }
 
-        public User(string pesel, string name,string surname, string email, string phone, string password, bool IsVerified = false)
+        public User(string pesel, string name,string surname, string email, string phone, string password,string role, bool IsVerified = false)
         {
             Pesel = pesel;
             Name = name;
@@ -35,6 +38,7 @@ namespace Voterum.Models
             Email = email;
             Phone = phone;
             Password = password;
+            Role = role;
             IsVerified = IsVerified;
         }
 
