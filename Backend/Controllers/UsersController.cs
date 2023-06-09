@@ -43,14 +43,14 @@ namespace Voterum.Controllers
 
                 if (userDB == null)
                 {
-                    return Unauthorized("Invalid email or password");
+                    return Unauthorized("Błędny email lub hasło");
                 }
 
                 var passwordValid = hasher.VerifyHashedPassword(null, userDB.Password, user.Password) == PasswordVerificationResult.Success;
 
                 if (!passwordValid)
                 {
-                    return Unauthorized("Invalid email or password");
+                    return Unauthorized("Błędny email lub hasło");
                 }
 
                 return Ok("Login successful. You have "+userDB.Role+" rights");
