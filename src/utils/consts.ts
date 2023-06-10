@@ -8,15 +8,17 @@ export const TITLE = "VOTEREUM";
 
 export const PATHS = {
   Home: "/",
-  About: "/about",
-  General: "/general",
-  Votes: "/votes",
-  Login: "/login",
-  Logout: "/logout",
+  About: "/About",
+  General: "/General",
+  Votes: "/Votes",
+  Login: "/Login",
+  Register: "/Register",
+  Logout: "/Logout",
 };
 
 export const ENDPOINTS={
-  Login: "/Users"
+  Login: "/Users/Login",
+  Register: "/Users/Register",
 }
 
 export const LOCAL_STORAGE = {

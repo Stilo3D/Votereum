@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Identity;
+using System.Text.Json.Serialization;
+using Swashbuckle.AspNetCore.Annotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Voterum.Models
 {
@@ -19,27 +21,38 @@ namespace Voterum.Models
         public string Email { get; set; }
 
         [Required]
-        public string Phone { get; set; }
-
-        [Required]
+        [SwaggerSchema(Format = "password")]
+        [JsonIgnore]
         public string Password { get; set; }
 
         [Required]
-        public string Role { get; set; }
+        [NotMapped]
+        [SwaggerSchema(Format = "password")]
+        [JsonIgnore]
+        public string Repassword { get; set; }
 
-        [Required]
         public bool IsVerified { get; set; }
 
-        public User(string pesel, string name,string surname, string email, string phone, string password,string role, bool IsVerified = false)
+        [Required]
+        public string IDCardNumber { get; set; }
+
+        [Required]
+        public int RoleId { get; set; }
+        public Role? Role { get; set; }
+        public User()
+        {
+
+        }
+        public User(string pesel, string name,string surname, string email, string password,string IDCardNumber,int RoleId, bool IsVerified = false)
         {
             Pesel = pesel;
             Name = name;
             Surname = surname;
             Email = email;
-            Phone = phone;
             Password = password;
-            Role = role;
-            IsVerified = IsVerified;
+            this.RoleId = RoleId;
+            this.IDCardNumber = IDCardNumber;
+            this.IsVerified = IsVerified;
         }
 
         public bool VerifyLogin(string email, string password)

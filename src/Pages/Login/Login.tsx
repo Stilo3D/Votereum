@@ -64,9 +64,7 @@ const Login = () => {
   const { errors } = state;
   return (
     <div className="login-container">
-      <br />
       <h1>Zaloguj się</h1>
-      <br />
       <form onSubmit={handleSubmit} id={form}>
         <div className="email">
           <label htmlFor="email">Email:</label>

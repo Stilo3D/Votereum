@@ -5,10 +5,11 @@ import axiosAuth from "../Setup/axios/AuthInstance";
 import { AxiosError } from "axios";
 import { ENDPOINTS, LOCAL_STORAGE, PATHS } from "../utils/consts";
 import { Buffer } from "buffer";
+import { IRegister } from "../Models/IRegister";
 
 const useAuth = () => {
   const navigate = useNavigate();
-
+  const formData = new FormData();
   const Login = async (data: ILogin): Promise<IServerResponse> => {
     try {
       const basicAuth =
@@ -17,7 +18,6 @@ const useAuth = () => {
           "base64"
         );
 
-      const formData = new FormData();
       formData.append("Email", data.email);
       formData.append("Password", data.password);
 
@@ -30,8 +30,10 @@ const useAuth = () => {
       return { succeed: true };
     } catch (error) {
       const axiosError = error as AxiosError;
+
       if (axiosError.response !== undefined)
         console.log(axiosError.response.data);
+
       return {
         succeed: false,
         errorMessage:
@@ -41,9 +43,40 @@ const useAuth = () => {
       };
     }
   };
+  const Register = async (data: IRegister): Promise<IServerResponse> => {
+    try {
+      formData.append("Pesel", data.pesel);
+      formData.append("Name", data.name);
+      formData.append("Surname", data.surname);
+      formData.append("Email", data.email);
+      formData.append("Password", data.password);
+      formData.append("RePassword", data.confPassword);
+      formData.append("IDCardNumber", data.IDCardNr);
+      console.log(data)
+      await axiosAuth.post(ENDPOINTS.Register,formData);
 
+      navigate(PATHS.Login);
+      localStorage.setItem(LOCAL_STORAGE.registered, "registered");
+
+      return { succeed: true };
+    } catch (error) {
+      const axiosError = error as AxiosError;
+
+      if (axiosError.response !== undefined)
+        console.log(axiosError.response.data);
+
+      return {
+        succeed: false,
+        errorMessage:
+          axiosError.response !== undefined
+            ? axiosError.response.data
+            : "Wystapił błąd",
+      };
+    }
+  };
   return {
     Login,
+    Register,
   };
 };
 

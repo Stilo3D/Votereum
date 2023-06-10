@@ -46,12 +46,29 @@ using (var scope = app.Services.CreateScope())
     {
         var dbContext = services.GetRequiredService<VoterumContext>();
         dbContext.Database.EnsureCreated();
-
-        if (!dbContext.Users.Any())
+        if (!dbContext.Roles.Any())
         {
-            var newUser=new User("012345678901","Admin","Admin","admin@gmail.com","123456789","Admin123#","Admin");
+            dbContext.Roles.Add(new Role("Owner"));
+            dbContext.Roles.Add(new Role("Admin"));
+            dbContext.Roles.Add(new Role("Envoy"));
+            dbContext.Roles.Add(new Role("User"));
+
+            dbContext.SaveChanges();
+        }
+        if (!dbContext.Users.Any() && dbContext.Roles.Any())
+        {
+            var newUser = new User("012345678901", "Owner", "Owner", "owner@voterum.com", "Owner123#", "OWN 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Owner")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Owner").Id: 4, true);
+            var newUser1 = new User("123456789012", "Admin", "Admin", "admin@voterum.com", "Admin123#", "ADM 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id : 4, true);
+            var newUser2 = new User("234567890123", "Envoy1", "Envoy1", "envoy1@sejmRP.com", "Envoy123#", "ENV 456456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4);
+
             newUser.PasswordHash();
+            newUser1.PasswordHash();
+            newUser2.PasswordHash();
+
             dbContext.Add(newUser);
+            dbContext.Add(newUser1);
+            dbContext.Add(newUser2);
+
             dbContext.SaveChanges();
         }
     }

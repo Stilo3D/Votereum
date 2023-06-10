@@ -13,22 +13,17 @@
   animation-name: fade-in;
   animation-duration: 1s;
   animation-timing-function: ease-in-out;
-}
-.email {
-  font-size: 2rem;
-}
-
-.password {
   font-size: 2rem;
 }
 
 .submitButton {
   font-size: 1.5rem;
-  margin-top: 10px;
+  margin-top: 30px;
 }
 
 h1 {
-  margin-top: 0;
+  margin: 5%;
+  padding: 5%;
   font-size: 3rem;
 }
 
@@ -37,13 +32,14 @@ form {
     flex-direction: column;
   }
 
-input {
-  margin-bottom: 10px;
-  padding: 10px;
-  width: 100%;
-  font-size: 1.5rem;
-  box-sizing: border-box;
-  border-radius: 5px;
-  border: 1px solid #ccc;
-}
+  input {
+    margin-top: 15px;
+    margin-bottom: 15px;
+    padding: 15px;
+    width: 100%;
+    font-size: 1.5rem;
+    box-sizing: border-box;
+    border-radius: 15px;
+    border: 1px solid #ccc;
+  }
 

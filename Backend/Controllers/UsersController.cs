@@ -33,17 +33,20 @@ namespace Voterum.Controllers
             return await _context.Users.ToListAsync();
         }
 
-        [HttpPost]
+        [HttpPost("Login")]
         public async Task<ActionResult<User>> Login([FromForm] UserLogin user)
         {
             if (ModelState.IsValid)
             {
                 var hasher = new PasswordHasher<User>();
                 var userDB = await _context.Users.FirstOrDefaultAsync(u => u.Email.Equals(user.Email));
-
                 if (userDB == null)
                 {
                     return Unauthorized("Błędny email lub hasło");
+                }
+                if (userDB.IsVerified == false)
+                {
+                    return Unauthorized("Konto jest nieaktywne");
                 }
 
                 var passwordValid = hasher.VerifyHashedPassword(null, userDB.Password, user.Password) == PasswordVerificationResult.Success;
@@ -53,12 +56,44 @@ namespace Voterum.Controllers
                     return Unauthorized("Błędny email lub hasło");
                 }
 
-                return Ok("Login successful. You have "+userDB.Role+" rights");
+                return Ok("Login successful. You have " + userDB.Role + " rights");
             }
             else
             {
                 return BadRequest();
             }
+        }
+
+
+        //// POST: api/Users/Register
+        //// To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        [HttpPost("Register")]
+        public async Task<ActionResult<User>> PostUser([FromForm] User user)
+        {
+
+            if (ModelState.IsValid)
+            {
+                user.Password = user.PasswordHash();
+
+                if (UserExists(user.Pesel))
+                {
+                    return Conflict();
+                }
+                user.IsVerified = true;
+                user.Role = _context.Roles.FirstOrDefault(r => r.RoleName.Equals("User"));
+
+                _context.Users.Add(user);
+                await _context.SaveChangesAsync();
+
+                return Ok("Register successful");
+            }
+            else
+            {
+                return BadRequest();
+            }
+
+
+
         }
 
         // GET: api/Users/5
@@ -110,34 +145,6 @@ namespace Voterum.Controllers
             return NoContent();
         }
 
-        //// POST: api/Users
-        //// To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        //[HttpPost]
-        //public async Task<ActionResult<User>> PostUser(User user)
-        //{
-        //    if (_context.Users == null)
-        //    {
-        //        return Problem("Entity set 'VoterumContext.Users'  is null.");
-        //    }
-        //    _context.Users.Add(user);
-        //    try
-        //    {
-        //        await _context.SaveChangesAsync();
-        //    }
-        //    catch (DbUpdateException)
-        //    {
-        //        if (UserExists(user.Pesel))
-        //        {
-        //            return Conflict();
-        //        }
-        //        else
-        //        {
-        //            throw;
-        //        }
-        //    }
-
-        //    return CreatedAtAction("GetUser", new { id = user.Pesel }, user);
-        //}
 
         // DELETE: api/Users/5
         [HttpDelete("{id}")]
