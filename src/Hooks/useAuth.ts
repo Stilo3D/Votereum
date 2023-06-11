@@ -14,10 +14,10 @@ const useAuth = () => {
   const Login = async (data: ILogin): Promise<IServerResponse> => {
     const forms= {Email: data.email, Password: data.password};
     try {
-      for(const prop in forms){
-        console.log(forms);
-        //formData.append(prop,forms[prop]);
-      }
+      // for(const prop in forms){
+      //   console.log(forms);
+      //   //formData.append(prop,forms[prop]);
+      // }
       const basicAuth =
         "Basic " +
         Buffer.from(data.email + ":" + data.password, "utf8").toString(
