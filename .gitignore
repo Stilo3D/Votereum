@@ -725,6 +725,7 @@ tags
 
 # Built Visual Studio Code Extensions
 *.vsix
+.vs
 
 #################### Windows.gitignore ####################
 
