@@ -10,8 +10,14 @@ import { IRegister } from "../Models/IRegister";
 const useAuth = () => {
   const navigate = useNavigate();
   const formData = new FormData();
+  
   const Login = async (data: ILogin): Promise<IServerResponse> => {
+    const forms= {Email: data.email, Password: data.password};
     try {
+      for(const prop in forms){
+        console.log(forms);
+        //formData.append(prop,forms[prop]);
+      }
       const basicAuth =
         "Basic " +
         Buffer.from(data.email + ":" + data.password, "utf8").toString(
@@ -44,7 +50,12 @@ const useAuth = () => {
     }
   };
   const Register = async (data: IRegister): Promise<IServerResponse> => {
+    const forms= {"Pesel": data.pesel,"Name":data.name,"Surname": data.surname,"Email": data.email,"Password": data.password,"RePassword":data.confPassword,"IDCardNumber":data.IDCardNr}
     try {
+      // for(const prop in forms){
+      //   console.log(prop);
+      //   //formData.append(prop,forms[prop]);
+      // }
       formData.append("Pesel", data.pesel);
       formData.append("Name", data.name);
       formData.append("Surname", data.surname);

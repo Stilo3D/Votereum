@@ -1,12 +1,10 @@
-import { useState } from "react";
+import { ChangeEvent, FormEvent, useState } from "react";
 import Button from "../../Components/Button/Button";
 import useAuth from "../../Hooks/useAuth";
 import { RegisterState } from "../../Models/RegisterState";
 import { PATHS } from "../../utils/consts";
 import "./Register.css";
-const Regex = RegExp(
-  /^\s?[A-Z0–9]+[A-Z0–9._+-]{0,}@[A-Z0–9._+-]+\.[A-Z0–9]{2,4}\s?$/i
-);
+import { Regex } from "../../Models/Regex";
 
 export const Register = () => {
   const form = "registerForm";
@@ -32,7 +30,7 @@ export const Register = () => {
   const [state, setState] = useState(initialState);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleChange = (event: any) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     event.preventDefault();
     const { name, value } = event.target;
     const errors = { ...state.errors };
@@ -69,7 +67,7 @@ export const Register = () => {
   };
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleSubmit = async (event: any) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     let validity = true;
 
@@ -77,17 +75,10 @@ export const Register = () => {
       val.length > 0 ? (validity = false) : null
     );
     if (validity) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { pesel, name, surname, email, password, confPassword, IDCardNr } =
         state;
-      const response = await Register({
-        pesel,
-        name,
-        surname,
-        email,
-        password,
-        confPassword,
-        IDCardNr,
-      });
+      const response = await Register(state);
       if (response.errorMessage) {
         errors.confPassword = response.errorMessage;
         setState({ ...state, errors });
