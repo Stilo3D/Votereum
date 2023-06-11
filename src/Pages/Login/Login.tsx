@@ -2,12 +2,11 @@ import { useNavigate } from "react-router-dom";
 import Button from "../../Components/Button/Button";
 import { LoginState } from "../../Models/LoginState";
 import './Login.css'
-import { useState } from "react";
+import { ChangeEvent, FormEvent, useState } from "react";
 import useAuth from "../../Hooks/useAuth";
 import { PATHS } from "../../utils/consts";
-const Regex = RegExp(
-  /^\s?[A-Z0–9]+[A-Z0–9._+-]{0,}@[A-Z0–9._+-]+\.[A-Z0–9]{2,4}\s?$/i
-);
+import { Regex } from "../../Models/Regex";
+
 const Login = () => {
   const form = "loginForm";
   const initialState: LoginState = {
@@ -23,7 +22,7 @@ const Login = () => {
   const navigate = useNavigate();
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleChange = (event: any) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     event.preventDefault();
     const { name, value } = event.target;
     const errors = { ...state.errors };
@@ -42,7 +41,7 @@ const Login = () => {
     setState({ ...state, errors, [name]: value });
   };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleSubmit = async (event: any) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     let validity = true;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -50,8 +49,9 @@ const Login = () => {
       val.length > 0 ? (validity = false) : null
     );
     if (validity) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { email, password } = state;
-      const response = await Login({ email, password });
+      const response = await Login(state);
 
       if (response.errorMessage) {
         errors.password = response.errorMessage;
