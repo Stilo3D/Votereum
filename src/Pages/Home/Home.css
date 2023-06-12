@@ -15,6 +15,12 @@ body{
     font-size: 1.8rem;
     max-width: 40rem;
   }
+  .dialog{
+    margin: 0 auto;
+    width: 500px;
+    height: 500px;
+    background-color: aliceblue;
+  }
   .container{
     margin-top: 0%;
   }

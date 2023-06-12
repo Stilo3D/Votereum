@@ -1,9 +1,12 @@
 import React from "react";
 import './Links.css';
+import { PATHS } from "../../utils/consts";
 
 const Links: React.FC<{}> = () => (
     <div className="Links">
-        <a href='/voting'>Głosowania</a>
+        <a href={PATHS.Votes}>Głosowania</a>
+        <a href={PATHS.About}>O nas</a>
+        <a href={PATHS.Logout}>Wyloguj</a>
     </div>
 )
 

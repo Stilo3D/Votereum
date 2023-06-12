@@ -1,7 +1,7 @@
 import React from "react";
 import './NavBar.css';
 import Logo from  '../../Assets/Votereum.png';
-import { PATHS, TITLE } from "../../utils/consts";
+import { LOCAL_STORAGE, PATHS, TITLE } from "../../utils/consts";
 import Links from "../Links/Links";
 
 const NavBar: React.FC<{}> = () => (
@@ -10,7 +10,7 @@ const NavBar: React.FC<{}> = () => (
             <img src={Logo} alt="Logo" width="60" height="60" />
             <a className="HomeLink" href={PATHS.Home}>{TITLE}</a>
             {/* <Links/> */}
-            <a href={PATHS.About}>O nas</a>
+            {localStorage.getItem(LOCAL_STORAGE.loggedIn) !== null ? <Links/>: <><a href={PATHS.Register}>Zarejestruj się</a><a href={PATHS.About}>O nas</a></>}
             {/* <Button text="Connect wallet"/> */}
         </div>
     </nav>
