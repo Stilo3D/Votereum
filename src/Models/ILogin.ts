@@ -1,4 +1,4 @@
 export interface ILogin {
-    password: string;
-    email: string;
+    Email: string;
+    Password: string;
 }

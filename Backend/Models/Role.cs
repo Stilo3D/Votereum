@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 
-namespace Voterum.Models
+namespace Votereum.Models
 {
     public class Role
     {

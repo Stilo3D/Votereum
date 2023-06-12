@@ -1,12 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Voterum.Models;
+using Votereum.Models;
 
-namespace Voterum.Data
+namespace Votereum.Data
 {
-    public class VoterumContext : DbContext
+    public class VotereumContext : DbContext
     {
 
-        public VoterumContext(DbContextOptions<VoterumContext> options)
+        public VotereumContext(DbContextOptions<VotereumContext> options)
             : base(options)
         {
 

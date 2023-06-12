@@ -11129,11 +11129,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\Projects\\Voterum\\Backend\\Voterum.csproj",
-      "projectName": "Voterum",
-      "projectPath": "D:\\Projects\\Voterum\\Backend\\Voterum.csproj",
+      "projectUniqueName": "D:\\Projects\\Votereum\\Backend\\Votereum.csproj",
+      "projectName": "Votereum",
+      "projectPath": "D:\\Projects\\Votereum\\Backend\\Votereum.csproj",
       "packagesPath": "C:\\Users\\przem\\.nuget\\packages\\",
-      "outputPath": "D:\\Projects\\Voterum\\Backend\\obj\\",
+      "outputPath": "D:\\Projects\\Votereum\\Backend\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",

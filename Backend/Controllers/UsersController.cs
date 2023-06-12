@@ -6,18 +6,18 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
-using Voterum.Data;
-using Voterum.Models;
+using Votereum.Data;
+using Votereum.Models;
 
-namespace Voterum.Controllers
+namespace Votereum.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
     public class UsersController : ControllerBase
     {
-        private readonly VoterumContext _context;
+        private readonly VotereumContext _context;
 
-        public UsersController(VoterumContext context)
+        public UsersController(VotereumContext context)
         {
             _context = context;
         }

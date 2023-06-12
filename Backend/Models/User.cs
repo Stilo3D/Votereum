@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 using Swashbuckle.AspNetCore.Annotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Voterum.Models
+namespace Votereum.Models
 {
     public class User
     {

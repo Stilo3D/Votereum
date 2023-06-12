@@ -10,11 +10,11 @@ import { Regex } from "../../Models/Regex";
 const Login = () => {
   const form = "loginForm";
   const initialState: LoginState = {
-    email: "",
-    password: "",
+    Email: "",
+    Password: "",
     errors: {
-      email: "",
-      password: "",
+      Email: "",
+      Password: "",
     },
   };
   const { Login } = useAuth();
@@ -28,11 +28,11 @@ const Login = () => {
     const errors = { ...state.errors };
 
     switch (name) {
-      case "email":
-        errors.email = Regex.test(value) ? "" : "Email jest nieprawidłowy!";
+      case "Email":
+        errors.Email = Regex.test(value) ? "" : "Email jest nieprawidłowy!";
         break;
-      case "password":
-        errors.password =
+      case "Password":
+        errors.Password =
           value.length < 8 ? "Hasło musi mieć długość minimum 8 znaków!" : "";
         break;
       default:
@@ -50,11 +50,11 @@ const Login = () => {
     );
     if (validity) {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { email, password } = state;
+      const { Email, Password } = state;
       const response = await Login(state);
 
       if (response.errorMessage) {
-        errors.password = response.errorMessage;
+        errors.Password = response.errorMessage;
         setState({ ...state, errors });
       }
       //window.location.reload();
@@ -66,18 +66,18 @@ const Login = () => {
     <div className="login-container">
       <h1>Zaloguj się</h1>
       <form onSubmit={handleSubmit} id={form}>
-        <div className="email">
-          <label htmlFor="email">Email:</label>
-          <input type="email" name="email" onChange={handleChange} />
-          {errors.email.length > 0 && (
-            <span style={{ color: "red" }}>{errors.email}</span>
+        <div className="Email">
+          <label htmlFor="Email">Email:</label>
+          <input type="email" name="Email" onChange={handleChange} />
+          {errors.Email.length > 0 && (
+            <span style={{ color: "red" }}>{errors.Email}</span>
           )}
         </div>
-        <div className="password">
-          <label htmlFor="password">Hasło:</label>
-          <input type="password" name="password" onChange={handleChange} />
-          {errors.password.length > 0 && (
-            <span style={{ color: "red" }}>{errors.password}</span>
+        <div className="Password">
+          <label htmlFor="Password">Hasło:</label>
+          <input type="password" name="Password" onChange={handleChange} />
+          {errors.Password.length > 0 && (
+            <span style={{ color: "red" }}>{errors.Password}</span>
           )}
         </div>
         <Button text="Zaloguj się" form={form} className="submitButton" />

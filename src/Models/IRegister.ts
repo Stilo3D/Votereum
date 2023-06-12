@@ -1,9 +1,9 @@
 export interface IRegister {
-    pesel: string;
-    name: string;
-    surname: string;
-    email: string;
-    password: string;
-    confPassword: string;
-    IDCardNr: string;
+    Pesel: string;
+    Name: string;
+    Surname: string;
+    Email: string;
+    Password: string;
+    RePassword: string;
+    IDCardNumber: string;
 }

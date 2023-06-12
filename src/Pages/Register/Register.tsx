@@ -9,21 +9,21 @@ import { Regex } from "../../Models/Regex";
 export const Register = () => {
   const form = "registerForm";
   const initialState: RegisterState = {
-    pesel: "",
-    name: "",
-    surname: "",
-    email: "",
-    password: "",
-    confPassword: "",
-    IDCardNr: "",
+    Pesel: "",
+    Name: "",
+    Surname: "",
+    Email: "",
+    Password: "",
+    RePassword: "",
+    IDCardNumber: "",
     errors: {
-      pesel: "",
-      name: "",
-      surname: "",
-      email: "",
-      password: "",
-      confPassword: "",
-      IDCardNr: "",
+      Pesel: "",
+      Name: "",
+      Surname: "",
+      Email: "",
+      Password: "",
+      RePassword: "",
+      IDCardNumber: "",
     },
   };
   const { Register } = useAuth();
@@ -36,29 +36,29 @@ export const Register = () => {
     const errors = { ...state.errors };
 
     switch (name) {
-      case "pesel":
-        errors.pesel = "";
+      case "Pesel":
+        errors.Pesel = "";
         break;
-      case "name":
-        errors.name = value.length < 3 ? "Imie musi mieć minimum 3 znaki!" : "";
+      case "Name":
+        errors.Name = value.length < 3 ? "Imie musi mieć minimum 3 znaki!" : "";
         break;
-      case "surname":
-        errors.surname =
+      case "Surname":
+        errors.Surname =
           value.length < 3 ? "Nazwisko musi mieć minimum 3 znaki!" : "";
         break;
-      case "email":
-        errors.email = Regex.test(value) ? "" : "Email jest nieprawidłowy!";
+      case "Email":
+        errors.Email = Regex.test(value) ? "" : "Email jest nieprawidłowy!";
         break;
-      case "password":
-        errors.password =
+      case "Password":
+        errors.Password =
           value.length < 8 ? "Hasło musi mieć długość minimum 8 znaków!" : "";
         break;
-      case "confPassword":
-        errors.confPassword =
+      case "RePassword":
+        errors.RePassword =
           value.length < 8 ? "Hasło musi mieć długość minimum 8 znaków!" : "";
         break;
       case "IDCardNr":
-        errors.IDCardNr = "";
+        errors.IDCardNumber = "";
         break;
       default:
         break;
@@ -76,11 +76,11 @@ export const Register = () => {
     );
     if (validity) {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { pesel, name, surname, email, password, confPassword, IDCardNr } =
+      const { Pesel, Name, Surname, Email, Password, RePassword, IDCardNumber } =
         state;
       const response = await Register(state);
       if (response.errorMessage) {
-        errors.confPassword = response.errorMessage;
+        errors.RePassword = response.errorMessage;
         setState({ ...state, errors });
       }
     }
@@ -91,53 +91,53 @@ export const Register = () => {
     <div className="register-container">
       <h1>Zarejestruj się</h1>
       <form onSubmit={handleSubmit} id={form}>
-        <div className="pesel">
-          <label htmlFor="pesel">Pesel:</label>
-          <input type="text" name="pesel" onChange={handleChange} />
-          {errors.pesel.length > 0 && (
-            <span style={{ color: "red" }}>{errors.pesel}</span>
+        <div className="Pesel">
+          <label htmlFor="Pesel">Pesel:</label>
+          <input type="text" name="Pesel" onChange={handleChange} />
+          {errors.Pesel.length > 0 && (
+            <span style={{ color: "red" }}>{errors.Pesel}</span>
           )}
         </div>
-        <div className="name">
+        <div className="Name">
           <label htmlFor="name">Imię:</label>
-          <input type="text" name="name" onChange={handleChange} />
-          {errors.name.length > 0 && (
-            <span style={{ color: "red" }}>{errors.name}</span>
+          <input type="text" name="Name" onChange={handleChange} />
+          {errors.Name.length > 0 && (
+            <span style={{ color: "red" }}>{errors.Name}</span>
           )}
         </div>
-        <div className="surname">
-          <label htmlFor="surname">Nazwisko:</label>
-          <input type="text" name="surname" onChange={handleChange} />
-          {errors.surname.length > 0 && (
-            <span style={{ color: "red" }}>{errors.surname}</span>
+        <div className="Surname">
+          <label htmlFor="Surname">Nazwisko:</label>
+          <input type="text" name="Surname" onChange={handleChange} />
+          {errors.Surname.length > 0 && (
+            <span style={{ color: "red" }}>{errors.Surname}</span>
           )}
         </div>
-        <div className="email">
-          <label htmlFor="email">Adres Email:</label>
-          <input type="email" name="email" onChange={handleChange} />
-          {errors.email.length > 0 && (
-            <span style={{ color: "red" }}>{errors.email}</span>
+        <div className="Email">
+          <label htmlFor="Email">Adres Email:</label>
+          <input type="Email" name="Email" onChange={handleChange} />
+          {errors.Email.length > 0 && (
+            <span style={{ color: "red" }}>{errors.Email}</span>
           )}
         </div>
-        <div className="password">
-          <label htmlFor="password">Hasło:</label>
-          <input type="password" name="password" onChange={handleChange} />
-          {errors.password.length > 0 && (
-            <span style={{ color: "red" }}>{errors.password}</span>
+        <div className="Password">
+          <label htmlFor="Password">Hasło:</label>
+          <input type="password" name="Password" onChange={handleChange} />
+          {errors.Password.length > 0 && (
+            <span style={{ color: "red" }}>{errors.Password}</span>
           )}
         </div>
-        <div className="confpassword">
-          <label htmlFor="confpassword">Powtórz hasło:</label>
-          <input type="password" name="confPassword" onChange={handleChange} />
-          {errors.confPassword.length > 0 && (
-            <span style={{ color: "red" }}>{errors.confPassword}</span>
+        <div className="RePassword">
+          <label htmlFor="RePassword">Powtórz hasło:</label>
+          <input type="password" name="RePassword" onChange={handleChange} />
+          {errors.RePassword.length > 0 && (
+            <span style={{ color: "red" }}>{errors.RePassword}</span>
           )}
         </div>
-        <div className="IDCardNr">
-          <label htmlFor="IDCardNr">Numer dowodu osobistego:</label>
-          <input type="text" name="IDCardNr" onChange={handleChange} />
-          {errors.IDCardNr.length > 0 && (
-            <span style={{ color: "red" }}>{errors.IDCardNr}</span>
+        <div className="IDCardNumber">
+          <label htmlFor="IDCardNumber">Numer dowodu osobistego:</label>
+          <input type="text" name="IDCardNumber" onChange={handleChange} />
+          {errors.IDCardNumber.length > 0 && (
+            <span style={{ color: "red" }}>{errors.IDCardNumber}</span>
           )}
         </div>
         <Button text="Zarejestruj się" form={form} className="Button" />

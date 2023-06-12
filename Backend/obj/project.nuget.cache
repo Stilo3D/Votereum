@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "DapKmTqa8e5/s6J+dpFslazeew2l2msdo3LOlIRjOg+DWuYT9aGYFWQkUuTBrqrX2r4dF6aEJxV1udo8p0Vseg==",
+  "dgSpecHash": "QkF7c1CCGlTVh08pW2bst9JVXUthqwIG5SbbhXwxtyEQeZ+XyXb0L6fCrzNtQe1xkwVo5hqvjWJV8uc7MGp4Og==",
   "success": true,
-  "projectFilePath": "D:\\Projects\\Voterum\\Backend\\Voterum.csproj",
+  "projectFilePath": "D:\\Projects\\Votereum\\Backend\\Votereum.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\przem\\.nuget\\packages\\azure.core\\1.24.0\\azure.core.1.24.0.nupkg.sha512",
     "C:\\Users\\przem\\.nuget\\packages\\azure.identity\\1.6.0\\azure.identity.1.6.0.nupkg.sha512",
