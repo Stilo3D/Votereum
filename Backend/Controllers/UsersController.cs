@@ -1,0 +1,174 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Votereum.Data;
+using Votereum.Models;
+
+namespace Votereum.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class UsersController : ControllerBase
+    {
+        private readonly VotereumContext _context;
+
+        public UsersController(VotereumContext context)
+        {
+            _context = context;
+        }
+
+        // GET: api/Users
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<User>>> GetUsers()
+        {
+            if (_context.Users == null)
+            {
+                return NotFound();
+            }
+            return await _context.Users.ToListAsync();
+        }
+
+        [HttpPost("Login")]
+        public async Task<ActionResult<User>> Login([FromForm] UserLogin user)
+        {
+            if (ModelState.IsValid)
+            {
+                var hasher = new PasswordHasher<User>();
+                var userDB = await _context.Users.FirstOrDefaultAsync(u => u.Email.Equals(user.Email));
+                if (userDB == null)
+                {
+                    return Unauthorized("Błędny email lub hasło");
+                }
+                if (userDB.IsVerified == false)
+                {
+                    return Unauthorized("Konto jest nieaktywne");
+                }
+
+                var passwordValid = hasher.VerifyHashedPassword(null, userDB.Password, user.Password) == PasswordVerificationResult.Success;
+
+                if (!passwordValid)
+                {
+                    return Unauthorized("Błędny email lub hasło");
+                }
+
+                return Ok("Login successful. You have " + userDB.Role + " rights");
+            }
+            else
+            {
+                return BadRequest();
+            }
+        }
+
+
+        //// POST: api/Users/Register
+        //// To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        [HttpPost("Register")]
+        public async Task<ActionResult<User>> PostUser([FromForm] User user)
+        {
+
+            if (ModelState.IsValid)
+            {
+                user.Password = user.PasswordHash();
+
+                if (UserExists(user.Pesel))
+                {
+                    return Conflict();
+                }
+                user.IsVerified = true;
+                user.Role = _context.Roles.FirstOrDefault(r => r.RoleName.Equals("User"));
+
+                _context.Users.Add(user);
+                await _context.SaveChangesAsync();
+
+                return Ok("Register successful");
+            }
+            else
+            {
+                return BadRequest();
+            }
+
+
+
+        }
+
+        // GET: api/Users/5
+        [HttpGet("{id}")]
+        public async Task<ActionResult<User>> GetUser(string id)
+        {
+            if (_context.Users == null)
+            {
+                return NotFound();
+            }
+            var user = await _context.Users.FindAsync(id);
+
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            return user;
+        }
+
+        // PUT: api/Users/5
+        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutUser(string id, User user)
+        {
+            if (id != user.Pesel)
+            {
+                return BadRequest();
+            }
+
+            _context.Entry(user).State = EntityState.Modified;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!UserExists(id))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+
+            return NoContent();
+        }
+
+
+        // DELETE: api/Users/5
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteUser(string id)
+        {
+            if (_context.Users == null)
+            {
+                return NotFound();
+            }
+            var user = await _context.Users.FindAsync(id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
+
+        private bool UserExists(string id)
+        {
+            return (_context.Users?.Any(e => e.Pesel == id)).GetValueOrDefault();
+        }
+    }
+}
