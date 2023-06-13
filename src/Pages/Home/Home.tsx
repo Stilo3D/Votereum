@@ -31,11 +31,14 @@ const Home = () => {
                         Blockchain
                     </p>
                     <div className="button-container">
+                        <Button text="Zaloguj sie" link={PATHS.Login}/>    
                         <Button
                             text="Send example transaction"
                             onClick={() => sendTx()}
-                        />
+                        />   
                     </div>
+
+
                 </div>
                 <div className="bigLogo">
                     <img src={Logo} alt="Logo" width="550" height="550" />

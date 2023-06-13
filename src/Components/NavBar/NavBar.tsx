@@ -1,8 +1,8 @@
 import React from 'react';
 import './NavBar.css';
-import Logo from '../../Assets/Votereum.png';
-import { PATHS, TITLE } from '../../utils/consts';
-import Links from '../Links/Links';
+import Logo from  '../../Assets/Votereum.png';
+import { LOCAL_STORAGE, PATHS, TITLE } from "../../utils/consts";
+import Links from "../Links/Links";
 
 const NavBar: React.FC<{}> = () => (
     <nav className="NavBar">
@@ -12,11 +12,7 @@ const NavBar: React.FC<{}> = () => (
                 {TITLE}
             </a>
             {/* <Links/> */}
-            {localStorage.getItem('address') !== null ? (
-                <Links />
-            ) : (
-                <a href={PATHS.About}>O nas</a>
-            )}
+            {localStorage.getItem(LOCAL_STORAGE.loggedIn) !== null ? <Links/>: <><a href={PATHS.Register}>Zarejestruj się</a><a href={PATHS.About}>O nas</a></>}
             {/* <Button text="Connect wallet"/> */}
         </div>
     </nav>
