@@ -32,8 +32,10 @@ const Home = () => {
                     </p>
                     <div className="button-container">
                         <Button text="Zaloguj sie" link={PATHS.Login} />
+                    </div>
+                    <div className="button-container">
                         <Button
-                            text="Send example transaction"
+                            text="Wyślij transakcję"
                             onClick={() => sendTx()}
                         />
                     </div>
