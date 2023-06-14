@@ -1,38 +1,38 @@
 .login-container {
-  background-color: #1a1a1a;
-  color: #fff;
-  padding: 20px;
-  border-radius: 5px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-  text-align: center;
-  width: 25%;
-  position: absolute;
-  top: 40%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  animation-name: fade-in;
-  animation-duration: 1s;
-  animation-timing-function: ease-in-out;
-  font-size: 2rem;
+    background-color: #1a1a1a;
+    color: #fff;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    width: 25%;
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation-name: fade-in;
+    animation-duration: 1s;
+    animation-timing-function: ease-in-out;
+    font-size: 2rem;
 }
 
 .submitButton {
-  font-size: 1.5rem;
-  margin-top: 30px;
+    font-size: 1.5rem;
+    margin-top: 30px;
 }
 
 h1 {
-  margin: 5%;
-  padding: 5%;
-  font-size: 3rem;
+    margin: 5%;
+    padding: 5%;
+    font-size: 3rem;
 }
 
 form {
     display: flex;
     flex-direction: column;
-  }
+}
 
-  input {
+input {
     margin-top: 15px;
     margin-bottom: 15px;
     padding: 15px;
@@ -41,5 +41,4 @@ form {
     box-sizing: border-box;
     border-radius: 15px;
     border: 1px solid #ccc;
-  }
-
+}

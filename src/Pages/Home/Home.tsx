@@ -1,7 +1,7 @@
 import './Home.css';
 import Logo from '../../Assets/Votereum.png';
 import Button from '../../Components/Button/Button';
-import { TITLE } from '../../utils/consts';
+import { PATHS, TITLE } from '../../utils/consts';
 import { Contract } from 'ethers';
 import { getContract } from '../../contract/contract';
 import { useEffect, useState } from 'react';
@@ -31,14 +31,12 @@ const Home = () => {
                         Blockchain
                     </p>
                     <div className="button-container">
-                        <Button text="Zaloguj sie" link={PATHS.Login}/>    
+                        <Button text="Zaloguj sie" link={PATHS.Login} />
                         <Button
                             text="Send example transaction"
                             onClick={() => sendTx()}
-                        />   
+                        />
                     </div>
-
-
                 </div>
                 <div className="bigLogo">
                     <img src={Logo} alt="Logo" width="550" height="550" />

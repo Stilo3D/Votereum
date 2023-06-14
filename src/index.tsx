@@ -15,19 +15,18 @@ const root = ReactDOM.createRoot(
     document.getElementById('root') as HTMLElement
 );
 root.render(
-  <React.StrictMode>
-    <Router>
-    <NavBar/>
-    <App />
-      <Routes>
-        <Route path={PATHS.Home} element={<Home/>}/>
-        <Route path={PATHS.Login} element={<Login/>}/>
-        <Route path={PATHS.Register} element={<Register/>}/>
-        <Route path={PATHS.Logout} element={<Logout/>}/>
-        
-      </Routes>
-    </Router>
-  </React.StrictMode>
+    <React.StrictMode>
+        <Router>
+            <NavBar />
+            <App />
+            <Routes>
+                <Route path={PATHS.Home} element={<Home />} />
+                <Route path={PATHS.Login} element={<Login />} />
+                <Route path={PATHS.Register} element={<Register />} />
+                <Route path={PATHS.Logout} element={<Logout />} />
+            </Routes>
+        </Router>
+    </React.StrictMode>
 );
 
 // If you want to start measuring performance in your app, pass a function

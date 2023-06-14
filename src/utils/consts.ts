@@ -1,27 +1,27 @@
 const url = window.location;
 export const API_URL =
-  url.port !== ""
-    ? `${url.protocol}//${url.hostname}:5001/api`
-    : `${url.origin}/api`;
+    url.port !== ''
+        ? `${url.protocol}//${url.hostname}:5001/api`
+        : `${url.origin}/api`;
 
-export const TITLE = "VOTEREUM";
+export const TITLE = 'VOTEREUM';
 
 export const PATHS = {
-  Home: "/",
-  About: "/About",
-  General: "/General",
-  Votes: "/Votes",
-  Login: "/Login",
-  Register: "/Register",
-  Logout: "/Logout",
+    Home: '/',
+    About: '/About',
+    General: '/General',
+    Votes: '/Votes',
+    Login: '/Login',
+    Register: '/Register',
+    Logout: '/Logout',
 };
 
-export const ENDPOINTS={
-  Login: "/Users/Login",
-  Register: "/Users/Register",
-}
+export const ENDPOINTS = {
+    Login: '/Users/Login',
+    Register: '/Users/Register',
+};
 
 export const LOCAL_STORAGE = {
-  registered: 'registered',
-  loggedIn: 'loggedIn',
+    registered: 'registered',
+    loggedIn: 'loggedIn',
 };
