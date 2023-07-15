@@ -39,7 +39,7 @@ namespace Votereum.Controllers
             if (ModelState.IsValid)
             {
                 var hasher = new PasswordHasher<User>();
-                var userDB = await _context.Users.FirstOrDefaultAsync(u => u.Email.Equals(user.Email));
+                var userDB = await _context.Users.Include(r=>r.Role).FirstOrDefaultAsync(u => u.Pesel.Equals(user.Pesel));
                 if (userDB == null)
                 {
                     return Unauthorized("Błędny email lub hasło");
@@ -50,13 +50,14 @@ namespace Votereum.Controllers
                 }
 
                 var passwordValid = hasher.VerifyHashedPassword(null, userDB.Password, user.Password) == PasswordVerificationResult.Success;
+                
 
                 if (!passwordValid)
                 {
                     return Unauthorized("Błędny email lub hasło");
                 }
 
-                return Ok("Login successful. You have " + userDB.Role + " rights");
+                return Ok("Login successful. You have " + userDB.Role.RoleName + " rights");
             }
             else
             {
