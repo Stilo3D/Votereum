@@ -2,9 +2,9 @@ import { ChangeEvent, FormEvent, useState } from 'react';
 import Button from '../../Components/Button/Button';
 import useAuth from '../../Hooks/useAuth';
 import { RegisterState } from '../../Models/RegisterState';
-import { PATHS } from '../../utils/consts';
 import './Register.css';
 import { Regex } from '../../Models/Regex';
+import { PATHS } from '../../utils/consts';
 
 export const Register = () => {
     const form = 'registerForm';
@@ -95,80 +95,99 @@ export const Register = () => {
     const { errors } = state;
     return (
         <div className="register-container">
-            <h1>Zarejestruj się</h1>
+            <h1 className="register-header">Rejestracja</h1>
             <form onSubmit={handleSubmit} id={form}>
-                <div className="Pesel">
-                    <label htmlFor="Pesel">Pesel:</label>
-                    <input type="text" name="Pesel" onChange={handleChange} />
-                    {errors.Pesel.length > 0 && (
-                        <span style={{ color: 'red' }}>{errors.Pesel}</span>
-                    )}
+                <div className="input-div">
+                    <div className="Pesel">
+                        <div className="Name">
+                            <label htmlFor="name">Imię:</label>
+                            <input
+                                type="text"
+                                name="Name"
+                                onChange={handleChange}
+                            />
+                            {errors.Name.length > 0 && (
+                                <span style={{ color: 'red' }}>
+                                    {errors.Name}
+                                </span>
+                            )}
+                        </div>
+                        <div className="Surname">
+                            <label htmlFor="Surname">Nazwisko:</label>
+                            <input
+                                type="text"
+                                name="Surname"
+                                onChange={handleChange}
+                            />
+                            {errors.Surname.length > 0 && (
+                                <span style={{ color: 'red' }}>
+                                    {errors.Surname}
+                                </span>
+                            )}
+                        </div>
+                        <label htmlFor="Pesel">PESEL:</label>
+                        <input
+                            type="text"
+                            name="Pesel"
+                            onChange={handleChange}
+                        />
+                        {errors.Pesel.length > 0 && (
+                            <span style={{ color: 'red' }}>{errors.Pesel}</span>
+                        )}
+                    </div>
+                    <div className="IDCardNumber">
+                        <label htmlFor="IDCardNumber">Numer dowodu:</label>
+                        <input
+                            type="text"
+                            name="IDCardNumber"
+                            onChange={handleChange}
+                        />
+                        {errors.IDCardNumber.length > 0 && (
+                            <span style={{ color: 'red' }}>
+                                {errors.IDCardNumber}
+                            </span>
+                        )}
+                    </div>
+                    <div className="Password">
+                        <label htmlFor="Password">Hasło:</label>
+                        <input
+                            type="password"
+                            name="Password"
+                            onChange={handleChange}
+                        />
+                        {errors.Password.length > 0 && (
+                            <span style={{ color: 'red' }}>
+                                {errors.Password}
+                            </span>
+                        )}
+                    </div>
+                    <div className="RePassword">
+                        <label htmlFor="RePassword">Powtórz hasło:</label>
+                        <input
+                            type="password"
+                            name="RePassword"
+                            onChange={handleChange}
+                        />
+                        {errors.RePassword.length > 0 && (
+                            <span style={{ color: 'red' }}>
+                                {errors.RePassword}
+                            </span>
+                        )}
+                    </div>
                 </div>
-                <div className="Name">
-                    <label htmlFor="name">Imię:</label>
-                    <input type="text" name="Name" onChange={handleChange} />
-                    {errors.Name.length > 0 && (
-                        <span style={{ color: 'red' }}>{errors.Name}</span>
-                    )}
-                </div>
-                <div className="Surname">
-                    <label htmlFor="Surname">Nazwisko:</label>
-                    <input type="text" name="Surname" onChange={handleChange} />
-                    {errors.Surname.length > 0 && (
-                        <span style={{ color: 'red' }}>{errors.Surname}</span>
-                    )}
-                </div>
-                <div className="Email">
-                    <label htmlFor="Email">Adres Email:</label>
-                    <input type="Email" name="Email" onChange={handleChange} />
-                    {errors.Email.length > 0 && (
-                        <span style={{ color: 'red' }}>{errors.Email}</span>
-                    )}
-                </div>
-                <div className="Password">
-                    <label htmlFor="Password">Hasło:</label>
-                    <input
-                        type="password"
-                        name="Password"
-                        onChange={handleChange}
+                <div className="buttons-div">
+                    <Button
+                        text="Zaloguj się"
+                        className="btn loginButton"
+                        link={PATHS.Login}
                     />
-                    {errors.Password.length > 0 && (
-                        <span style={{ color: 'red' }}>{errors.Password}</span>
-                    )}
-                </div>
-                <div className="RePassword">
-                    <label htmlFor="RePassword">Powtórz hasło:</label>
-                    <input
-                        type="password"
-                        name="RePassword"
-                        onChange={handleChange}
+                    <Button
+                        text="Zarejestruj się"
+                        form={form}
+                        className="btn submitButton"
                     />
-                    {errors.RePassword.length > 0 && (
-                        <span style={{ color: 'red' }}>
-                            {errors.RePassword}
-                        </span>
-                    )}
                 </div>
-                <div className="IDCardNumber">
-                    <label htmlFor="IDCardNumber">
-                        Numer dowodu osobistego:
-                    </label>
-                    <input
-                        type="text"
-                        name="IDCardNumber"
-                        onChange={handleChange}
-                    />
-                    {errors.IDCardNumber.length > 0 && (
-                        <span style={{ color: 'red' }}>
-                            {errors.IDCardNumber}
-                        </span>
-                    )}
-                </div>
-                <Button text="Zarejestruj się" form={form} className="Button" />
             </form>
-
-            <a className="login-text">Masz już konto?</a>
-            <Button link={PATHS.Login} text="Zaloguj się" className="Button" />
         </div>
     );
 };

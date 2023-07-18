@@ -3,15 +3,16 @@ import { LoginState } from '../../Models/LoginState';
 import './Login.css';
 import { ChangeEvent, FormEvent, useState } from 'react';
 import useAuth from '../../Hooks/useAuth';
-import { Regex } from '../../Models/Regex';
+import { PATHS } from '../../utils/consts';
+//import { Regex } from '../../Models/Regex';
 
 const Login = () => {
     const form = 'loginForm';
     const initialState: LoginState = {
-        Email: '',
+        Pesel: '',
         Password: '',
         errors: {
-            Email: '',
+            Pesel: '',
             Password: '',
         },
     };
@@ -23,11 +24,11 @@ const Login = () => {
         const errors = { ...state.errors };
 
         switch (name) {
-            case 'Email':
-                errors.Email = Regex.test(value)
-                    ? ''
-                    : 'Email jest nieprawidłowy!';
-                break;
+            // case 'Pesel':
+            // errors.Pesel = Regex.test(value)
+            //     ? ''
+            //     : 'Pesel jest nieprawidłowy!';
+            // break;
             case 'Password':
                 errors.Password =
                     value.length < 8
@@ -60,31 +61,49 @@ const Login = () => {
     const { errors } = state;
     return (
         <div className="login-container">
-            <h1>Zaloguj się</h1>
+            <h1>Logowanie</h1>
             <form onSubmit={handleSubmit} id={form}>
-                <div className="Email">
-                    <label htmlFor="Email">Email:</label>
-                    <input type="email" name="Email" onChange={handleChange} />
-                    {errors.Email.length > 0 && (
-                        <span style={{ color: 'red' }}>{errors.Email}</span>
-                    )}
+                <div className="input-div">
+                    <div className="Pesel">
+                        <label htmlFor="Pesel">PESEL:</label>
+                        <input
+                            type="text"
+                            name="Pesel"
+                            onChange={handleChange}
+                        />
+                        {errors.Pesel.length > 0 && (
+                            <span style={{ color: 'red' }}>{errors.Pesel}</span>
+                        )}
+                    </div>
+                    <div className="Password">
+                        <label htmlFor="Password">Hasło:</label>
+                        <input
+                            type="password"
+                            name="Password"
+                            onChange={handleChange}
+                        />
+                        {errors.Password.length > 0 && (
+                            <span style={{ color: 'red' }}>
+                                {errors.Password}
+                            </span>
+                        )}
+                    </div>
                 </div>
-                <div className="Password">
-                    <label htmlFor="Password">Hasło:</label>
-                    <input
-                        type="password"
-                        name="Password"
-                        onChange={handleChange}
+                <div className="buttons-div">
+                    <Button
+                        text="Zarejestruj się"
+                        className="btn registerButton"
+                        link={PATHS.Register}
                     />
-                    {errors.Password.length > 0 && (
-                        <span style={{ color: 'red' }}>{errors.Password}</span>
-                    )}
+                    <Button
+                        text="Zaloguj się"
+                        form={form}
+                        className="btn submitButton"
+                    />
                 </div>
-                <Button
-                    text="Zaloguj się"
-                    form={form}
-                    className="submitButton"
-                />
+                <a className="password-recovery" href={PATHS.RecoveryPassword}>
+                    Zapomniałeś hasła?
+                </a>
             </form>
         </div>
     );

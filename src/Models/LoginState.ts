@@ -1,8 +1,8 @@
 export interface LoginState {
-    Email: string;
+    Pesel: string;
     Password: string;
     errors: {
-        Email: string;
+        Pesel: string;
         Password: string;
     };
 }

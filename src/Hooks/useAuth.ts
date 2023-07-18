@@ -3,7 +3,7 @@ import { ILogin } from '../Models/ILogin';
 import { IServerResponse } from '../Models/IServerResponse';
 import axiosAuth from '../Setup/axios/AuthInstance';
 import { AxiosError } from 'axios';
-import { ENDPOINTS, LOCAL_STORAGE, PATHS } from '../utils/consts';
+import { API_URL, ENDPOINTS, LOCAL_STORAGE, PATHS } from '../utils/consts';
 import { Buffer } from 'buffer';
 import { IRegister } from '../Models/IRegister';
 
@@ -18,12 +18,12 @@ const useAuth = () => {
             }
             const basicAuth =
                 'Basic ' +
-                Buffer.from(data.Email + ':' + data.Password, 'utf8').toString(
+                Buffer.from(data.Pesel + ':' + data.Password, 'utf8').toString(
                     'base64'
                 );
 
+            console.log(API_URL);
             await axiosAuth.post(ENDPOINTS.Login, formData);
-
             localStorage.setItem(LOCAL_STORAGE.loggedIn, basicAuth);
             navigate(PATHS.Votes);
             window.location.reload();
@@ -50,7 +50,6 @@ const useAuth = () => {
                 formData.append(prop, data[prop as keyof IRegister]);
             }
 
-            console.log(data);
             await axiosAuth.post(ENDPOINTS.Register, formData);
 
             navigate(PATHS.Login);
