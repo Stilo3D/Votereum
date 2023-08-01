@@ -1,194 +1,132 @@
-import { ChangeEvent, FormEvent, useState } from 'react';
+import { useState } from 'react';
 import Button from '../../Components/Button/Button';
 import useAuth from '../../Hooks/useAuth';
 import { RegisterState } from '../../Models/RegisterState';
+import { ErrorMessage, Field, Form, Formik } from 'formik';
+import * as Yup from 'yup';
 import './Register.css';
-import { Regex } from '../../Models/Regex';
 import { PATHS } from '../../utils/consts';
 
+const validationSchema = Yup.object().shape({
+    Name: Yup.string().required('Pole wymagane'),
+    Surname: Yup.string().required('Pole wymagane'),
+    IDCardNumber: Yup.string()
+        .matches(/^[A-Z]{3}(?:\s?\d{6})$/, 'Niepoprawny nr dowodu')
+        .required('Pole wymagane'),
+    Pesel: Yup.string()
+        .matches(/^[0-9]{11}$/, 'PESEL musi zawierać 11 cyfr')
+        .required('Pole wymagane'),
+    Password: Yup.string()
+        .min(8, 'Hasło musi mieć przynajmniej 8 znaków')
+        .required('Pole wymagane'),
+    RePassword: Yup.string()
+        .oneOf([Yup.ref('Password')], 'Hasła muszą być takie same')
+        .required('Pole wymagane'),
+});
+
 export const Register = () => {
-    const form = 'registerForm';
-    const initialState: RegisterState = {
-        Pesel: '',
-        Name: '',
-        Surname: '',
-        Email: '',
-        Password: '',
-        RePassword: '',
-        IDCardNumber: '',
-        errors: {
-            Pesel: '',
-            Name: '',
-            Surname: '',
-            Email: '',
-            Password: '',
-            RePassword: '',
-            IDCardNumber: '',
-        },
-    };
+    const [errorMessage, setErrorMessage] = useState('');
+
     const { Register } = useAuth();
-    const [state, setState] = useState(initialState);
+    const handleSubmit = async (values: RegisterState) => {
+        const response = await Register(values);
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-        event.preventDefault();
-        const { name, value } = event.target;
-        const errors = { ...state.errors };
-
-        switch (name) {
-            case 'Pesel':
-                errors.Pesel = '';
-                break;
-            case 'Name':
-                errors.Name =
-                    value.length < 3 ? 'Imie musi mieć minimum 3 znaki!' : '';
-                break;
-            case 'Surname':
-                errors.Surname =
-                    value.length < 3
-                        ? 'Nazwisko musi mieć minimum 3 znaki!'
-                        : '';
-                break;
-            case 'Email':
-                errors.Email = Regex.test(value)
-                    ? ''
-                    : 'Email jest nieprawidłowy!';
-                break;
-            case 'Password':
-                errors.Password =
-                    value.length < 8
-                        ? 'Hasło musi mieć długość minimum 8 znaków!'
-                        : '';
-                break;
-            case 'RePassword':
-                errors.RePassword =
-                    value.length < 8
-                        ? 'Hasło musi mieć długość minimum 8 znaków!'
-                        : '';
-                break;
-            case 'IDCardNr':
-                errors.IDCardNumber = '';
-                break;
-            default:
-                break;
-        }
-        setState({ ...state, errors, [name]: value });
-    };
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        let validity = true;
-
-        Object.values(state.errors).forEach((val) =>
-            val.length > 0 ? (validity = false) : null
-        );
-        if (validity) {
-            const response = await Register(state);
-            if (response.errorMessage) {
-                errors.RePassword = response.errorMessage;
-                setState({ ...state, errors });
-            }
+        if (response.errorMessage) {
+            setErrorMessage(response.errorMessage);
         }
     };
 
-    const { errors } = state;
     return (
-        <div className="register-container">
-            <h1 className="register-header">Rejestracja</h1>
-            <form onSubmit={handleSubmit} id={form}>
-                <div className="input-div">
-                    <div className="Pesel">
-                        <div className="Name">
-                            <label htmlFor="name">Imię:</label>
-                            <input
-                                type="text"
-                                name="Name"
-                                onChange={handleChange}
-                            />
-                            {errors.Name.length > 0 && (
-                                <span style={{ color: 'red' }}>
-                                    {errors.Name}
-                                </span>
-                            )}
+        <Formik
+            initialValues={{
+                Name: '',
+                Surname: '',
+                Pesel: '',
+                IDCardNumber: '',
+                Password: '',
+                RePassword: '',
+            }}
+            validationSchema={validationSchema}
+            onSubmit={(values: RegisterState) => handleSubmit(values)}
+        >
+            <Form>
+                <div className="register-container">
+                    <h1 className="register-header">Rejestracja</h1>
+                    <div className="input-div">
+                        <div className="Pesel">
+                            <div className="Name">
+                                <label htmlFor="Name">Imię:</label>
+                                <Field type="text" name="Name" />
+                                <ErrorMessage
+                                    name="Name"
+                                    component="div"
+                                    className="error-message"
+                                />
+                            </div>
+                            <div className="Surname">
+                                <label htmlFor="Surname">Nazwisko:</label>
+                                <Field type="text" name="Surname" />
+                                <ErrorMessage
+                                    name="Surname"
+                                    component="div"
+                                    className="error-message"
+                                />
+                            </div>
+                            <div className="Pesel">
+                                <label htmlFor="Pesel">PESEL:</label>
+                                <Field type="text" name="Pesel" />
+                                <ErrorMessage
+                                    name="Pesel"
+                                    component="div"
+                                    className="error-message"
+                                />
+                            </div>
                         </div>
-                        <div className="Surname">
-                            <label htmlFor="Surname">Nazwisko:</label>
-                            <input
-                                type="text"
-                                name="Surname"
-                                onChange={handleChange}
+                        <div className="IDCardNumber">
+                            <label htmlFor="IDCardNumber">Numer dowodu:</label>
+                            <Field type="text" name="IDCardNumber" />
+                            <ErrorMessage
+                                name="IDCardNumber"
+                                component="div"
+                                className="error-message"
                             />
-                            {errors.Surname.length > 0 && (
-                                <span style={{ color: 'red' }}>
-                                    {errors.Surname}
-                                </span>
-                            )}
                         </div>
-                        <label htmlFor="Pesel">PESEL:</label>
-                        <input
-                            type="text"
-                            name="Pesel"
-                            onChange={handleChange}
-                        />
-                        {errors.Pesel.length > 0 && (
-                            <span style={{ color: 'red' }}>{errors.Pesel}</span>
-                        )}
+                        <div className="Password">
+                            <label htmlFor="Password">Hasło:</label>
+                            <Field type="password" name="Password" />
+                            <ErrorMessage
+                                name="Password"
+                                component="div"
+                                className="error-message"
+                            />
+                        </div>
+                        <div className="RePassword">
+                            <label htmlFor="RePassword">Powtórz hasło:</label>
+                            <Field type="password" name="RePassword" />
+                            <ErrorMessage
+                                name="RePassword"
+                                component="div"
+                                className="error-message"
+                            />
+                        </div>
                     </div>
-                    <div className="IDCardNumber">
-                        <label htmlFor="IDCardNumber">Numer dowodu:</label>
-                        <input
-                            type="text"
-                            name="IDCardNumber"
-                            onChange={handleChange}
+                    {errorMessage && (
+                        <div className="error-message">{errorMessage}</div>
+                    )}
+                    <div className="buttons-div">
+                        <Button
+                            text="Zaloguj się"
+                            className="btn loginButton"
+                            link={PATHS.Login}
                         />
-                        {errors.IDCardNumber.length > 0 && (
-                            <span style={{ color: 'red' }}>
-                                {errors.IDCardNumber}
-                            </span>
-                        )}
-                    </div>
-                    <div className="Password">
-                        <label htmlFor="Password">Hasło:</label>
-                        <input
-                            type="password"
-                            name="Password"
-                            onChange={handleChange}
+                        <Button
+                            text="Zarejestruj się"
+                            className="btn submitButton"
                         />
-                        {errors.Password.length > 0 && (
-                            <span style={{ color: 'red' }}>
-                                {errors.Password}
-                            </span>
-                        )}
-                    </div>
-                    <div className="RePassword">
-                        <label htmlFor="RePassword">Powtórz hasło:</label>
-                        <input
-                            type="password"
-                            name="RePassword"
-                            onChange={handleChange}
-                        />
-                        {errors.RePassword.length > 0 && (
-                            <span style={{ color: 'red' }}>
-                                {errors.RePassword}
-                            </span>
-                        )}
                     </div>
                 </div>
-                <div className="buttons-div">
-                    <Button
-                        text="Zaloguj się"
-                        className="btn loginButton"
-                        link={PATHS.Login}
-                    />
-                    <Button
-                        text="Zarejestruj się"
-                        form={form}
-                        className="btn submitButton"
-                    />
-                </div>
-            </form>
-        </div>
+            </Form>
+        </Formik>
     );
 };
 export default Register;

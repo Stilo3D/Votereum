@@ -6,7 +6,7 @@
     box-shadow: 0 0 10px rgba(0, 0, 0, 0);
     /* text-align: center; */
     font-weight: 600;
-    width: 28%;
+    width: 35%;
     position: absolute;
     top: 50%;
     left: 50%;
@@ -16,7 +16,13 @@
     animation-timing-function: ease-in-out;
     border: 3px solid #444;
     font-size: 2rem;
+    min-width: 500px;
 }
+
+.error-message {
+    color: red;
+    font-size: 14px;
+  }
 
 .btn {
     font-size: 1.5rem;
@@ -24,25 +30,24 @@
     flex-basis: 40%;
 }
 
-.registerButton{
-    background-color: #8445EB;
+.registerButton {
+    background-color: #8445eb;
 }
 
-
-.input-div{
+.input-div {
     margin-left: 10%;
     margin-right: 10%;
     margin-top: 10%;
 }
 
-.buttons-div{
+.buttons-div {
     display: flex;
     width: 100%;
     margin-left: 10%;
     margin-right: 10%;
 }
 
-.password-recovery{
+.password-recovery {
     margin-left: 10%;
     margin-top: 5%;
     margin-bottom: 10%;
@@ -54,7 +59,6 @@ h1 {
     font-size: 3rem;
 }
 
-
 form {
     display: flex;
     flex-direction: column;
@@ -64,6 +68,7 @@ input {
     margin-top: 15px;
     margin-bottom: 15px;
     background-color: #000000;
+    color: #fff;
     padding: 15px;
     width: 100%;
     font-size: 1.5rem;

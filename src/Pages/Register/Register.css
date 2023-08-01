@@ -24,18 +24,17 @@
     flex-basis: 40%;
 }
 
-.loginButton{
-    background-color: #8445EB;
+.loginButton {
+    background-color: #8445eb;
 }
 
-
-.input-div{
+.input-div {
     margin-left: 10%;
     margin-right: 10%;
     margin-top: 10%;
 }
 
-.buttons-div{
+.buttons-div {
     display: flex;
     width: 100%;
     margin-left: 10%;
@@ -43,7 +42,7 @@
     margin-bottom: 10%;
 }
 
-.password-recovery{
+.password-recovery {
     margin-left: 10%;
     margin-top: 5%;
     margin-bottom: 10%;

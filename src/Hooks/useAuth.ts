@@ -3,7 +3,7 @@ import { ILogin } from '../Models/ILogin';
 import { IServerResponse } from '../Models/IServerResponse';
 import axiosAuth from '../Setup/axios/AuthInstance';
 import { AxiosError } from 'axios';
-import { API_URL, ENDPOINTS, LOCAL_STORAGE, PATHS } from '../utils/consts';
+import { ENDPOINTS, LOCAL_STORAGE, PATHS } from '../utils/consts';
 import { Buffer } from 'buffer';
 import { IRegister } from '../Models/IRegister';
 
@@ -16,13 +16,13 @@ const useAuth = () => {
             for (const prop in data) {
                 formData.append(prop, data[prop as keyof ILogin]);
             }
+
             const basicAuth =
                 'Basic ' +
                 Buffer.from(data.Pesel + ':' + data.Password, 'utf8').toString(
                     'base64'
                 );
 
-            console.log(API_URL);
             await axiosAuth.post(ENDPOINTS.Login, formData);
             localStorage.setItem(LOCAL_STORAGE.loggedIn, basicAuth);
             navigate(PATHS.Votes);
@@ -31,9 +31,6 @@ const useAuth = () => {
             return { succeed: true };
         } catch (error) {
             const axiosError = error as AxiosError;
-
-            if (axiosError.response !== undefined)
-                console.log(axiosError.response.data);
 
             return {
                 succeed: false,
@@ -58,9 +55,6 @@ const useAuth = () => {
             return { succeed: true };
         } catch (error) {
             const axiosError = error as AxiosError;
-
-            if (axiosError.response !== undefined)
-                console.log(axiosError.response.data);
 
             return {
                 succeed: false,

@@ -18,9 +18,6 @@ namespace Votereum.Models
         public string Surname { get; set; }
 
         [Required]
-        public string Email { get; set; }
-
-        [Required]
         [SwaggerSchema(Format = "password")]
         [JsonIgnore]
         public string Password { get; set; }
@@ -48,16 +45,15 @@ namespace Votereum.Models
             Pesel = pesel;
             Name = name;
             Surname = surname;
-            Email = email;
             Password = password;
             this.RoleId = RoleId;
             this.IDCardNumber = IDCardNumber;
             this.IsVerified = IsVerified;
         }
 
-        public bool VerifyLogin(string email, string password)
+        public bool VerifyLogin(string pesel, string password)
         {
-            if (Email.Equals(email) && Password.Equals(password))
+            if (Pesel.Equals(pesel) && Password.Equals(password))
             {
                 return true;
             }

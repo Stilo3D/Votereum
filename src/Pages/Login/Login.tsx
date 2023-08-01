@@ -1,111 +1,86 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import Button from '../../Components/Button/Button';
 import { LoginState } from '../../Models/LoginState';
 import './Login.css';
-import { ChangeEvent, FormEvent, useState } from 'react';
+import { useState } from 'react';
 import useAuth from '../../Hooks/useAuth';
+import { ErrorMessage, Field, Form, Formik } from 'formik';
+import * as Yup from 'yup';
 import { PATHS } from '../../utils/consts';
-//import { Regex } from '../../Models/Regex';
+
+const validationSchema = Yup.object().shape({
+    Pesel: Yup.string()
+        .matches(/^[0-9]{11}$/, 'PESEL musi zawierać 11 cyfr')
+        .required('Pole wymagane'),
+    Password: Yup.string()
+        .min(8, 'Hasło musi mieć przynajmniej 8 znaków')
+        .required('Pole wymagane'),
+});
 
 const Login = () => {
-    const form = 'loginForm';
-    const initialState: LoginState = {
-        Pesel: '',
-        Password: '',
-        errors: {
-            Pesel: '',
-            Password: '',
-        },
-    };
     const { Login } = useAuth();
-    const [state, setState] = useState(initialState);
-    const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-        event.preventDefault();
-        const { name, value } = event.target;
-        const errors = { ...state.errors };
 
-        switch (name) {
-            // case 'Pesel':
-            // errors.Pesel = Regex.test(value)
-            //     ? ''
-            //     : 'Pesel jest nieprawidłowy!';
-            // break;
-            case 'Password':
-                errors.Password =
-                    value.length < 8
-                        ? 'Hasło musi mieć długość minimum 8 znaków!'
-                        : '';
-                break;
-            default:
-                break;
-        }
-        setState({ ...state, errors, [name]: value });
-    };
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        let validity = true;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Object.values(state.errors).forEach((val: any) =>
-            val.length > 0 ? (validity = false) : null
-        );
-        if (validity) {
-            const response = await Login(state);
+    const handleSubmit = async (values: LoginState) => {
+        const response = await Login(values);
 
-            if (response.errorMessage) {
-                errors.Password = response.errorMessage;
-                setState({ ...state, errors });
-            }
-            //window.location.reload();
+        if (response.errorMessage) {
+            setErrorMessage(response.errorMessage);
         }
     };
 
-    const { errors } = state;
+    const [errorMessage, setErrorMessage] = useState('');
     return (
-        <div className="login-container">
-            <h1>Logowanie</h1>
-            <form onSubmit={handleSubmit} id={form}>
-                <div className="input-div">
-                    <div className="Pesel">
-                        <label htmlFor="Pesel">PESEL:</label>
-                        <input
-                            type="text"
-                            name="Pesel"
-                            onChange={handleChange}
-                        />
-                        {errors.Pesel.length > 0 && (
-                            <span style={{ color: 'red' }}>{errors.Pesel}</span>
+        <Formik
+            initialValues={{ Pesel: '', Password: '' }}
+            validationSchema={validationSchema}
+            onSubmit={(values: LoginState) => handleSubmit(values)}
+        >
+            <Form>
+                <div className="login-container">
+                    <h1>Logowanie</h1>
+                    <div className="input-div">
+                        <div className="Pesel">
+                            <label htmlFor="Pesel">PESEL:</label>
+                            <Field type="text" name="Pesel" />
+                            <ErrorMessage
+                                name="Pesel"
+                                component="div"
+                                className="error-message"
+                            />
+                        </div>
+                        <div className="Password">
+                            <label htmlFor="Password">Hasło:</label>
+                            <Field type="password" name="Password" />
+                            <ErrorMessage
+                                name="Password"
+                                component="div"
+                                className="error-message"
+                            />
+                        </div>
+                        {errorMessage && (
+                            <div className="error-message">{errorMessage}</div>
                         )}
-                    </div>
-                    <div className="Password">
-                        <label htmlFor="Password">Hasło:</label>
-                        <input
-                            type="password"
-                            name="Password"
-                            onChange={handleChange}
-                        />
-                        {errors.Password.length > 0 && (
-                            <span style={{ color: 'red' }}>
-                                {errors.Password}
-                            </span>
-                        )}
+                        <div className="buttons-div">
+                            <Button
+                                text="Zarejestruj się"
+                                className="btn registerButton"
+                                link={PATHS.Register}
+                            />
+                            <Button
+                                text="Zaloguj się"
+                                className="btn submitButton"
+                            />
+                        </div>
+                        <a
+                            className="password-recovery"
+                            href={PATHS.RecoveryPassword}
+                        >
+                            Zapomniałeś hasła?
+                        </a>
                     </div>
                 </div>
-                <div className="buttons-div">
-                    <Button
-                        text="Zarejestruj się"
-                        className="btn registerButton"
-                        link={PATHS.Register}
-                    />
-                    <Button
-                        text="Zaloguj się"
-                        form={form}
-                        className="btn submitButton"
-                    />
-                </div>
-                <a className="password-recovery" href={PATHS.RecoveryPassword}>
-                    Zapomniałeś hasła?
-                </a>
-            </form>
-        </div>
+            </Form>
+        </Formik>
     );
 };
 
