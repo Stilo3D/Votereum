@@ -26,14 +26,14 @@ img.Logo {
     height: 50%;
 }
 
-.Links .OneLink {
+.Links :is(.OneLink) {
     font-size: 30px;
     font-weight: bold;
     color: white;
     text-decoration: none;
 }
 
-.Links .Button {
+.Links :is(.Button) {
     height: 3.3em;
     padding-left: 2em;
 }
