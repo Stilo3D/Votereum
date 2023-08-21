@@ -25,15 +25,15 @@ const Home = () => {
         <div className="Home">
             <div className="container">
                 <div className="center-left">
-                    <h1>{TITLE}</h1>
-                    <p>
+                    <div className="header">
+                        <h1>{TITLE}</h1>
+                    </div>
+                    <div className="title">
                         Najnowszy System e-wyborów oparty o technologię
                         Blockchain
-                    </p>
-                    <div className="button-container">
-                        <Button text="Zaloguj sie" link={PATHS.Login} />
                     </div>
                     <div className="button-container">
+                        <Button text="Zaloguj sie" link={PATHS.Login} />
                         <Button
                             text="Wyślij transakcję"
                             onClick={() => sendTx()}

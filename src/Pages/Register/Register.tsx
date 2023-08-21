@@ -51,36 +51,36 @@ export const Register = () => {
         >
             <Form>
                 <div className="register-container">
-                    <h1 className="register-header">Rejestracja</h1>
+                    <div className="register-header">
+                        <h1>Rejestracja</h1>
+                    </div>
                     <div className="input-div">
+                        <div className="Name">
+                            <label htmlFor="Name">Imię:</label>
+                            <Field type="text" name="Name" />
+                            <ErrorMessage
+                                name="Name"
+                                component="div"
+                                className="error-message"
+                            />
+                        </div>
+                        <div className="Surname">
+                            <label htmlFor="Surname">Nazwisko:</label>
+                            <Field type="text" name="Surname" />
+                            <ErrorMessage
+                                name="Surname"
+                                component="div"
+                                className="error-message"
+                            />
+                        </div>
                         <div className="Pesel">
-                            <div className="Name">
-                                <label htmlFor="Name">Imię:</label>
-                                <Field type="text" name="Name" />
-                                <ErrorMessage
-                                    name="Name"
-                                    component="div"
-                                    className="error-message"
-                                />
-                            </div>
-                            <div className="Surname">
-                                <label htmlFor="Surname">Nazwisko:</label>
-                                <Field type="text" name="Surname" />
-                                <ErrorMessage
-                                    name="Surname"
-                                    component="div"
-                                    className="error-message"
-                                />
-                            </div>
-                            <div className="Pesel">
-                                <label htmlFor="Pesel">PESEL:</label>
-                                <Field type="text" name="Pesel" />
-                                <ErrorMessage
-                                    name="Pesel"
-                                    component="div"
-                                    className="error-message"
-                                />
-                            </div>
+                            <label htmlFor="Pesel">PESEL:</label>
+                            <Field type="text" name="Pesel" />
+                            <ErrorMessage
+                                name="Pesel"
+                                component="div"
+                                className="error-message"
+                            />
                         </div>
                         <div className="IDCardNumber">
                             <label htmlFor="IDCardNumber">Numer dowodu:</label>

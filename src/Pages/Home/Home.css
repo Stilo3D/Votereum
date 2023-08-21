@@ -6,14 +6,17 @@ body {
     color: white;
 }
 h1 {
-    font-size: 3rem;
-    margin: auto;
+    font-size: 4rem;
+    float: left;
     text-align: center;
     /* margin-top: 5%; */
 }
-p {
-    font-size: 1.8rem;
-    max-width: 40rem;
+.header{
+    max-width: 10vw;
+}
+.title {
+    font-size: 2rem;
+    max-width: 25vw;
 }
 .dialog {
     margin: 0 auto;
