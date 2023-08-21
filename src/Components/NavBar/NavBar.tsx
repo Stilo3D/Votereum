@@ -12,16 +12,16 @@ const NavBar = () => {
                 <a className="HomeLink" href={PATHS.Home}>
                     {TITLE}
                 </a>
-                {/* <Links/> */}
                 {localStorage.getItem(LOCAL_STORAGE.loggedIn) !== null ? (
-                    <Links />
+                    <div className="Links">
+                        <Links />
+                    </div>
                 ) : (
                     <div className="Links">
                         <a href={PATHS.Register}>Zarejestruj się</a>
                         <a href={PATHS.About}>O nas</a>
                     </div>
                 )}
-                {/* <Button text="Connect wallet"/> */}
             </div>
         </nav>
     );

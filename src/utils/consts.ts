@@ -14,7 +14,7 @@ export const PATHS = {
     Login: '/Login',
     Register: '/Register',
     Logout: '/Logout',
-    RecoveryPassword: 'RecoveryPassword',
+    RecoveryPassword: '/RecoveryPassword',
 };
 
 export const ENDPOINTS = {
