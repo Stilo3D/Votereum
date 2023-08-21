@@ -1,27 +1,24 @@
-import React from 'react';
 import './NavBar.css';
 import Logo from '../../Assets/Votereum.png';
-import { LOCAL_STORAGE, PATHS, TITLE } from '../../utils/consts';
-import Links from '../Links/Links';
+import { PATHS } from '../../utils/consts';
+//import Links from '../Links/Links'; ????
+import { Link } from 'react-router-dom';
+import Button from '../Button/Button';
 
 const NavBar = () => {
     return (
         <nav className="NavBar">
-            <div className="Logo">
-                <img src={Logo} alt="Logo" width="60" height="60" />
-                <a className="HomeLink" href={PATHS.Home}>
-                    {TITLE}
-                </a>
-                {localStorage.getItem(LOCAL_STORAGE.loggedIn) !== null ? (
-                    <div className="Links">
-                        <Links />
-                    </div>
-                ) : (
-                    <div className="Links">
-                        <a href={PATHS.Register}>Zarejestruj się</a>
-                        <a href={PATHS.About}>O nas</a>
-                    </div>
-                )}
+            <Link to={PATHS.Home}>
+                <img className="Logo" src={Logo} alt="Logo" />
+            </Link>
+
+            <div className="Links">
+                <Link className="OneLink" to={'/xd'}>
+                    O nas
+                </Link>
+                <div className="Button">
+                    <Button text="Zaloguj się" link={PATHS.Login} />
+                </div>
             </div>
         </nav>
     );
