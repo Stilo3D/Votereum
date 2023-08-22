@@ -37,7 +37,7 @@ const Login = () => {
         >
             <Form>
                 <div className="login-container">
-                    <h1>Logowanie</h1>
+                    <h1 className="login-header">Logowanie</h1>
                     <div className="input-div">
                         <div className="Pesel">
                             <label htmlFor="Pesel">PESEL:</label>
@@ -63,12 +63,12 @@ const Login = () => {
                         <div className="buttons-div">
                             <Button
                                 text="Zarejestruj się"
-                                className="btn registerButton"
+                                className="btn1 registerButton"
                                 link={PATHS.Register}
                             />
                             <Button
                                 text="Zaloguj się"
-                                className="btn submitButton"
+                                className="btn1 submitButton"
                             />
                         </div>
                         <a

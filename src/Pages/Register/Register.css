@@ -15,12 +15,16 @@
     animation-timing-function: ease-in-out;
     border: 3px solid #444;
     font-size: 2rem;
+    min-width: 500px;
 }
 
-.btn {
+.register-header{
+    text-align: center;
+}
+
+.btn1 {
     font-size: 1.5rem;
-    margin-top: 30px;
-    flex-basis: 40%;
+    margin-top: 5vh;
 }
 
 .loginButton {
@@ -41,22 +45,15 @@
     margin-bottom: 10%;
 }
 
-.password-recovery {
-    margin-left: 10%;
-    margin-top: 5%;
-    margin-bottom: 10%;
-    font-size: 24px;
-}
-
 form {
     display: flex;
     flex-direction: column;
 }
 
 input {
-    margin-top: 15px;
-    margin-bottom: 15px;
-    padding: 15px;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
     width: 100%;
     font-size: 1.5rem;
     box-sizing: border-box;

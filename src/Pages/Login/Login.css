@@ -7,7 +7,7 @@
     font-weight: 600;
     width: 38%;
     position: absolute;
-    top: 50%;
+    top: 55%;
     left: 50%;
     transform: translate(-50%, -50%);
     animation-name: fade-in;
@@ -17,16 +17,17 @@
     font-size: 2rem;
     min-width: 500px;
 }
-
+.login-header{
+    text-align: center;
+}
 .error-message {
     color: red;
-    font-size: 14px;
+    font-size: 1rem;
   }
 
-.btn {
+.btn1 {
     font-size: 1.5rem;
-    margin-top: 30px;
-    flex-basis: 40%;
+    margin-top: 5vh;
 }
 
 .registerButton {
@@ -34,9 +35,7 @@
 }
 
 .input-div {
-    margin-left: 10%;
-    margin-right: 10%;
-    margin-top: 10%;
+    margin: 10%;
 }
 
 .buttons-div {
@@ -64,11 +63,11 @@ form {
 }
 
 input {
-    margin-top: 15px;
-    margin-bottom: 15px;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
     background-color: #000000;
     color: #fff;
-    padding: 15px;
+    padding: 1rempx;
     width: 100%;
     font-size: 1.5rem;
     box-sizing: border-box;

@@ -109,20 +109,20 @@ export const Register = () => {
                                 className="error-message"
                             />
                         </div>
-                    </div>
-                    {errorMessage && (
-                        <div className="error-message">{errorMessage}</div>
-                    )}
-                    <div className="buttons-div">
-                        <Button
-                            text="Zaloguj się"
-                            className="btn loginButton"
-                            link={PATHS.Login}
-                        />
-                        <Button
-                            text="Zarejestruj się"
-                            className="btn submitButton"
-                        />
+                        {errorMessage && (
+                            <div className="error-message">{errorMessage}</div>
+                        )}
+                        <div className="buttons-div">
+                            <Button
+                                text="Zaloguj się"
+                                className="btn1 loginButton"
+                                link={PATHS.Login}
+                            />
+                            <Button
+                                text="Zarejestruj się"
+                                className="btn1 submitButton"
+                            />
+                        </div>
                     </div>
                 </div>
             </Form>
