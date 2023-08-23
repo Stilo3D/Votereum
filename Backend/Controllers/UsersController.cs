@@ -1,11 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
+using System.Security.Claims;
+using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.IdentityModel.Tokens;
 using Votereum.Data;
 using Votereum.Models;
 
@@ -16,14 +21,17 @@ namespace Votereum.Controllers
     public class UsersController : ControllerBase
     {
         private readonly VotereumContext _context;
+        private readonly IConfiguration _configuration;
 
-        public UsersController(VotereumContext context)
+        public UsersController(VotereumContext context, IConfiguration configuration)
         {
             _context = context;
+            _configuration = configuration;
         }
 
         // GET: api/Users
         [HttpGet]
+        [Authorize]
         public async Task<ActionResult<IEnumerable<User>>> GetUsers()
         {
             if (_context.Users == null)
@@ -39,7 +47,7 @@ namespace Votereum.Controllers
             if (ModelState.IsValid)
             {
                 var hasher = new PasswordHasher<User>();
-                var userDB = await _context.Users.Include(r=>r.Role).FirstOrDefaultAsync(u => u.Pesel.Equals(user.Pesel));
+                var userDB = await _context.Users.Include(r => r.Role).FirstOrDefaultAsync(u => u.Pesel.Equals(user.Pesel));
                 if (userDB == null)
                 {
                     return Unauthorized("Błędny pesel lub hasło");
@@ -50,14 +58,31 @@ namespace Votereum.Controllers
                 }
 
                 var passwordValid = hasher.VerifyHashedPassword(null, userDB.Password, user.Password) == PasswordVerificationResult.Success;
-                
 
                 if (!passwordValid)
                 {
                     return Unauthorized("Błędny pesel lub hasło");
                 }
+                var key = Encoding.ASCII.GetBytes(_configuration["JWT:SecretKey"]);
+                var tokenHandler = new JwtSecurityTokenHandler();
 
-                return Ok("Login successful. You have " + userDB.Role.RoleName + " rights");
+                var claims = new[]
+                {
+                    new Claim(ClaimTypes.Name, userDB.Pesel),
+                    //new Claim(ClaimTypes.Role,userDB.Role.RoleName)
+                };
+
+                var token = new JwtSecurityToken(
+                    issuer: _configuration["JWT:Issuer"],
+                    audience: _configuration["JWT:Audience"],
+                    claims: claims,
+                    expires: DateTime.UtcNow.AddDays(1),
+                    signingCredentials: new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256) // Uwierzytelnianie z użyciem HMACSHA256
+                );
+                var tokenString = tokenHandler.WriteToken(token);
+                return Ok("Bearer " + tokenString);
+
+                //return Ok("Login successful. You have " + userDB.Role.RoleName + " rights");
             }
             else
             {

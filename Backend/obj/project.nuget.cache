@@ -1,12 +1,13 @@
 {
   "version": 2,
-  "dgSpecHash": "g9ECPjZdIu4UJHWyX1S10VXJO4k2twFhgS/FxHLGA88BkToMWGJ30YEtTiTaBUfLMLNY2D2/RgG4mo4ZOg9S2g==",
+  "dgSpecHash": "bS93SHIlaKyz81N/aI+MYKTbq2VGZLDX07iwiWV4SBNWJ3KdXuXuS/q9MYya/uSoOSLxUl2ZRrorsc1plJf7Rw==",
   "success": true,
   "projectFilePath": "D:\\Projects\\Votereum\\Backend\\Votereum.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\przem\\.nuget\\packages\\azure.core\\1.24.0\\azure.core.1.24.0.nupkg.sha512",
     "C:\\Users\\przem\\.nuget\\packages\\azure.identity\\1.6.0\\azure.identity.1.6.0.nupkg.sha512",
     "C:\\Users\\przem\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",
+    "C:\\Users\\przem\\.nuget\\packages\\microsoft.aspnetcore.authentication.jwtbearer\\7.0.10\\microsoft.aspnetcore.authentication.jwtbearer.7.0.10.nupkg.sha512",
     "C:\\Users\\przem\\.nuget\\packages\\microsoft.aspnetcore.openapi\\7.0.5\\microsoft.aspnetcore.openapi.7.0.5.nupkg.sha512",
     "C:\\Users\\przem\\.nuget\\packages\\microsoft.aspnetcore.razor.language\\6.0.11\\microsoft.aspnetcore.razor.language.6.0.11.nupkg.sha512",
     "C:\\Users\\przem\\.nuget\\packages\\microsoft.bcl.asyncinterfaces\\6.0.0\\microsoft.bcl.asyncinterfaces.6.0.0.nupkg.sha512",
