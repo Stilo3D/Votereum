@@ -67,7 +67,7 @@ const Login = () => {
                                 link={PATHS.Register}
                             />
                             <Button
-                                text="Zaloguj się"
+                                text="Logowanie"
                                 className="btn1 submitButton"
                             />
                         </div>

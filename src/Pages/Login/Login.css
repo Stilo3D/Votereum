@@ -5,7 +5,7 @@
     border-radius: 10px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0);
     font-weight: 600;
-    width: 38%;
+    width: 30%;
     position: absolute;
     top: 55%;
     left: 50%;
@@ -16,6 +16,7 @@
     border: 3px solid #444;
     font-size: 2rem;
     min-width: 500px;
+    margin-top: 5vh;
 }
 .login-header{
     text-align: center;
@@ -49,7 +50,7 @@
     margin-left: 10%;
     margin-top: 5%;
     margin-bottom: 10%;
-    font-size: 2rem;
+    font-size: 1rem;
 }
 
 h1 {

@@ -114,7 +114,7 @@ export const Register = () => {
                         )}
                         <div className="buttons-div">
                             <Button
-                                text="Zaloguj się"
+                                text="Logowanie"
                                 className="btn1 loginButton"
                                 link={PATHS.Login}
                             />
