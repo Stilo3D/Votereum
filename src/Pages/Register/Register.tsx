@@ -11,7 +11,10 @@ const validationSchema = Yup.object().shape({
     Name: Yup.string().required('Pole wymagane'),
     Surname: Yup.string().required('Pole wymagane'),
     IDCardNumber: Yup.string()
-        .matches(/^[A-Z]{3}(?:\s?\d{6})$/, 'Niepoprawny nr dowodu')
+        .matches(
+            /^[A-Z]{3}(?:\s?\d{6})$/,
+            'Podany numer dowodu jest nieprawidłowy'
+        )
         .required('Pole wymagane'),
     Pesel: Yup.string()
         .matches(/^[0-9]{11}$/, 'PESEL musi zawierać 11 cyfr')

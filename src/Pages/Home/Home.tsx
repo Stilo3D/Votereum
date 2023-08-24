@@ -55,7 +55,7 @@ const Home = () => {
                 <div className="titles">
                     <div className="title1">
                         <h3>Kafelek 1</h3>
-                        <p>
+                        <p className="title-p">
                             Lorem ipsum dolor sit amet, consectetur adipiscing
                             elit. Praesent consequat est vitae mauris placerat,
                             eu tempor nisi luctus. Sed lacus lorem, varius quis
@@ -72,7 +72,7 @@ const Home = () => {
                     </div>
                     <div className="title2">
                         <h3>Kafelek 2</h3>
-                        <p>
+                        <p className="title-p">
                             Lorem ipsum dolor sit amet, consectetur adipiscing
                             elit. Praesent consequat est vitae mauris placerat,
                             eu tempor nisi luctus. Sed lacus lorem, varius quis
@@ -89,7 +89,7 @@ const Home = () => {
                     </div>
                     <div className="title3">
                         <h3>Kafelek 3</h3>
-                        <p>
+                        <p className="title-p">
                             Lorem ipsum dolor sit amet, consectetur adipiscing
                             elit. Praesent consequat est vitae mauris placerat,
                             eu tempor nisi luctus. Sed lacus lorem, varius quis
