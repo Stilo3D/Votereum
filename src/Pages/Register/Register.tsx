@@ -8,8 +8,12 @@ import './Register.css';
 import { PATHS } from '../../utils/consts';
 
 const validationSchema = Yup.object().shape({
-    Name: Yup.string().required('Pole wymagane'),
-    Surname: Yup.string().required('Pole wymagane'),
+    Name: Yup.string()
+        .min(3, 'Imię powinno zawierać przynajmniej trzy litery')
+        .required('Pole wymagane'),
+    Surname: Yup.string()
+        .min(3, 'Nazwisko powinno zawierać przynajmniej trzy litery')
+        .required('Pole wymagane'),
     IDCardNumber: Yup.string()
         .matches(
             /^[A-Z]{3}(?:\s?\d{6})$/,
