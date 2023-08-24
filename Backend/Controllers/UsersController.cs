@@ -31,18 +31,19 @@ namespace Votereum.Controllers
 
         // GET: api/Users
         [HttpGet]
-        [Authorize]
+        [Authorize(Roles ="Owner")]
         public async Task<ActionResult<IEnumerable<User>>> GetUsers()
         {
             if (_context.Users == null)
             {
                 return NotFound();
             }
+
             return await _context.Users.ToListAsync();
         }
 
         [HttpPost("Login")]
-        public async Task<ActionResult<User>> Login([FromForm] UserLogin user)
+        public async Task<ActionResult<string>> Login([FromForm] UserLogin user)
         {
             if (ModelState.IsValid)
             {
@@ -68,8 +69,8 @@ namespace Votereum.Controllers
 
                 var claims = new[]
                 {
-                    new Claim(ClaimTypes.Name, userDB.Pesel),
-                    //new Claim(ClaimTypes.Role,userDB.Role.RoleName)
+                    new Claim(ClaimTypes.Name,userDB.Pesel),
+                    new Claim(ClaimTypes.Role,userDB.Role.RoleName)
                 };
 
                 var token = new JwtSecurityToken(
