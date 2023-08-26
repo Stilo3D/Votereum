@@ -58,9 +58,8 @@ export const Register = () => {
         >
             <Form>
                 <div className="register-container">
-                    <div className="register-header">
-                        <h1>Rejestracja</h1>
-                    </div>
+                    <h1 className="register-header">Rejestracja</h1>
+
                     <div className="input-div">
                         <div className="Name">
                             <label htmlFor="Name">Imię:</label>
@@ -122,10 +121,12 @@ export const Register = () => {
                         <div className="buttons-div">
                             <Button
                                 text="Logowanie"
+                                fontWeight={100}
                                 className="btn1 loginButton"
                                 link={PATHS.Login}
                             />
                             <Button
+                                fontWeight={100}
                                 text="Zarejestruj się"
                                 className="btn1 submitButton"
                             />

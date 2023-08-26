@@ -16,11 +16,11 @@
     border: 3px solid #444;
     font-size: 2rem;
     min-width: 500px;
-    margin-top: 5vh;
 }
 
-.register-header{
+.register-header {
     text-align: center;
+    font-size: 3rem;
 }
 
 .btn1 {
@@ -40,10 +40,9 @@
 
 .buttons-div {
     display: flex;
-    width: 100%;
-    margin-left: 10%;
-    margin-right: 10%;
+    justify-content: flex-end;
     margin-bottom: 10%;
+    gap: 0.1em;
 }
 
 form {

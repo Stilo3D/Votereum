@@ -45,7 +45,7 @@ const Home = () => {
                         <Button
                             text="Sprawdź"
                             onClick={() => sendTx()}
-                            className="btn secondButton"
+                            className="btn secondButton rightbutton"
                         />
                     </div>
                 </div>

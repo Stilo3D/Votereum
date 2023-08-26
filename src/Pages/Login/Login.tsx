@@ -60,22 +60,24 @@ const Login = () => {
                         {errorMessage && (
                             <div className="error-message">{errorMessage}</div>
                         )}
-                        <div className="buttons-div">
+                        <div className="login-buttons-div">
                             <Button
-                                text="Zarejestruj się"
+                                text="Rejestracja"
                                 className="btn1 registerButton"
                                 link={PATHS.Register}
+                                fontWeight={100}
                             />
                             <Button
-                                text="Logowanie"
+                                text="Zaloguj się"
                                 className="btn1 submitButton"
+                                fontWeight={100}
                             />
                         </div>
                         <a
                             className="password-recovery"
                             href={PATHS.RecoveryPassword}
                         >
-                            Zapomniałeś hasła?
+                            Zapomniałeś hasło?
                         </a>
                     </div>
                 </div>

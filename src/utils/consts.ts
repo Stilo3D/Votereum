@@ -4,7 +4,7 @@ export const API_URL =
         ? `${url.protocol}//${url.hostname}:5001/api`
         : `${url.origin}/api`;
 
-export const TITLE = 'VOTEREUM';
+export const TITLE = 'Votereum';
 
 export const PATHS = {
     Home: '/',

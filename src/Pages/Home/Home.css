@@ -21,14 +21,13 @@ body {
 }
 
 .header {
-    width: 20vw;
-    text-align: left; /* Wyrównanie tekstu w nagłówku do prawej */
-    margin-bottom: 1rem;
+    font-size: 3em;
+    margin-bottom: -1em;
 }
 
 .title {
     font-size: 2.5rem;
-    width: 30vw;
+    width: 34vw;
     white-space: normal;
 }
 
@@ -37,59 +36,57 @@ body {
 }
 
 .button-container {
-    display: flex;
-    margin-top: 2rem;
+    margin-top: 3rem;
+}
+
+.rightbutton {
+    margin-left: 1em;
 }
 
 .titles {
-    width: 100%;
     display: flex;
     justify-content: space-between; /* Równy podział na 3 części */
     align-items: center; /* Wyśrodkowanie w pionie */
-    margin-top: 4rem; /* Lub inny margines górny */
+    margin-top: 10rem; /* Lub inny margines górny */
+    gap: 4em;
+    margin-left: 2em;
+    margin-right: 2em;
+    h3 {
+        color: #0bb8ad;
+    }
 }
 
-.title1, .title2, .title3 {
+.title1,
+.title2,
+.title3 {
     width: calc(33.33% - 1rem); /* Równy podział na 3 części z marginesem */
     height: calc(33vw - 8vw - 1rem);
     background-color: #000000;
     color: #fff;
-    padding:1vh;
+    padding: 1vh;
     border-radius: 5vh;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
     border: 3px solid #444;
     font-size: 1rem;
 }
 
-.title1 {
-    float: left;
-    margin-left: 1vw;
-    margin-right: 3vw;
-}
-
-.title3 {
-    float: right;
-    margin-left: 3vw;
-    margin-right: 1vw;
-}
-
-.linear-text{
+.linear-text {
     font-size: 3rem;
     font-weight: bold;
     background-image: linear-gradient(90deg, #0bb8ad, #8445eb);
     background-clip: text;
     -webkit-background-clip: text; /* Dodatkowe wsparcie dla niektórych przeglądarek */
     color: transparent;
-    width: 40%;
+    width: 45%;
     text-align: center;
     margin: 0 auto;
     margin-top: 10vh;
 }
 
-.functional-title{
+.functional-title {
     font-size: 3rem;
     font-weight: bold;
-    background: linear-gradient(90deg,#8445eb, #0bb8ad);
+    background: linear-gradient(90deg, #8445eb, #0bb8ad);
     -webkit-background-clip: text;
     -webkit-text-stroke: 5px transparent;
     color: white;
@@ -99,7 +96,8 @@ body {
     margin-top: 10vh;
 }
 
-.functional1, .functional2{
+.functional1,
+.functional2 {
     width: 70%; /* Równy podział na 3 części z marginesem */
     background-color: #000000;
     color: #fff;
@@ -111,11 +109,11 @@ body {
     margin-top: 7vh;
 }
 
-.functional1{
+.functional1 {
     margin-top: 15vh;
     margin-left: 3vw;
 }
-.functional2{
+.functional2 {
     margin-left: auto;
     margin-top: 5vh;
     margin-right: 3vw;
@@ -151,37 +149,37 @@ body {
     flex-shrink: 0; /* Zapobiega zmniejszaniu obrazka */
 }
 
-.bottom-header{
+.bottom-header {
     width: 50vw;
-    text-align: left; 
+    text-align: left;
     margin-bottom: 1rem;
     font-size: 4rem;
 }
 
-.about-text{
+.about-text {
     font-weight: bold;
 }
 
-h2{
+h2 {
     font-size: 2rem;
     margin-top: 0;
 }
 
-h3{
-    text-align: center;
+h3 {
+    text-align: left;
     font-size: 3rem;
     margin: 2vh;
     margin-top: 7vh;
 }
 
-h4{
+h4 {
     margin-top: 1vh;
     margin-bottom: 1vh;
     font-weight: bold;
 }
 
-.title-p{
-    padding: 3vh;
+.title-p {
+    padding: 2vh;
 }
 
 .Home {

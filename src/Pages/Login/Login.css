@@ -7,7 +7,7 @@
     font-weight: 600;
     width: 30%;
     position: absolute;
-    top: 55%;
+    top: 45%;
     left: 50%;
     transform: translate(-50%, -50%);
     animation-name: fade-in;
@@ -18,13 +18,13 @@
     min-width: 500px;
     margin-top: 5vh;
 }
-.login-header{
+.login-header {
     text-align: center;
 }
 .error-message {
     color: red;
     font-size: 1rem;
-  }
+}
 
 .btn1 {
     font-size: 1.5rem;
@@ -37,24 +37,21 @@
 
 .input-div {
     margin: 10%;
+    /* width: 80%; */
 }
 
-.buttons-div {
+.login-buttons-div {
     display: flex;
-    width: 100%;
-    margin-left: 10%;
-    margin-right: 10%;
+    justify-content: flex-end;
+    gap: 0.1em;
 }
 
 .password-recovery {
-    margin-left: 10%;
-    margin-top: 5%;
-    margin-bottom: 10%;
     font-size: 1rem;
+    text-decoration: none;
 }
 
-h1 {
-    /* padding: 5%; */
+.login-header {
     font-size: 3rem;
 }
 
