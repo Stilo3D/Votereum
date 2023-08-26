@@ -5,7 +5,7 @@ namespace Votereum.Models
     public class UserLogin
     {
         [Required]
-        public string Email { get; set; }
+        public string Pesel { get; set; }
         [Required]
         [SwaggerSchema(Format = "password")]
         public string Password { get; set; }

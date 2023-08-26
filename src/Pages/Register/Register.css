@@ -1,33 +1,49 @@
 .register-container {
-    background-color: #1a1a1a;
+    background-color: #000;
     color: #fff;
-    padding: 20px;
-    border-radius: 5px;
+    padding: 1vh;
+    border-radius: 10px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    text-align: center;
+    font-weight: 600;
     width: 30%;
     position: absolute;
-    top: 85%;
+    top: 75%;
     left: 50%;
     transform: translate(-50%, -50%);
     animation-name: fade-in;
     animation-duration: 1s;
     animation-timing-function: ease-in-out;
+    border: 3px solid #444;
     font-size: 2rem;
+    min-width: 500px;
+    margin-top: 5vh;
 }
 
-.Button {
+.register-header{
+    text-align: center;
+}
+
+.btn1 {
     font-size: 1.5rem;
-    margin-top: 30px;
-}
-.login-text {
-    margin-right: 5%;
+    margin-top: 5vh;
 }
 
-h1 {
-    margin: 5%;
-    padding: 5%;
-    font-size: 3rem;
+.loginButton {
+    background-color: #8445eb;
+}
+
+.input-div {
+    margin-left: 10%;
+    margin-right: 10%;
+    margin-top: 10%;
+}
+
+.buttons-div {
+    display: flex;
+    width: 100%;
+    margin-left: 10%;
+    margin-right: 10%;
+    margin-bottom: 10%;
 }
 
 form {
@@ -36,9 +52,9 @@ form {
 }
 
 input {
-    margin-top: 15px;
-    margin-bottom: 15px;
-    padding: 15px;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
     width: 100%;
     font-size: 1.5rem;
     box-sizing: border-box;

@@ -521,6 +521,7 @@ FodyWeavers.xsd
 !.vscode/launch.json
 !.vscode/extensions.json
 *.code-workspace
+appsettings*.json
 
 # Local History for Visual Studio Code
 .history/
@@ -790,3 +791,5 @@ Temporary Items
 # add your custom gitignore here:
 !.gitignore
 !.gitsubmodules
+
+/obj

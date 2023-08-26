@@ -16,14 +16,14 @@ const useAuth = () => {
             for (const prop in data) {
                 formData.append(prop, data[prop as keyof ILogin]);
             }
+
             const basicAuth =
                 'Basic ' +
-                Buffer.from(data.Email + ':' + data.Password, 'utf8').toString(
+                Buffer.from(data.Pesel + ':' + data.Password, 'utf8').toString(
                     'base64'
                 );
 
             await axiosAuth.post(ENDPOINTS.Login, formData);
-
             localStorage.setItem(LOCAL_STORAGE.loggedIn, basicAuth);
             navigate(PATHS.Votes);
             window.location.reload();
@@ -31,9 +31,6 @@ const useAuth = () => {
             return { succeed: true };
         } catch (error) {
             const axiosError = error as AxiosError;
-
-            if (axiosError.response !== undefined)
-                console.log(axiosError.response.data);
 
             return {
                 succeed: false,
@@ -50,7 +47,6 @@ const useAuth = () => {
                 formData.append(prop, data[prop as keyof IRegister]);
             }
 
-            console.log(data);
             await axiosAuth.post(ENDPOINTS.Register, formData);
 
             navigate(PATHS.Login);
@@ -59,9 +55,6 @@ const useAuth = () => {
             return { succeed: true };
         } catch (error) {
             const axiosError = error as AxiosError;
-
-            if (axiosError.response !== undefined)
-                console.log(axiosError.response.data);
 
             return {
                 succeed: false,

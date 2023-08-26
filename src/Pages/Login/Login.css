@@ -1,29 +1,60 @@
 .login-container {
-    background-color: #1a1a1a;
+    background-color: #000000;
     color: #fff;
-    padding: 20px;
-    border-radius: 5px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    text-align: center;
-    width: 25%;
+    padding: 1vh;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0);
+    font-weight: 600;
+    width: 30%;
     position: absolute;
-    top: 40%;
+    top: 55%;
     left: 50%;
     transform: translate(-50%, -50%);
     animation-name: fade-in;
     animation-duration: 1s;
     animation-timing-function: ease-in-out;
+    border: 3px solid #444;
     font-size: 2rem;
+    min-width: 500px;
+    margin-top: 5vh;
+}
+.login-header{
+    text-align: center;
+}
+.error-message {
+    color: red;
+    font-size: 1rem;
+  }
+
+.btn1 {
+    font-size: 1.5rem;
+    margin-top: 5vh;
 }
 
-.submitButton {
-    font-size: 1.5rem;
-    margin-top: 30px;
+.registerButton {
+    background-color: #8445eb;
+}
+
+.input-div {
+    margin: 10%;
+}
+
+.buttons-div {
+    display: flex;
+    width: 100%;
+    margin-left: 10%;
+    margin-right: 10%;
+}
+
+.password-recovery {
+    margin-left: 10%;
+    margin-top: 5%;
+    margin-bottom: 10%;
+    font-size: 1rem;
 }
 
 h1 {
-    margin: 5%;
-    padding: 5%;
+    /* padding: 5%; */
     font-size: 3rem;
 }
 
@@ -33,12 +64,15 @@ form {
 }
 
 input {
-    margin-top: 15px;
-    margin-bottom: 15px;
-    padding: 15px;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    background-color: #000000;
+    color: #fff;
+    padding: 1rem;
     width: 100%;
     font-size: 1.5rem;
     box-sizing: border-box;
     border-radius: 15px;
-    border: 1px solid #ccc;
+    /* border: 1px solid #000000; */
+    border: 1px solid #444;
 }
