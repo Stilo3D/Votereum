@@ -792,4 +792,9 @@ Temporary Items
 !.gitignore
 !.gitsubmodules
 
-/obj
+# Ignoruj foldery bin i obj dla projektów C#
+**/bin/
+**/obj/
+
+# Ignoruj plik appsettings.json
+Backend/appsettings.json
