@@ -1,8 +1,9 @@
-const url = window.location;
-export const API_URL =
-    url.port !== ''
-        ? `${url.protocol}//${url.hostname}:5001/api`
-        : `${url.origin}/api`;
+//const url = window.location;
+// export const API_URL =
+//     url.port !== ''
+//         ? `${url.protocol}//${url.hostname}:44300/api`
+//         : `${url.origin}/api`;
+export const API_URL = 'https://localhost:44300/api';
 
 export const TITLE = 'Votereum';
 
