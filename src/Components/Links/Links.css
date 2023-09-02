@@ -1,11 +1,11 @@
-a{
-    padding-left: 20px;
+.Links a {
+    padding-left: 1vw;
     margin-bottom: 0;
-    font-size: 30px;
+    font-size: 2em;
     font-weight: bold;
     color: white;
     text-decoration: none;
     background-color: transparent;
     border: none;
     cursor: pointer;
-  }
+}
