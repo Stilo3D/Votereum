@@ -13,42 +13,31 @@ const useAuth = () => {
   const navigate = useNavigate();
   const formData = new FormData();
 
-  const [jwtToken, setJwtToken] = useState("");
   const Login = async (data: ILogin): Promise<IServerResponse> => {
     try {
       for (const prop in data) {
         formData.append(prop, data[prop as keyof ILogin]);
       }
-      // eslint-disable-next-line no-debugger
-      //debugger;
-      //const basicAuth =
-      //     'Basic ' +
-      //     Buffer.from(data.Pesel + ':' + data.Password, 'utf8').toString(
-      //         'base64'
-      //     );
-      const res = await axiosAuth.post(ENDPOINTS.Login, formData);
-      setJwtToken(res.data);
-      //console.log(jwtToken);
+      const response = await axiosAuth.post(ENDPOINTS.Login, formData);
+      const token = response.data.token;
+      console.log(token);
 
-      const decodedToken:any = jwtDecode(jwtToken);
-      console.log(decodedToken);
-      debugger;
+      const decodedToken: any = jwtDecode(token);
+      //console.log(decodedToken);
       const expiresInUnixTimestamp = decodedToken.exp; // expiresIn zawiera czas wygaśnięcia w formacie timestamp
       //console.log(decodedToken)
       // Ustawienie tokena JWT w plikach cookie z odpowiednim czasem wygaśnięcia
       const expires = new Date(expiresInUnixTimestamp * 1000); // Przeliczamy na milisekundy
-      console.log(expires)
-      Cookies.set("auth", jwtToken, { expires });
+      //console.log(expires);
+      Cookies.set("auth", token, { expires });
 
-      //localStorage.setItem(LOCAL_STORAGE.loggedIn, jwtToken);
-      console.log(Cookies.get('auth'));
-      //navigate(PATHS.Votes);
-      //window.location.reload();
+      //console.log(Cookies.get("auth"));
+      navigate(PATHS.Votes);
+      window.location.reload();
 
       return { succeed: true };
     } catch (error) {
       const axiosError = error as AxiosError;
-      debugger;
       return {
         succeed: false,
         errorMessage:

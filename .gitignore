@@ -798,3 +798,4 @@ Temporary Items
 
 # Ignoruj plik appsettings.json
 Backend/appsettings.json
+*/localhost-key.pem

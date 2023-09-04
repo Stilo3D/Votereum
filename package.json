@@ -27,7 +27,7 @@
         "yup": "^1.2.0"
     },
     "scripts": {
-        "start": "react-scripts start",
+        "start": "set HTTPS=true&&set SSL_CRT_FILE=localhost.pem&&set SSL_KEY_FILE=localhost-key.pem&&react-scripts start",
         "lint": "eslint .",
         "format": "prettier --write .",
         "build": "react-scripts build",

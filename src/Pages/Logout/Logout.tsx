@@ -1,12 +1,9 @@
+import Cookies from 'js-cookie';
 import { PATHS } from '../../utils/consts';
 
 const Logout = () => {
-    console.log(localStorage);
-    localStorage.clear();
-    console.log(localStorage);
-    //window.location.reload();
+    Cookies.remove('auth');
     window.location.href = PATHS.Home;
-
     return <div></div>;
 };
 export default Logout;

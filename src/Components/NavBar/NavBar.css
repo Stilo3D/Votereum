@@ -31,6 +31,7 @@ img.Logo {
     font-weight: bold;
     color: white;
     text-decoration: none;
+    margin-right: 1em;
 }
 
 .Links :is(.Button) {

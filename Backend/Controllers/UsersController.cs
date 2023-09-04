@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Votereum.Data;
 using Votereum.Models;
+using Votereum.Models.Responses;
 
 namespace Votereum.Controllers
 {
@@ -43,8 +44,9 @@ namespace Votereum.Controllers
         }
 
         [HttpPost("Login")]
-        public async Task<ActionResult<string>> Login([FromForm] UserLogin user)
+        public async Task<ActionResult<AuthResponse>> Login([FromForm] UserLogin user)
         {
+            AuthResponse result = new AuthResponse();
             if (ModelState.IsValid)
             {
                 var hasher = new PasswordHasher<User>();
@@ -81,7 +83,8 @@ namespace Votereum.Controllers
                     signingCredentials: new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256) // Uwierzytelnianie z użyciem HMACSHA256
                 );
                 var tokenString = tokenHandler.WriteToken(token);
-                return Ok("Bearer " + tokenString);
+                result.token = tokenString;
+                return Ok(result);
 
                 //return Ok("Login successful. You have " + userDB.Role.RoleName + " rights");
             }
