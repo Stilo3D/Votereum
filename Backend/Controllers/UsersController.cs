@@ -83,7 +83,7 @@ namespace Votereum.Controllers
                     signingCredentials: new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256) // Uwierzytelnianie z użyciem HMACSHA256
                 );
                 var tokenString = tokenHandler.WriteToken(token);
-                result.token = tokenString;
+                result.accessToken = tokenString;
                 return Ok(result);
 
                 //return Ok("Login successful. You have " + userDB.Role.RoleName + " rights");
@@ -107,8 +107,19 @@ namespace Votereum.Controllers
 
                 if (UserExists(user.Pesel))
                 {
-                    return Conflict();
+                    return Conflict("Użytkownik o podanym PESELU istnieje");
                 }
+
+                if (!user.ValidatePesel())
+                {
+                    return BadRequest("Niepoprawny numer PESEL");
+                }
+
+                if (!user.ValidateID())
+                {
+                    return BadRequest("Niepoprawny numer dowodu");
+                }
+
                 user.IsVerified = true;
                 user.Role = _context.Roles.FirstOrDefault(r => r.RoleName.Equals("User"));
 
@@ -121,9 +132,6 @@ namespace Votereum.Controllers
             {
                 return BadRequest();
             }
-
-
-
         }
 
         //// GET: api/Users/5

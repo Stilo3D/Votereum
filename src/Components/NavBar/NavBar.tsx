@@ -1,6 +1,6 @@
 import "./NavBar.css";
 import Logo from "../../Assets/Votereum.png";
-import { PATHS } from "../../utils/consts";
+import { COOKIES, PATHS } from "../../utils/consts";
 //import Links from '../Links/Links'; ????
 import { Link } from "react-router-dom";
 import Button from "../Button/Button";
@@ -18,7 +18,7 @@ const NavBar = () => {
         <Link className="OneLink" to={"/xd"}>
           O nas 
         </Link>
-        {Cookies.get("auth")==null ? (
+        {Cookies.get(COOKIES.accessToken)==null ? (
           <div className="Button">
             <Button text="Zaloguj się" link={PATHS.Login} />
           </div>

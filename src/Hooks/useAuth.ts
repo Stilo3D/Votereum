@@ -3,9 +3,8 @@ import { ILogin } from "../Models/ILogin";
 import { IServerResponse } from "../Models/IServerResponse";
 import axiosAuth from "../Setup/axios/AuthInstance";
 import { AxiosError } from "axios";
-import { ENDPOINTS, LOCAL_STORAGE, PATHS } from "../utils/consts";
+import { ENDPOINTS, COOKIES, PATHS } from "../utils/consts";
 import { IRegister } from "../Models/IRegister";
-import { useState } from "react";
 import Cookies from "js-cookie";
 import jwtDecode from "jwt-decode";
 
@@ -19,19 +18,13 @@ const useAuth = () => {
         formData.append(prop, data[prop as keyof ILogin]);
       }
       const response = await axiosAuth.post(ENDPOINTS.Login, formData);
-      const token = response.data.token;
-      console.log(token);
+      const accessToken = response.data.accessToken;
 
-      const decodedToken: any = jwtDecode(token);
-      //console.log(decodedToken);
-      const expiresInUnixTimestamp = decodedToken.exp; // expiresIn zawiera czas wygaśnięcia w formacie timestamp
-      //console.log(decodedToken)
-      // Ustawienie tokena JWT w plikach cookie z odpowiednim czasem wygaśnięcia
+      const decodedToken: any = jwtDecode(accessToken);
+      const expiresInUnixTimestamp = decodedToken.exp; 
       const expires = new Date(expiresInUnixTimestamp * 1000); // Przeliczamy na milisekundy
-      //console.log(expires);
-      Cookies.set("auth", token, { expires });
+      Cookies.set(COOKIES.accessToken, accessToken, { expires });
 
-      //console.log(Cookies.get("auth"));
       navigate(PATHS.Votes);
       window.location.reload();
 
@@ -49,14 +42,12 @@ const useAuth = () => {
   };
   const Register = async (data: IRegister): Promise<IServerResponse> => {
     try {
+      data.IDCardNumber=data.IDCardNumber.replace(/\s+/g, '');
       for (const prop in data) {
         formData.append(prop, data[prop as keyof IRegister]);
       }
-
       await axiosAuth.post(ENDPOINTS.Register, formData);
-
-      navigate(PATHS.Login);
-      localStorage.setItem(LOCAL_STORAGE.registered, "registered");
+      //navigate(PATHS.Login);
 
       return { succeed: true };
     } catch (error) {

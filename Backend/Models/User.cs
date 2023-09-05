@@ -54,6 +54,69 @@ namespace Votereum.Models
             this.IsVerified = IsVerified;
         }
 
+        public bool ValidatePesel()
+        {
+            int[] multipliers = { 1, 3, 7, 9, 1, 3, 7, 9, 1, 3 };
+
+            int sum = 0;
+            for (int i = 0; i < multipliers.Length; i++)
+            {
+                sum += multipliers[i] * int.Parse(Pesel[i].ToString());
+            }
+
+            int controlSum = 10 - sum % 10;
+
+            if (controlSum.ToString().Equals(Pesel[10].ToString()))
+            {
+                return true;
+            }
+            return false;
+        }
+
+        public bool ValidateID()
+        {
+            string id = IDCardNumber;
+            if (id.Length != 9)
+            {
+                return false;
+            }
+
+            int[] letterValues = new int[26];
+            for (int i = 0; i < 26; i++)
+            {
+                letterValues[i] = 10 + i;
+            }
+
+            int[] weights = { 7, 3, 1, 9, 7, 3, 1, 7, 3 };
+
+            int sum = 0;
+            for (int i = 0; i < 9; i++)
+            {
+                if (i == 3)
+                {
+                    continue;
+                }
+
+                if (char.IsLetter(id[i]))
+                {
+                    int letterValue = letterValues[char.ToUpper(id[i]) - 'A'];
+                    sum += letterValue * weights[i];
+                }
+                else if (char.IsDigit(id[i]))
+                {
+                    int digitValue = int.Parse(id[i].ToString());
+                    sum += digitValue * weights[i];
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
+            int controlSum = sum % 10;
+            return controlSum == int.Parse(id[3].ToString());
+        }
+
         public bool VerifyLogin(string pesel, string password)
         {
             if (Pesel.Equals(pesel) && Password.Equals(password))

@@ -23,7 +23,6 @@ export const ENDPOINTS = {
     Register: '/Users/Register',
 };
 
-export const LOCAL_STORAGE = {
-    registered: 'registered',
-    loggedIn: 'loggedIn',
+export const COOKIES = {
+    accessToken: 'accessToken'
 };
