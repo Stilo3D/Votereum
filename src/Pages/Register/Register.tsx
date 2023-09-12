@@ -46,7 +46,7 @@ export const Register = () => {
   const [open, setOpen] = useState(false);
   const handleSubmit = async (values: RegisterState) => {
     const response = await Register(values);
-    
+
     if (response.succeed == true) {
       setOpen(true);
     }
@@ -97,13 +97,13 @@ export const Register = () => {
         onSubmit={(values: RegisterState) => handleSubmit(values)}
       >
         <Form>
-          <div className="register-container">
+          <div className="form-container">
             <h1 className="register-header">Rejestracja</h1>
 
             <div className="input-div">
               <div className="Name">
                 <label htmlFor="Name">Imię:</label>
-                <Field type="text" name="Name" />
+                <Field type="text" name="Name" className="input-text" />
                 <ErrorMessage
                   name="Name"
                   component="div"
@@ -112,7 +112,7 @@ export const Register = () => {
               </div>
               <div className="Surname">
                 <label htmlFor="Surname">Nazwisko:</label>
-                <Field type="text" name="Surname" />
+                <Field type="text" name="Surname" className="input-text" />
                 <ErrorMessage
                   name="Surname"
                   component="div"
@@ -121,7 +121,7 @@ export const Register = () => {
               </div>
               <div className="Pesel">
                 <label htmlFor="Pesel">PESEL:</label>
-                <Field type="text" name="Pesel" />
+                <Field type="text" name="Pesel" className="input-text" />
                 <ErrorMessage
                   name="Pesel"
                   component="div"
@@ -130,7 +130,7 @@ export const Register = () => {
               </div>
               <div className="IDCardNumber">
                 <label htmlFor="IDCardNumber">Numer dowodu:</label>
-                <Field type="text" name="IDCardNumber" />
+                <Field type="text" name="IDCardNumber" className="input-text" />
                 <ErrorMessage
                   name="IDCardNumber"
                   component="div"
@@ -139,7 +139,7 @@ export const Register = () => {
               </div>
               <div className="Password">
                 <label htmlFor="Password">Hasło:</label>
-                <Field type="password" name="Password" />
+                <Field type="password" name="Password" className="input-text" />
                 <ErrorMessage
                   name="Password"
                   component="div"
@@ -148,7 +148,11 @@ export const Register = () => {
               </div>
               <div className="RePassword">
                 <label htmlFor="RePassword">Powtórz hasło:</label>
-                <Field type="password" name="RePassword" />
+                <Field
+                  type="password"
+                  name="RePassword"
+                  className="input-text"
+                />
                 <ErrorMessage
                   name="RePassword"
                   component="div"

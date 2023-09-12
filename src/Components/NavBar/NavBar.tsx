@@ -15,10 +15,13 @@ const NavBar = () => {
       </Link>
 
       <div className="Links">
-        <Link className="OneLink" to={"/xd"}>
-          O nas 
+        <Link className="OneLink" to={PATHS.CreateVoting}>
+          Formularzyk
         </Link>
-        {Cookies.get(COOKIES.accessToken)==null ? (
+        <Link className="OneLink" to={"/xd"}>
+          O nas
+        </Link>
+        {Cookies.get(COOKIES.accessToken) == null ? (
           <div className="Button">
             <Button text="Zaloguj się" link={PATHS.Login} />
           </div>

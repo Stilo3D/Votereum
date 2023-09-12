@@ -16,6 +16,7 @@ export const PATHS = {
     Register: '/Register',
     Logout: '/Logout',
     RecoveryPassword: '/RecoveryPassword',
+    CreateVoting: '/CreateVoting'
 };
 
 export const ENDPOINTS = {
