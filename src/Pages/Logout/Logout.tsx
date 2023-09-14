@@ -1,8 +1,8 @@
 import Cookies from 'js-cookie';
-import { PATHS } from '../../utils/consts';
+import { COOKIES, PATHS } from '../../utils/consts';
 
 const Logout = () => {
-    Cookies.remove('auth');
+    Cookies.remove(COOKIES.accessToken);
     window.location.href = PATHS.Home;
     return <div></div>;
 };
