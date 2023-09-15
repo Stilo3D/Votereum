@@ -11,6 +11,7 @@ import Logout from "./Pages/Logout/Logout";
 import Login from "./Pages/Login/Login";
 import Register from "./Pages/Register/Register";
 import CreateVoting from "./Pages/CreateVoting/CreateVoting";
+import ChangeRoles from "./Pages/ChangeRoles/ChangeRoles";
 
 const root = ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement
@@ -26,6 +27,7 @@ root.render(
         <Route path={PATHS.Register} element={<Register />} />
         <Route path={PATHS.Logout} element={<Logout />} />
         <Route path={PATHS.CreateVoting} element={<CreateVoting />} />
+        <Route path={PATHS.ChangeRoles} element={<ChangeRoles/>}/>
       </Routes>
     </Router>
   </React.StrictMode>

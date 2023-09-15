@@ -12,6 +12,8 @@ namespace Votereum.Models
     public class User
     {
         [Key]
+        public int Id { get; set; }
+        [Required]
         public string Pesel { get; set; }
 
         [Required]

@@ -1,8 +1,9 @@
 import Cookies from 'js-cookie';
-import { COOKIES, PATHS } from '../../utils/consts';
+import { LOCALSTORAGE, PATHS } from '../../utils/consts';
 
 const Logout = () => {
-    Cookies.remove(COOKIES.accessToken);
+    //Cookies.remove(COOKIES.accessToken);
+    localStorage.removeItem(LOCALSTORAGE.accessToken)
     window.location.href = PATHS.Home;
     return <div></div>;
 };

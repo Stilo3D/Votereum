@@ -3,6 +3,5 @@
     public class AuthResponse
     {
         public string accessToken { get; set; }
-        
     }
 }

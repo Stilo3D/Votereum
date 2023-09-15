@@ -16,14 +16,16 @@ export const PATHS = {
     Register: '/Register',
     Logout: '/Logout',
     RecoveryPassword: '/RecoveryPassword',
-    CreateVoting: '/CreateVoting'
+    CreateVoting: '/CreateVoting',
+    ChangeRoles: '/ChangeRoles'
 };
 
 export const ENDPOINTS = {
     Login: '/Users/Login',
     Register: '/Users/Register',
+    GetUsers: '/Users/GetUsers'
 };
 
-export const COOKIES = {
+export const LOCALSTORAGE = {
     accessToken: 'accessToken'
 };

@@ -3,7 +3,7 @@ import { ILogin } from "../Models/ILogin";
 import { IServerResponse } from "../Models/IServerResponse";
 import axiosAuth from "../Setup/axios/AuthInstance";
 import { AxiosError } from "axios";
-import { ENDPOINTS, COOKIES, PATHS } from "../utils/consts";
+import { ENDPOINTS, PATHS, LOCALSTORAGE } from "../utils/consts";
 import { IRegister } from "../Models/IRegister";
 import Cookies from "js-cookie";
 import jwtDecode from "jwt-decode";
@@ -23,8 +23,13 @@ const useAuth = () => {
       const decodedToken: any = jwtDecode(accessToken);
       const expiresInUnixTimestamp = decodedToken.exp; 
       const expires = new Date(expiresInUnixTimestamp * 1000); // Przeliczamy na milisekundy
-      Cookies.set(COOKIES.accessToken, accessToken, { expires });
-
+      //Cookies.set(COOKIES.accessToken, accessToken, { expires });
+      // const item = {
+      //   value: accessToken,
+      //   expiry: expires,
+      // }
+      // localStorage.setItem(LOCALSTORAGE.accessToken,JSON.stringify(item))
+      localStorage.setItem(LOCALSTORAGE.accessToken,accessToken)
       navigate(PATHS.Votes);
       window.location.reload();
 
