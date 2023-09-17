@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./App.css";
 import Snackbar from "@mui/material/Snackbar";
 import Stack from "@mui/material/Stack";
 import MuiAlert, { AlertProps } from "@mui/material/Alert";
+import AuthService from "./Services/AuthService";
 
 const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
   props,
@@ -22,6 +23,16 @@ function App() {
     
         setOpen(false);
       };
+      useEffect(() => {
+        // Wywołaj startTokenValidityCheck z klasy TokenService
+        const stopTokenCheck = AuthService.startTokenValidityCheck();
+    
+        // Wyłącz interwał po zakończeniu komponentu
+        return () => {
+          stopTokenCheck();
+        };
+      }, []);
+    
   return (
     <div className="App">
       <Stack spacing={2} sx={{ width: "100%" }}>

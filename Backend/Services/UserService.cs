@@ -50,6 +50,23 @@ namespace Votereum.Services
             }
             return result;
         }
+
+        public async Task<List<RoleData>> GetRoles()
+        {
+            var roles = await _context.Roles.ToListAsync();
+            List<RoleData> result = new List<RoleData>();
+            foreach (var role in roles)
+            {
+                result.Add(new RoleData
+                {
+                    RoleId = role.Id,
+                    RoleName = role.RoleName,
+                    PolishName = role.PolishName
+                });
+            }
+            return result;
+        }
+
         public async Task<BasicResponse> Login(UserLogin user)
         {
             BasicResponse result = new BasicResponse();
@@ -59,13 +76,13 @@ namespace Votereum.Services
             if (userDB == null)
             {
                 //return Unauthorized("Błędny pesel lub hasło");
-                result.Error = 401;
+                result.errorCode = 401;
                 result.Message = "Błędny pesel lub hasło";
                 return result;
             }
             if (userDB.IsVerified == false)
             {
-                result.Error = 401;
+                result.errorCode = 401;
                 result.Message = "Konto jest nieaktywne";
                 return result;
                 // return Unauthorized("Konto jest nieaktywne");
@@ -75,7 +92,7 @@ namespace Votereum.Services
 
             if (!passwordValid)
             {
-                result.Error = 401;
+                result.errorCode = 401;
                 result.Message = "Błędny pesel lub hasło";
                 return result;
                 //return Unauthorized("Błędny pesel lub hasło");
@@ -85,7 +102,7 @@ namespace Votereum.Services
 
             var claims = new[]
             {
-                    new Claim(ClaimTypes.Name,userDB.Pesel),
+                    //new Claim(ClaimTypes,userDB.ID),
                     new Claim(ClaimTypes.Role,userDB.Role.RoleName)
                 };
 
@@ -93,7 +110,7 @@ namespace Votereum.Services
                 issuer: _configuration["JWT:Issuer"],
                 audience: _configuration["JWT:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddDays(1),
+                expires: DateTime.UtcNow.AddMinutes(1),
                 signingCredentials: new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256) // Uwierzytelnianie z użyciem HMACSHA256
             );
             var tokenString = tokenHandler.WriteToken(token);
@@ -110,7 +127,7 @@ namespace Votereum.Services
 
             if (UserExists(user.Pesel))
             {
-                result.Error = 409;
+                result.errorCode = 409;
                 result.Message = "Użytkownik o podanym PESELU istnieje";
                 return result;
                 //return Conflict("Użytkownik o podanym PESELU istnieje");
@@ -118,7 +135,7 @@ namespace Votereum.Services
 
             if (!user.ValidatePesel())
             {
-                result.Error = 404;
+                result.errorCode = 400;
                 result.Message = "Niepoprawny numer PESEL";
                 return result;
                 //return BadRequest("Niepoprawny numer PESEL");
@@ -126,7 +143,7 @@ namespace Votereum.Services
 
             if (!user.ValidateID())
             {
-                result.Error = 404;
+                result.errorCode = 400;
                 result.Message = "Niepoprawny numer dowodu";
                 return result;
                 //return BadRequest("Niepoprawny numer dowodu");
@@ -139,6 +156,28 @@ namespace Votereum.Services
             await _context.SaveChangesAsync();
             return result;
             //return Ok("Register successful");
+        }
+
+        public BasicResponse SetUserRole(int userID, int roleID)
+        {
+            BasicResponse result = new BasicResponse();
+            var user = _context.Users.FirstOrDefault(user => user.Id == userID);
+            if(user == null)
+            {
+                result.Message = "Nie znaleziono użytkownika";
+                result.errorCode = 400;
+                return result;
+            }
+            if(_context.Roles.FirstOrDefault(role=> role.Id == roleID) == null)
+            {
+                result.Message = "Nie znaleziono roli";
+                result.errorCode = 400;
+                return result;
+            }
+            user.RoleId = roleID;
+            _context.SaveChanges();
+            result.Message = "Pomyślnie zmieniono role";
+            return result;
         }
         private bool UserExists(string id)
         {

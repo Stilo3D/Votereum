@@ -17,38 +17,55 @@ import Button from "@mui/material/Button";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import useData from "../../Hooks/useData";
 import { IUsersData } from "../../Models/responses/IUsersData";
+import { ISelectedValues } from "../../Models/ISelectedValues";
+import { IRolesData } from "../../Models/responses/IRolesData";
+import { ISetRole } from "../../Models/requests/ISetRole";
+import Snackbar from "@mui/material/Snackbar";
+import Stack from "@mui/material/Stack";
+import MuiAlert, { AlertProps } from "@mui/material/Alert";
+
+const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
+  props,
+  ref
+) {
+  return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
+});
 
 const ChangeRoles = () => {
-  const { getUsersData } = useData();
-  const [data,setData] = useState<IUsersData[]>([]);
+  const { getUsersData, getRolesData, setUserRole } = useData();
+  const [data, setData] = useState<IUsersData[]>([]);
+  const [rolesData, setRolesData] = useState<IRolesData[]>([]);
+  const [selectedValues, setSelectedValues] = useState<ISelectedValues>({});
+  const [responseMessage,setResponseMessage] = useState("")
   useEffect(() => {
     const getUsers = async () => {
-        const users = await getUsersData();
-        const data = JSON.stringify(users.data);
-        const usersData: IUsersData[] = JSON.parse(data);
-        setData(usersData);
+      const users = await getUsersData();
+      const data = JSON.stringify(users.data);
+      const usersData: IUsersData[] = JSON.parse(data);
+
+      const newSelectedValues: Record<number, number> = {};
+      usersData.forEach((element) => {
+        newSelectedValues[element.id] = element.roleId;
+      });
+
+      console.log(newSelectedValues);
+      setSelectedValues(newSelectedValues);
+      setData(usersData);
+    };
+    const getRoles = async () => {
+      const roles = await getRolesData();
+      const data = JSON.stringify(roles.data);
+      const rolesData: IRolesData[] = JSON.parse(data);
+      setRolesData(rolesData);
     };
     getUsers();
-}, []);
-
+    getRoles();
+  }, []);
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
-  const [selectedValue, setSelectedValue] = React.useState<number>(0);
   
   const darkTheme = createTheme({ palette: { mode: "dark" } });
-  // const data = [
-  //   { id: 1, name: "Item 1" },
-  //   { id: 2, name: "Item 2" },
-  //   { id: 3, name: "Item 3" },
-  //   { id: 4, name: "Item 4" },
-  //   { id: 5, name: "Item 5" },
-  //   { id: 6, name: "Item 6" },
-  //   { id: 7, name: "Item 7" },
-  //   { id: 8, name: "Item 8" },
-  //   { id: 9, name: "Item 9" },
-  //   { id: 10, name: "Item 10" },
-  // ];
 
   const handleChangePage = (event: unknown, newPage: number) => {
     setPage(newPage);
@@ -61,72 +78,121 @@ const ChangeRoles = () => {
     setPage(0);
   };
 
-  const handleChange = (event: SelectChangeEvent<string>, id: number) => {
-    setSelectedValue(Number(event.target.value));
+  const handleChange = (event: SelectChangeEvent<string>, userId: number) => {
+    setSelectedValues({
+      ...selectedValues,
+      [userId]: Number(event.target.value),
+    });
   };
 
-  const handleButtonClick = (id: number, roleId:number) => {
+  const handleButtonClick = async (id: number) => {
+    const request: ISetRole = { userId: id, roleId: selectedValues[id] };
+    const response = await setUserRole(request);
+    setResponseMessage(response.data as string);
+    setOpen(true)
     //console.log(`Wybrano dla ID ${id}: ${selectedValue}`);
+  };
+
+  const [open, setOpen] = useState(false);
+  const handleClose = (
+    event?: React.SyntheticEvent | Event,
+    reason?: string
+  ) => {
+    if (reason === "clickaway") {
+      return;
+    }
+
+    setOpen(false);
   };
 
   const startIndex = page * rowsPerPage;
   const endIndex = startIndex + rowsPerPage;
 
   const paginatedData = data.slice(startIndex, endIndex);
-
   return (
     <div className="form-container table">
+      <Stack spacing={2} sx={{ width: "100%" }}>
+        <Snackbar
+          anchorOrigin={{ vertical: "top", horizontal: "center" }}
+          open={open}
+          autoHideDuration={6000}
+          onClose={handleClose}
+        >
+          <Alert
+            onClose={handleClose}
+            severity="success"
+            sx={{ width: "100%" }}
+          >
+            {responseMessage}
+          </Alert>
+        </Snackbar>
+      </Stack>
       <h1 className="header">Zarządzanie rolami Użytkowników</h1>
       <ThemeProvider theme={darkTheme}>
         <TableContainer component={Paper} elevation={0}>
           <Table sx={{ minHeight: 500 }} aria-label="simple table">
             <TableHead>
               <TableRow>
-                <TableCell style={{textAlign: 'center'}} >ID</TableCell>
-                <TableCell style={{textAlign: 'center'}} >Imie</TableCell>
-                <TableCell style={{textAlign: 'center'}} >Nazwisko</TableCell>
-                <TableCell style={{textAlign: 'center'}} >PESEL</TableCell>
-                <TableCell style={{textAlign: 'center'}} >Rola</TableCell>
-                <TableCell style={{textAlign: 'center'}} >Zatwierdź</TableCell>
+                <TableCell style={{ textAlign: "center" }}>ID</TableCell>
+                <TableCell style={{ textAlign: "center" }}>Imie</TableCell>
+                <TableCell style={{ textAlign: "center" }}>Nazwisko</TableCell>
+                <TableCell style={{ textAlign: "center" }}>PESEL</TableCell>
+                <TableCell style={{ textAlign: "center" }}>Rola</TableCell>
+                <TableCell style={{ textAlign: "center" }}>Zatwierdź</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {paginatedData?.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell style={{ width: '5%',textAlign: 'center' }}>{item.id}</TableCell>
-                  <TableCell style={{ width: '25%',textAlign: 'center' }}>{item.name}</TableCell>
-                  <TableCell style={{ width: '25%',textAlign: 'center' }}>{item.surname}</TableCell>
-                  <TableCell style={{ width: '20%',textAlign: 'center' }}>{item.pesel}</TableCell>
-                  <TableCell style={{ width: '15%',textAlign: 'center' }}>
+              {paginatedData?.map((user) => (
+                <TableRow key={user.id}>
+                  <TableCell style={{ width: "5%", textAlign: "center" }}>
+                    {user.id}
+                  </TableCell>
+                  <TableCell style={{ width: "25%", textAlign: "center" }}>
+                    {user.name}
+                  </TableCell>
+                  <TableCell style={{ width: "25%", textAlign: "center" }}>
+                    {user.surname}
+                  </TableCell>
+                  <TableCell style={{ width: "20%", textAlign: "center" }}>
+                    {user.pesel}
+                  </TableCell>
+                  <TableCell style={{ width: "15%", textAlign: "center" }}>
                     {/* ComboBox */}
                     <FormControl style={{ minWidth: "100%" }}>
                       <InputLabel id="combo-label">Wybierz opcję</InputLabel>
                       <Select
                         labelId="combo-label"
                         id="combo"
-                        value={item.roleId.toString()}
-                        disabled = {item.roleId===1}
+                        value={selectedValues[user.id].toString()}
+                        disabled={user.roleId === 1}
                         onChange={(event: SelectChangeEvent<string>) =>
-                          handleChange(event, selectedValue)
+                          handleChange(event, user.id)
                         }
                       >
-                        {item.roleId!==1 ? null: (<MenuItem value={1}>Owner</MenuItem>)}
-                        <MenuItem value={2}>Admin</MenuItem>
-                        <MenuItem value={3}>Poseł</MenuItem>
-                        <MenuItem value={4}>Użytkownik</MenuItem>
+                        {rolesData?.map((role) =>
+                          user.roleId !== 1 && role.roleId === 1 ? null : (
+                            <MenuItem key={role.roleId} value={role.roleId}>
+                              {role.polishName}
+                            </MenuItem>
+                          )
+                        )}
                       </Select>
                     </FormControl>
                   </TableCell>
-                  <TableCell style={{ width: '10%',textAlign: 'center' }}>
+                  <TableCell style={{ width: "10%", textAlign: "center" }}>
                     <Button
-                     variant="contained"
-                     color="primary"
-                     size="small"
-                     onClick={() => handleButtonClick(item.id, selectedValue)}
-                     style={{ backgroundColor: 'green', borderRadius: '5vh', width: '1vw'}}
-                     >
-                     <CheckCircleIcon />
-                     </Button>
+                      variant="contained"
+                      color="primary"
+                      size="small"
+                      onClick={() => handleButtonClick(user.id)}
+                      style={{
+                        backgroundColor: "green",
+                        borderRadius: "5vh",
+                        width: "1vw",
+                      }}
+                    >
+                      <CheckCircleIcon />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}

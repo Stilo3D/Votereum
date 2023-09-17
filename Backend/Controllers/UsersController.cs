@@ -15,6 +15,7 @@ using Votereum.Data;
 using Votereum.Models;
 using Votereum.Models.Responses;
 using Votereum.Services;
+using Votereum.Models.Requests;
 
 namespace Votereum.Controllers
 {
@@ -25,15 +26,17 @@ namespace Votereum.Controllers
         private readonly VotereumContext _context;
         private readonly IConfiguration _configuration;
         private readonly IUserService _userService;
+        private readonly IHTTPService _httpService;
 
-        public UsersController(VotereumContext context, IConfiguration configuration, IUserService userservice)
+        public UsersController(VotereumContext context, IConfiguration configuration, IUserService userservice, IHTTPService httpservice)
         {
             _context = context;
             _configuration = configuration;
             _userService = userservice;
+            _httpService = httpservice;
         }
 
-        // GET: api/Users
+        // GET: api/GetUsers
         [HttpGet("GetUsers")]
         [Authorize(Roles = "Owner")]
         public async Task<ActionResult<List<UserData>>> GetUsers()
@@ -46,19 +49,44 @@ namespace Votereum.Controllers
             return Ok(response);
         }
 
+        // GET: api/GetRoles
+        [HttpGet("GetRoles")]
+        [Authorize(Roles = "Owner")]
+        public async Task<ActionResult<List<UserData>>> GetRoles()
+        {
+            if (_context.Roles == null)
+            {
+                return _httpService.HttpResult(404);
+            }
+            var response = await _userService.GetRoles();
+            //return Ok(response);
+            return _httpService.HttpOK(response);
+            //return new StatusCodeResult(200);
+        }
+
         [HttpPost("Login")]
         public async Task<ActionResult<AuthResponse>> Login([FromForm] UserLogin user)
         {
             AuthResponse result = new AuthResponse();
             var response = await _userService.Login(user);
-            if (response.Error != 0)
+            if (response.errorCode != 0)
             {
-                throw new Exception(response.Message);
+                return _httpService.HttpResult(response.errorCode,response.Message);
             }
             result.accessToken = response.Value;
             return Ok(result);
         }
 
+        [HttpPost("SetUserRole")]
+        public ActionResult<BasicResponse> SeUserRole([FromBody] UserRoleReq userRole)
+        {
+            BasicResponse result = _userService.SetUserRole(userRole.UserId,userRole.RoleId);
+            if (result.errorCode != 0)
+            {
+                return _httpService.HttpResult(result.errorCode);
+            }
+            return _httpService.HttpOK(result);
+        }
 
         //// POST: api/Users/Register
         //// To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754

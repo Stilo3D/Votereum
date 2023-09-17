@@ -23,8 +23,10 @@ namespace Votereum.Data
                  .OnDelete(DeleteBehavior.Restrict);
 
 
-            modelBuilder.Entity<Role>()
-                .HasAlternateKey(r => r.RoleName); // Użyj HasAlternateKey do ustawienia unikalności RoleName
+            //modelBuilder.Entity<Role>()
+            //   .HasAlternateKey(r => r.Id);
+            //modelBuilder.Entity<Role>()
+            //    .HasAlternateKey(r => r.RoleName); // Użyj HasAlternateKey do ustawienia unikalności RoleName
         }
 
     }

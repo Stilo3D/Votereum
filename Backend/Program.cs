@@ -32,6 +32,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddDbContext<VotereumContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DBConnection")), ServiceLifetime.Transient);
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IHTTPService, HTTPService>();
 
 builder.Services.AddAuthentication(options =>
     {
@@ -96,10 +97,18 @@ using (var scope = app.Services.CreateScope())
         dbContext.Database.EnsureCreated();
         if (!dbContext.Roles.Any())
         {
-            dbContext.Roles.Add(new Role("Owner"));
-            dbContext.Roles.Add(new Role("Admin"));
-            dbContext.Roles.Add(new Role("Envoy"));
-            dbContext.Roles.Add(new Role("User"));
+            List<Role> roles = new List<Role>{
+                new Role("Owner","Owner"),
+                new Role("Admin", "Administrator"),
+                new Role("Envoy","Pose³"),
+                new Role("User","Zwyk³y u¿ytkownik")
+            };
+            dbContext.Roles.AddRange(roles);
+
+            //dbContext.Roles.Add();
+            //dbContext.Roles.Add();
+            //dbContext.Roles.Add();
+            //dbContext.Roles.Add();
 
             dbContext.SaveChanges();
         }

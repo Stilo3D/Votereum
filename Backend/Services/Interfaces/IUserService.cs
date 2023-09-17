@@ -20,7 +20,9 @@ namespace Votereum.Services
     public interface IUserService
     {
         Task<List<UserData>> GetUsers();
+        Task<List<RoleData>> GetRoles();
         Task<BasicResponse> Login(UserLogin user);
         Task<BasicResponse> Register(User user);
+        BasicResponse SetUserRole(int userID, int roleID);
     }
 }

@@ -4,6 +4,6 @@
     {
         public string? Value { get; set; }
         public string? Message { get; set; }
-        public int Error { get; set; } = 0;
+        public int errorCode { get; set; } = 0;
     }
 }

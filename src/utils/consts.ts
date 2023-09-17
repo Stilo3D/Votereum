@@ -23,9 +23,13 @@ export const PATHS = {
 export const ENDPOINTS = {
     Login: '/Users/Login',
     Register: '/Users/Register',
-    GetUsers: '/Users/GetUsers'
+    GetUsers: '/Users/GetUsers',
+    GetRoles: '/Users/GetRoles',
+    SetUserRole:'/Users/SetUserRole'
 };
 
 export const LOCALSTORAGE = {
-    accessToken: 'accessToken'
+    accessToken: 'accessToken',
+    expirationToken:'expirationToken',
+    timeInterval: 5
 };

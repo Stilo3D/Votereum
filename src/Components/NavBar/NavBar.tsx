@@ -18,7 +18,11 @@ const NavBar = () => {
         <Link className="OneLink" to={PATHS.CreateVoting}>
           Formularzyk
         </Link>
-        <Link className="OneLink" to={PATHS.ChangeRoles}>Zarządzaj rolami</Link>
+        {localStorage.getItem(LOCALSTORAGE.accessToken) == null ? null : (
+          <Link className="OneLink" to={PATHS.ChangeRoles}>
+            Zarządzaj rolami
+          </Link>
+        )}
         <Link className="OneLink" to={"/xd"}>
           O nas
         </Link>
