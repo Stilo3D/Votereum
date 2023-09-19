@@ -9,41 +9,96 @@ import { PATHS } from "../../utils/consts";
 import "./CreateVoting.css";
 
 const validationSchema = Yup.object().shape({
-  Pesel: Yup.string()
-    .matches(/^[0-9]{11}$/, "PESEL musi zawierać 11 cyfr")
+  VotingType: Yup.string()
+    .required("Pole wymagane")
+    .oneOf(["parliamentary", "presidential"], "Typ wyborów musi zostać wybrany"),
+  VotingTitle: Yup.string()
+    .min(3, "Tytuł powinien zawierać przynajmniej trzy litery")
     .required("Pole wymagane"),
-  Password: Yup.string()
-    .min(8, "Hasło musi mieć przynajmniej 8 znaków")
+  VotingDescription: Yup.string()
+    .min(10, "Opis powinien być dłuższy")
     .required("Pole wymagane"),
 });
 
 const CreateVoting = () => {
-  const { Login } = useAuth();
-
-  const handleSubmit = async (values: LoginState) => {
-    const response = await Login(values);
-
-    if (response.errorMessage) {
-      setErrorMessage(response.errorMessage);
-    }
-  };
+  const handleSubmit = async () => {};
 
   const [errorMessage, setErrorMessage] = useState("");
   return (
     <Formik
-      initialValues={{ Pesel: "", Password: "" }}
+      initialValues={{
+        VotingTitle: "",
+        VotingType: "default",
+        VotingDescription: "",
+        VotingMgmtPerson: "default",
+      }}
       validationSchema={validationSchema}
-      onSubmit={(values: LoginState) => handleSubmit(values)}
+      onSubmit={() => handleSubmit()}
     >
       <div className="form-container">
         <Form>
-          <h1 className="createVoting-header">Wypełnij formularz</h1>
+          <h1 className="createVoting-header">Stwórz głosowanie</h1>
           <div className="input-div">
             <div className="VotingType">
               <label htmlFor="VotingType">Typ wyborów:</label>
-              <Field type="text" name="VotingType" className="input-text" />
+              <Field
+                type="text"
+                name="VotingType"
+                className="input-text"
+                as="select"
+              >
+                <option value="default" disabled hidden>
+                  Wybierz opcję
+                </option>
+                <option value="presidential">
+                  Prezydenckie (większość absolutna)
+                </option>
+                <option value="parliamentary">
+                  Sejmowe (większość zwykła/absolutna)
+                </option>
+              </Field>
               <ErrorMessage
                 name="VotingType"
+                component="div"
+                className="error-message"
+              />
+            </div>
+            <div className="VotingTitle">
+              <label htmlFor="VotingTitle">Tytuł:</label>
+              <Field type="text" name="VotingTitle" className="input-text" />
+              <ErrorMessage
+                name="VotingTitle"
+                component="div"
+                className="error-message"
+              />
+            </div>
+            <div className="VotingDescription">
+              <label htmlFor="VotingDescription">Opis:</label>
+              <Field
+                name="VotingDescription"
+                className="input-text textarea"
+                as="textarea"
+              />
+              <ErrorMessage
+                name="VotingDescription"
+                component="div"
+                className="error-message"
+              />
+            </div>
+            <div className="VotingMgmtPerson">
+              <label htmlFor="VotingMgmtPerson">Osoba zarządzająca:</label>
+              <Field
+                type="text"
+                name="VotingMgmtPerson"
+                className="input-text"
+                as="select"
+              >
+                <option value="default" disabled hidden>
+                  Tusk tu zarządza
+                </option>
+              </Field>
+              <ErrorMessage
+                name="VotingMgmtPerson"
                 component="div"
                 className="error-message"
               />

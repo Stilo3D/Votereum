@@ -21,7 +21,7 @@ const useAuth = () => {
       const accessToken = response.data.accessToken;
 
       const decodedToken: any = jwtDecode(accessToken);
-      const expiresInUnixTimestamp = decodedToken.exp; 
+      const expiresInUnixTimestamp = decodedToken.exp;
       const expires = new Date(expiresInUnixTimestamp * 1000); // Przeliczamy na milisekundy
       Cookies.set(COOKIES.accessToken, accessToken, { expires });
 
@@ -42,7 +42,7 @@ const useAuth = () => {
   };
   const Register = async (data: IRegister): Promise<IServerResponse> => {
     try {
-      data.IDCardNumber=data.IDCardNumber.replace(/\s+/g, '');
+      data.IDCardNumber = data.IDCardNumber.replace(/\s+/g, "");
       for (const prop in data) {
         formData.append(prop, data[prop as keyof IRegister]);
       }

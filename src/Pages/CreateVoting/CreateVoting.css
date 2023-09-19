@@ -10,7 +10,7 @@
 
 .btn1 {
   font-size: 1.5rem;
-  margin-top: 5vh;
+  margin-top: 3vh;
 }
 
 .registerButton {
@@ -33,6 +33,11 @@ form {
   flex-direction: column;
 }
 
-.xxx {
-  border-radius: 1px;
+.textarea {
+  height: 10rem;
+}
+
+.input-text {
+  -moz-appearance: none;
+  appearance: none;   /* hide arrow in the browsers */
 }
