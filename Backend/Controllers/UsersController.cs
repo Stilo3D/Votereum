@@ -71,8 +71,8 @@ namespace Votereum.Controllers
 
                 var claims = new[]
                 {
-                    new Claim(ClaimTypes.Name,userDB.Pesel),
-                    new Claim(ClaimTypes.Role,userDB.Role.RoleName)
+                    new Claim("pesel",userDB.Pesel),
+                    new Claim("role",userDB.Role.RoleName)
                 };
 
                 var token = new JwtSecurityToken(

@@ -3,27 +3,29 @@
 //     url.port !== ''
 //         ? `${url.protocol}//${url.hostname}:44300/api`
 //         : `${url.origin}/api`;
-export const API_URL = 'https://localhost:44300/api';
+export const API_URL = "https://localhost:44300/api";
 
-export const TITLE = 'Votereum';
+export const TITLE = "Votereum";
 
 export const PATHS = {
-    Home: '/',
-    About: '/About',
-    General: '/General',
-    Votes: '/Votes',
-    Login: '/Login',
-    Register: '/Register',
-    Logout: '/Logout',
-    RecoveryPassword: '/RecoveryPassword',
-    CreateVoting: '/CreateVoting'
+  Home: "/",
+  About: "/About",
+  General: "/General",
+  Votes: "/Votes",
+  Login: "/Login",
+  Register: "/Register",
+  Logout: "/Logout",
+  RecoveryPassword: "/RecoveryPassword",
+  CreateVoting: "/CreateVoting",
 };
 
 export const ENDPOINTS = {
-    Login: '/Users/Login',
-    Register: '/Users/Register',
+  Login: "/Users/Login",
+  Register: "/Users/Register",
 };
 
-export const COOKIES = {
-    accessToken: 'accessToken'
+export const LOCALSTORAGE = {
+  accessToken: "accessToken",
+  expirationToken: "expirationToken",
+  timeInterval: 5,
 };
