@@ -6,8 +6,15 @@ import { AxiosError } from "axios";
 import { ENDPOINTS, LOCALSTORAGE, PATHS } from "../utils/consts";
 import { IRegister } from "../Models/IRegister";
 import jwtDecode from "jwt-decode";
+import { UserContext } from "../providers/usercontext";
+import { useContext } from "react";
 
 const useAuth = () => {
+  const {
+    login: loginContext,
+    logout: logoutContext,
+    setRole,
+  } = useContext(UserContext);
   const navigate = useNavigate();
   const formData = new FormData();
 
@@ -16,18 +23,21 @@ const useAuth = () => {
       for (const prop in data) {
         formData.append(prop, data[prop as keyof ILogin]);
       }
+
       const response = await axiosAuth.post(ENDPOINTS.Login, formData);
       const accessToken = response.data.accessToken;
-
       const decodedToken: any = jwtDecode(accessToken);
       const expiresInUnixTimestamp = decodedToken.exp;
       const expires = new Date(expiresInUnixTimestamp * 1000); // Przeliczamy na milisekundy
+
       localStorage.setItem(LOCALSTORAGE.accessToken, accessToken);
       localStorage.setItem(LOCALSTORAGE.expirationToken, expires.toString());
 
-      // console.log(decodedToken.Role, "---");
+      loginContext();
+      setRole(decodedToken.role);
       navigate(PATHS.Votes);
-      window.location.reload();
+      // window.location.reload();
+
       return { succeed: true };
     } catch (error) {
       const axiosError = error as AxiosError;
@@ -62,8 +72,18 @@ const useAuth = () => {
       };
     }
   };
+
+  const Logout = () => {
+    localStorage.removeItem(LOCALSTORAGE.accessToken);
+    localStorage.removeItem(LOCALSTORAGE.expirationToken);
+
+    logoutContext();
+    navigate(PATHS.Login);
+  };
+
   return {
     Login,
+    Logout,
     Register,
   };
 };

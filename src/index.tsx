@@ -11,22 +11,26 @@ import Logout from "./Pages/Logout/Logout";
 import Login from "./Pages/Login/Login";
 import Register from "./Pages/Register/Register";
 import CreateVoting from "./Pages/CreateVoting/CreateVoting";
+import UserProvider from "./providers/usercontext";
 
 const root = ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement
 );
+
 root.render(
   <React.StrictMode>
     <Router>
-      <NavBar />
-      <App />
-      <Routes>
-        <Route path={PATHS.Home} element={<Home />} />
-        <Route path={PATHS.Login} element={<Login />} />
-        <Route path={PATHS.Register} element={<Register />} />
-        <Route path={PATHS.Logout} element={<Logout />} />
-        <Route path={PATHS.CreateVoting} element={<CreateVoting />} />
-      </Routes>
+      <UserProvider>
+        <App />
+        <NavBar />
+        <Routes>
+          <Route path={PATHS.Home} element={<Home />} />
+          <Route path={PATHS.Login} element={<Login />} />
+          <Route path={PATHS.Register} element={<Register />} />
+          <Route path={PATHS.Logout} element={<Logout />} />
+          <Route path={PATHS.CreateVoting} element={<CreateVoting />} />
+        </Routes>
+      </UserProvider>
     </Router>
   </React.StrictMode>
 );

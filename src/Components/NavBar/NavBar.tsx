@@ -1,12 +1,13 @@
 import "./NavBar.css";
 import Logo from "../../Assets/Votereum.png";
 import { LOCALSTORAGE, PATHS } from "../../utils/consts";
-//import Links from '../Links/Links'; ????
 import { Link } from "react-router-dom";
 import Button from "../Button/Button";
-import Logout from "../../Pages/Logout/Logout";
+import useAuth from "../../Hooks/useAuth";
 
 const NavBar = () => {
+  const { Logout } = useAuth();
+
   return (
     <nav className="NavBar">
       <Link to={PATHS.Home}>
@@ -25,9 +26,9 @@ const NavBar = () => {
             <Button text="Zaloguj się" link={PATHS.Login} />
           </div>
         ) : (
-          <Link className="OneLink" to={PATHS.Logout}>
+          <span className="OneLink" onClick={Logout}>
             Wyloguj
-          </Link>
+          </span>
         )}
       </div>
     </nav>

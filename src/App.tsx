@@ -1,8 +1,11 @@
-import React, { useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import "./App.css";
 import Snackbar from "@mui/material/Snackbar";
 import Stack from "@mui/material/Stack";
 import MuiAlert, { AlertProps } from "@mui/material/Alert";
+import { LOCALSTORAGE } from "./utils/consts";
+import jwtDecode from "jwt-decode";
+import { UserContext } from "./providers/usercontext";
 
 const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
   props,
@@ -11,17 +14,28 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
   return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
 });
 function App() {
-    const [open, setOpen] = useState(false);
-    const handleClose = (
-        event?: React.SyntheticEvent | Event,
-        reason?: string
-      ) => {
-        if (reason === "clickaway") {
-          return;
-        }
-    
-        setOpen(false);
-      };
+  const { login: loginContext, setRole } = useContext(UserContext);
+  const [open, setOpen] = useState(false);
+  const handleClose = (
+    event?: React.SyntheticEvent | Event,
+    reason?: string
+  ) => {
+    if (reason === "clickaway") {
+      return;
+    }
+
+    setOpen(false);
+  };
+
+  useEffect(() => {
+    const token = localStorage.getItem(LOCALSTORAGE.accessToken);
+    if (token) {
+      loginContext();
+      const decodedToken: any = jwtDecode(token);
+      setRole(decodedToken.role);
+    }
+  }, []);
+
   return (
     <div className="App">
       <Stack spacing={2} sx={{ width: "100%" }}>
