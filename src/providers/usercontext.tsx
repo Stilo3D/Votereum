@@ -16,7 +16,7 @@ export const UserContext = createContext<UserContextProps>(
 
 const UserProvider: React.FC<PropsWithChildren> = ({ children }) => {
   const [isLogged, setIsLogged] = useState(false);
-  const [role, setRole] = useState("visitor");
+  const [role, setRole] = useState("Visitor");
 
   const login = useCallback(() => {
     setIsLogged(true);
@@ -31,7 +31,7 @@ const UserProvider: React.FC<PropsWithChildren> = ({ children }) => {
 
   const logout = () => {
     setIsLogged(false);
-    setRole("visitor");
+    setRole("Visitor");
   };
 
   return (

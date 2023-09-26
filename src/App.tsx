@@ -3,9 +3,17 @@ import "./App.css";
 import Snackbar from "@mui/material/Snackbar";
 import Stack from "@mui/material/Stack";
 import MuiAlert, { AlertProps } from "@mui/material/Alert";
-import { LOCALSTORAGE } from "./utils/consts";
+import { LOCALSTORAGE, PATHS } from "./utils/consts";
 import jwtDecode from "jwt-decode";
 import { UserContext } from "./providers/usercontext";
+import Home from "./Pages/Home/Home";
+import NavBar from "./Components/NavBar/NavBar";
+import { Route, Routes } from "react-router-dom";
+import ProtectedRoutes from "./Components/ProtectedRoutes";
+import Logout from "./Pages/Logout/Logout";
+import Register from "./Pages/Register/Register";
+import Login from "./Pages/Login/Login";
+import CreateVoting from "./Pages/CreateVoting/CreateVoting";
 
 const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
   props,
@@ -36,24 +44,39 @@ function App() {
     }
   }, []);
 
+  // return (
+  //   <div className="App">
+  //     <Stack spacing={2} sx={{ width: "100%" }}>
+  //       <Snackbar
+  //         anchorOrigin={{ vertical: "top", horizontal: "center" }}
+  //         open={open}
+  //         autoHideDuration={6000}
+  //         onClose={handleClose}
+  //       >
+  //         <Alert
+  //           onClose={handleClose}
+  //           severity="success"
+  //           sx={{ width: "100%" }}
+  //         >
+  //           Zarejestrowano pomyślnie
+  //         </Alert>
+  //       </Snackbar>
+  //     </Stack>
+  //   </div>
+  // );
+
   return (
-    <div className="App">
-      <Stack spacing={2} sx={{ width: "100%" }}>
-        <Snackbar
-          anchorOrigin={{ vertical: "top", horizontal: "center" }}
-          open={open}
-          autoHideDuration={6000}
-          onClose={handleClose}
-        >
-          <Alert
-            onClose={handleClose}
-            severity="success"
-            sx={{ width: "100%" }}
-          >
-            Zarejestrowano pomyślnie
-          </Alert>
-        </Snackbar>
-      </Stack>
+    <div className="app">
+      <NavBar />
+      <Routes>
+        <Route path={PATHS.Home} element={<Home />} />
+        <Route path={PATHS.Login} element={<Login />} />
+        <Route path={PATHS.Register} element={<Register />} />
+        <Route path={PATHS.Logout} element={<Logout />} />
+        <Route element={<ProtectedRoutes />}>
+          <Route path={PATHS.CreateVoting} element={<CreateVoting />} />
+        </Route>
+      </Routes>
     </div>
   );
 }
