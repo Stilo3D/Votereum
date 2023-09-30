@@ -1,17 +1,22 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import Button from "../../Components/Button/Button";
 import { LoginState } from "../../Models/LoginState";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useAuth from "../../Hooks/useAuth";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import * as Yup from "yup";
 import { PATHS } from "../../utils/consts";
 import "./CreateVoting.css";
+import { getContract } from "../../contract/contract";
+import { Contract } from "ethers";
 
 const validationSchema = Yup.object().shape({
   VotingType: Yup.string()
     .required("Pole wymagane")
-    .oneOf(["parliamentary", "presidential"], "Typ wyborów musi zostać wybrany"),
+    .oneOf(
+      ["parliamentary", "presidential"],
+      "Typ wyborów musi zostać wybrany"
+    ),
   VotingTitle: Yup.string()
     .min(3, "Tytuł powinien zawierać przynajmniej trzy litery")
     .required("Pole wymagane"),
@@ -22,6 +27,19 @@ const validationSchema = Yup.object().shape({
 
 const CreateVoting = () => {
   const handleSubmit = async () => {};
+  const [contract, setContract] = useState<Contract>();
+
+  async function sendTx() {
+    console.log(await contract?.showCount(), " - before vote");
+    const tx = await contract?.doTransaction();
+    const a = await tx.wait();
+    console.log(await contract?.showCount(), " - after vote");
+    return contract;
+  }
+
+  useEffect(() => {
+    setContract(getContract());
+  }, []);
 
   const [errorMessage, setErrorMessage] = useState("");
   return (
@@ -94,7 +112,7 @@ const CreateVoting = () => {
                 as="select"
               >
                 <option value="default" disabled hidden>
-                  Tusk tu zarządza
+                  Jarek tu zarządza
                 </option>
               </Field>
               <ErrorMessage
@@ -108,6 +126,12 @@ const CreateVoting = () => {
               <div className="error-message">{errorMessage}</div>
             )}
             <div className="createVoting-buttons-div">
+              <Button
+                text="XXX"
+                className="btn1 registerButton"
+                onClick={() => sendTx()}
+                fontWeight={100}
+              />
               <Button
                 text="Wstecz"
                 className="btn1 registerButton"

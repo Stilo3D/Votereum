@@ -3,26 +3,8 @@ import Logo from "../../Assets/Votereum.png";
 import Img from "../../Assets/img.png";
 import Button from "../../Components/Button/Button";
 import { PATHS, TITLE } from "../../utils/consts";
-import { Contract } from "ethers";
-import { getContract } from "../../contract/contract";
-import { useEffect, useState } from "react";
 
 const Home = () => {
-  const [contract, setContract] = useState<Contract>();
-
-  async function sendTx() {
-    console.log(await contract?.showCount(), " - before vote");
-    const tx = await contract?.doTransaction();
-    const a = await tx.wait();
-    console.log(a);
-    console.log(await contract?.showCount(), " - after vote");
-    return contract;
-  }
-
-  useEffect(() => {
-    setContract(getContract());
-  }, []);
-
   return (
     <div className="Home">
       <div className="container">
@@ -40,11 +22,6 @@ const Home = () => {
               text="Zarejestruj sie"
               link={PATHS.Register}
               className="btn"
-            />
-            <Button
-              text="Sprawdź"
-              onClick={() => sendTx()}
-              className="btn secondButton rightbutton"
             />
           </div>
         </div>
