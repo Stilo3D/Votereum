@@ -20,6 +20,7 @@ const useAuth = () => {
       const accessToken = response.data.accessToken;
 
       const decodedToken: any = jwtDecode(accessToken);
+      console.log(decodedToken)
       const expiresInUnixTimestamp = decodedToken.exp; 
       const expires = new Date(expiresInUnixTimestamp * 1000); // Przeliczamy na milisekundy
       localStorage.setItem(LOCALSTORAGE.accessToken,accessToken)

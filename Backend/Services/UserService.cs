@@ -102,8 +102,8 @@ namespace Votereum.Services
 
             var claims = new[]
             {
-                    //new Claim(ClaimTypes,userDB.ID),
-                    new Claim(ClaimTypes.Role,userDB.Role.RoleName)
+                   // new Claim(,userDB.ID),
+                    new Claim("Role",userDB.Role.RoleName)
                 };
 
             var token = new JwtSecurityToken(
