@@ -61,9 +61,10 @@ namespace Votereum.Services
             foreach (var term in searchTerms)
             {
                 users = users.Where(p =>
+                        p.Id.ToString().Equals(term) ||
                         p.Name.RemoveDiacritics().Contains(term.RemoveDiacritics(), StringComparison.OrdinalIgnoreCase) ||
                         p.Surname.RemoveDiacritics().Contains(term.RemoveDiacritics(), StringComparison.OrdinalIgnoreCase) ||
-                        p.Pesel == term
+                        (term.Length==11 && p.Pesel.Equals(term))
                 );
             }
             var filtredUsers = users.ToList();

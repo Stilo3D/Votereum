@@ -167,6 +167,7 @@ const ChangeRoles = () => {
             color="primary"
             size="small"
             onClick={() => handleSearchClick()}
+            disabled={search==null || search==""}
             style={{
               backgroundColor: "#06847c",
               borderRadius: "5vh",
@@ -175,7 +176,7 @@ const ChangeRoles = () => {
               marginTop: "1vh",
             }}
           >
-            <SearchIcon />
+            <SearchIcon /> POBIERZ DANE
           </Button>
         </div>
         <h1 className="header">Zarządzanie rolami Użytkowników</h1>
