@@ -25,6 +25,7 @@ function App() {
       };
       useEffect(() => {
         // Wywołaj startTokenValidityCheck z klasy TokenService
+        AuthService.checkTokenValidity();
         const stopTokenCheck = AuthService.startTokenValidityCheck();
     
         // Wyłącz interwał po zakończeniu komponentu

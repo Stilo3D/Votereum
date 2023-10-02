@@ -64,6 +64,19 @@ namespace Votereum.Controllers
             //return new StatusCodeResult(200);
         }
 
+        // GET: api/GetRoles
+        [HttpGet("GetFilteredUsers")]
+        [Authorize(Roles = "Owner")]
+        public async Task<ActionResult<List<UserData>>> GetFilteredUsers(string search)
+        {
+            if (_context.Users == null)
+            {
+                return NotFound();
+            }
+            var response = await _userService.GetFilteredUsers(search);
+            return Ok(response);
+        }
+
         [HttpPost("Login")]
         public async Task<ActionResult<AuthResponse>> Login([FromForm] UserLogin user)
         {

@@ -16,8 +16,9 @@ class AuthService {
 
       if (currentTime >= expirationTime) {
         console.log("Token wygasł.");
+        console.log(currentTime,expirationTime)
         AuthService.Logout(); 
-        window.location.href = PATHS.Home;
+        //window.location.href = PATHS.Home;
       } else {
         console.log("Token ważny do", new Date(tokenExpiration));
       }
@@ -30,7 +31,6 @@ class AuthService {
   static startTokenValidityCheck = () => {
 
     const interval = LOCALSTORAGE.timeInterval*60000; //czas w miliskeundach
-    //AuthService.checkTokenValidity();
     const intervalId = setInterval(AuthService.checkTokenValidity, interval);
     return () => clearInterval(intervalId);
   }

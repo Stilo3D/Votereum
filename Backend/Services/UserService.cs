@@ -15,6 +15,7 @@ using Votereum.Data;
 using Votereum.Models;
 using Votereum.Models.Responses;
 using Votereum.Services;
+using System.Globalization;
 
 namespace Votereum.Services
 {
@@ -51,6 +52,39 @@ namespace Votereum.Services
             return result;
         }
 
+        public async Task<List<UserData>> GetFilteredUsers(string searchQuery)
+        {
+            List<UserData> result = new List<UserData>();
+            var users = _context.Users.AsEnumerable();
+            var searchTerms = searchQuery.Split(' '); // Dzielimy zapytanie na słowa
+
+            foreach (var term in searchTerms)
+            {
+                users = users.Where(p =>
+                        p.Name.RemoveDiacritics().Contains(term.RemoveDiacritics(), StringComparison.OrdinalIgnoreCase) ||
+                        p.Surname.RemoveDiacritics().Contains(term.RemoveDiacritics(), StringComparison.OrdinalIgnoreCase) ||
+                        p.Pesel == term
+                );
+            }
+            var filtredUsers = users.ToList();
+            foreach (var user in filtredUsers)
+            {
+                var pesel = user.Pesel;
+                string lastDigits = pesel.Substring(pesel.Length - 3);
+                string maskedPesel = new string('*', pesel.Length - 3) + lastDigits;
+
+                result.Add(new UserData
+                {
+                    Id = user.Id,
+                    Name = user.Name,
+                    Surname = user.Surname,
+                    Pesel = maskedPesel,
+                    RoleId = user.RoleId
+                });
+            }
+            return result;
+        }
+        
         public async Task<List<RoleData>> GetRoles()
         {
             var roles = await _context.Roles.ToListAsync();
@@ -102,15 +136,15 @@ namespace Votereum.Services
 
             var claims = new[]
             {
-                   // new Claim(,userDB.ID),
-                    new Claim("Role",userDB.Role.RoleName)
-                };
+                new Claim(ClaimTypes.Role,userDB.Role.RoleName),
+                new Claim("Role",userDB.Role.RoleName)
+            };
 
             var token = new JwtSecurityToken(
                 issuer: _configuration["JWT:Issuer"],
                 audience: _configuration["JWT:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(1),
+                expires: DateTime.UtcNow.AddDays(1),
                 signingCredentials: new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256) // Uwierzytelnianie z użyciem HMACSHA256
             );
             var tokenString = tokenHandler.WriteToken(token);
@@ -162,13 +196,13 @@ namespace Votereum.Services
         {
             BasicResponse result = new BasicResponse();
             var user = _context.Users.FirstOrDefault(user => user.Id == userID);
-            if(user == null)
+            if (user == null)
             {
                 result.Message = "Nie znaleziono użytkownika";
                 result.errorCode = 400;
                 return result;
             }
-            if(_context.Roles.FirstOrDefault(role=> role.Id == roleID) == null)
+            if (_context.Roles.FirstOrDefault(role => role.Id == roleID) == null)
             {
                 result.Message = "Nie znaleziono roli";
                 result.errorCode = 400;

@@ -114,17 +114,36 @@ using (var scope = app.Services.CreateScope())
         }
         if (!dbContext.Users.Any() && dbContext.Roles.Any())
         {
-            var newUser = new User("01234567890", "Owner", "Owner", "owner@Votereum.com", "Owner123#", "OWN 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Owner")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Owner").Id: 4, true);
-            var newUser1 = new User("12345678901", "Admin", "Admin", "admin@Votereum.com", "Admin123#", "ADM 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id : 4, true);
-            var newUser2 = new User("23456789012", "Envoy1", "Envoy1", "envoy1@sejmRP.com", "Envoy123#", "ENV 456456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4);
+            List<User> users = new List<User>
+            {
+                new User("01234567890", "Owner", "Owner", "owner@Votereum.com", "Owner123#", "OWN 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Owner")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Owner").Id: 4, true),
+                new User("12345678901", "Admin", "Admin", "admin@Votereum.com", "Admin123#", "ADM 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id : 4, true),
+                new User("23456789012", "Envoy1", "Envoy1", "envoy1@sejmRP.com", "Envoy123#", "ENV 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4),
+                //Normal users to test
+                new User("59090381676", "£ukasz", "Malinowski", "user1@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("68110135319", "Marcin", "Kowalski", "user2@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("69102919843", "Kamila", "Nowak", "user3@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("04282239262", "Katarzyna", "Duda", "user4@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("54090516181", "Jan", "Kowalski", "user5@gmail.com", "Haslo123#", "USR 123456",dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("85092695152", "£ukasz", "Kowal", "user6@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("04210333213", "Kamil", "Marciniak", "user7@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+            };
+            foreach (var user in users)
+            {
+                user.PasswordHash();
+            }
+            dbContext.Users.AddRange(users);
+            //var newUser = new User("01234567890", "Owner", "Owner", "owner@Votereum.com", "Owner123#", "OWN 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Owner") != null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Owner").Id : 4, true);
+            //var newUser1 = new User("12345678901", "Admin", "Admin", "admin@Votereum.com", "Admin123#", "ADM 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin") != null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id : 4, true);
+            //var newUser2 = new User("23456789012", "Envoy1", "Envoy1", "envoy1@sejmRP.com", "Envoy123#", "ENV 456456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy") != null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4);
 
-            newUser.PasswordHash();
-            newUser1.PasswordHash();
-            newUser2.PasswordHash();
+            //newUser.PasswordHash();
+            //newUser1.PasswordHash();
+            //newUser2.PasswordHash();
 
-            dbContext.Add(newUser);
-            dbContext.Add(newUser1);
-            dbContext.Add(newUser2);
+            //dbContext.Add(newUser);
+            //dbContext.Add(newUser1);
+            //dbContext.Add(newUser2);
 
             dbContext.SaveChanges();
         }

@@ -15,6 +15,7 @@ import { createTheme, ThemeProvider } from "@mui/material/styles";
 import InputLabel from "@mui/material/InputLabel";
 import Button from "@mui/material/Button";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import SearchIcon from "@mui/icons-material/Search";
 import useData from "../../Hooks/useData";
 import { IUsersData } from "../../Models/responses/IUsersData";
 import { ISelectedValues } from "../../Models/ISelectedValues";
@@ -23,6 +24,7 @@ import { ISetRole } from "../../Models/requests/ISetRole";
 import Snackbar from "@mui/material/Snackbar";
 import Stack from "@mui/material/Stack";
 import MuiAlert, { AlertProps } from "@mui/material/Alert";
+import { TextField } from "@mui/material";
 
 const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
   props,
@@ -32,39 +34,40 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
 });
 
 const ChangeRoles = () => {
-  const { getUsersData, getRolesData, setUserRole } = useData();
+  const { getFilteredUsersData, getRolesData, setUserRole } = useData();
   const [data, setData] = useState<IUsersData[]>([]);
+  const [search, setSearch] = useState("");
   const [rolesData, setRolesData] = useState<IRolesData[]>([]);
   const [selectedValues, setSelectedValues] = useState<ISelectedValues>({});
-  const [responseMessage,setResponseMessage] = useState("")
+  const [responseMessage, setResponseMessage] = useState("");
   useEffect(() => {
-    const getUsers = async () => {
-      const users = await getUsersData();
-      const data = JSON.stringify(users.data);
-      const usersData: IUsersData[] = JSON.parse(data);
+    // const getUsers = async () => {
+    //   const users = await getUsersData();
+    //   const data = JSON.stringify(users.data);
+    //   const usersData: IUsersData[] = JSON.parse(data);
 
-      const newSelectedValues: Record<number, number> = {};
-      usersData.forEach((element) => {
-        newSelectedValues[element.id] = element.roleId;
-      });
+    //   const newSelectedValues: Record<number, number> = {};
+    //   usersData.forEach((element) => {
+    //     newSelectedValues[element.id] = element.roleId;
+    //   });
 
-      console.log(newSelectedValues);
-      setSelectedValues(newSelectedValues);
-      setData(usersData);
-    };
+    //   console.log(newSelectedValues);
+    //   setSelectedValues(newSelectedValues);
+    //   setData(usersData);
+    // };
     const getRoles = async () => {
       const roles = await getRolesData();
       const data = JSON.stringify(roles.data);
       const rolesData: IRolesData[] = JSON.parse(data);
       setRolesData(rolesData);
     };
-    getUsers();
+    //getUsers();
     getRoles();
   }, []);
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
-  
+
   const darkTheme = createTheme({ palette: { mode: "dark" } });
 
   const handleChangePage = (event: unknown, newPage: number) => {
@@ -89,8 +92,30 @@ const ChangeRoles = () => {
     const request: ISetRole = { userId: id, roleId: selectedValues[id] };
     const response = await setUserRole(request);
     setResponseMessage(response.data as string);
-    setOpen(true)
+    setOpen(true);
     //console.log(`Wybrano dla ID ${id}: ${selectedValue}`);
+  };
+  const handleSearchClick = async () => {
+    const response = await getFilteredUsersData(search);
+    if(response.succeed){
+      const data = JSON.stringify(response.data);
+      const usersData: IUsersData[] = JSON.parse(data);
+  
+      const newSelectedValues: Record<number, number> = {};
+      usersData.forEach((element) => {
+        newSelectedValues[element.id] = element.roleId;
+      });
+  
+      console.log(newSelectedValues);
+      setSelectedValues(newSelectedValues);
+      setData(usersData);
+    }
+    else{
+
+    }
+  };
+  const handleSearchChange = (event:React.ChangeEvent<HTMLInputElement>) => {
+    setSearch(event.target.value); 
   };
 
   const [open, setOpen] = useState(false);
@@ -127,8 +152,33 @@ const ChangeRoles = () => {
           </Alert>
         </Snackbar>
       </Stack>
-      <h1 className="header">Zarządzanie rolami Użytkowników</h1>
       <ThemeProvider theme={darkTheme}>
+        <div className="search">
+          <TextField
+            type="text"
+            name="Search"
+            className="input-text"
+            label="Wyszukiwanie"
+            variant="filled"
+            onChange={handleSearchChange}
+          />
+          <Button
+            variant="contained"
+            color="primary"
+            size="small"
+            onClick={() => handleSearchClick()}
+            style={{
+              backgroundColor: "#06847c",
+              borderRadius: "5vh",
+              width: "100%",
+              height: "5vh",
+              marginTop: "1vh",
+            }}
+          >
+            <SearchIcon />
+          </Button>
+        </div>
+        <h1 className="header">Zarządzanie rolami Użytkowników</h1>
         <TableContainer component={Paper} elevation={0}>
           <Table sx={{ minHeight: 500 }} aria-label="simple table">
             <TableHead>

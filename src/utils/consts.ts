@@ -24,6 +24,7 @@ export const ENDPOINTS = {
     Login: '/Users/Login',
     Register: '/Users/Register',
     GetUsers: '/Users/GetUsers',
+    GetFilteredUsers: '/Users/GetFilteredUsers',
     GetRoles: '/Users/GetRoles',
     SetUserRole:'/Users/SetUserRole'
 };
