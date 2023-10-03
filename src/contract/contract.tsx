@@ -1,11 +1,6 @@
 import { ethers } from "ethers";
 const ABI = [
   {
-    inputs: [],
-    stateMutability: "nonpayable",
-    type: "constructor",
-  },
-  {
     inputs: [
       {
         internalType: "string[]",
@@ -52,21 +47,21 @@ const ABI = [
   },
   {
     inputs: [],
-    name: "getAllResults",
+    name: "openVoting",
     outputs: [
       {
-        internalType: "string[]",
+        internalType: "string",
         name: "",
-        type: "string[]",
-      },
-      {
-        internalType: "uint256[]",
-        name: "",
-        type: "uint256[]",
+        type: "string",
       },
     ],
-    stateMutability: "view",
+    stateMutability: "nonpayable",
     type: "function",
+  },
+  {
+    inputs: [],
+    stateMutability: "nonpayable",
+    type: "constructor",
   },
   {
     inputs: [
@@ -85,6 +80,24 @@ const ABI = [
       },
     ],
     stateMutability: "nonpayable",
+    type: "function",
+  },
+  {
+    inputs: [],
+    name: "getAllResults",
+    outputs: [
+      {
+        internalType: "string[]",
+        name: "",
+        type: "string[]",
+      },
+      {
+        internalType: "uint256[]",
+        name: "",
+        type: "uint256[]",
+      },
+    ],
+    stateMutability: "view",
     type: "function",
   },
 ];
