@@ -29,7 +29,7 @@ class AuthService {
   }
 
   static startTokenValidityCheck = () => {
-
+    AuthService.checkTokenValidity();
     const interval = LOCALSTORAGE.timeInterval*60000; //czas w miliskeundach
     const intervalId = setInterval(AuthService.checkTokenValidity, interval);
     return () => clearInterval(intervalId);

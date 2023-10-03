@@ -97,25 +97,23 @@ const ChangeRoles = () => {
   };
   const handleSearchClick = async () => {
     const response = await getFilteredUsersData(search);
-    if(response.succeed){
+    if (response.succeed) {
       const data = JSON.stringify(response.data);
       const usersData: IUsersData[] = JSON.parse(data);
-  
+
       const newSelectedValues: Record<number, number> = {};
       usersData.forEach((element) => {
         newSelectedValues[element.id] = element.roleId;
       });
-  
+
       console.log(newSelectedValues);
       setSelectedValues(newSelectedValues);
       setData(usersData);
-    }
-    else{
-
+    } else {
     }
   };
-  const handleSearchChange = (event:React.ChangeEvent<HTMLInputElement>) => {
-    setSearch(event.target.value); 
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setSearch(event.target.value);
   };
 
   const [open, setOpen] = useState(false);
@@ -167,7 +165,7 @@ const ChangeRoles = () => {
             color="primary"
             size="small"
             onClick={() => handleSearchClick()}
-            disabled={search==null || search==""}
+            disabled={search === null || search === ""}
             style={{
               backgroundColor: "#06847c",
               borderRadius: "5vh",
@@ -181,7 +179,7 @@ const ChangeRoles = () => {
         </div>
         <h1 className="header">Zarządzanie rolami Użytkowników</h1>
         <TableContainer component={Paper} elevation={0}>
-          <Table sx={{ minHeight: 500 }} aria-label="simple table">
+          <Table sx={{ minHeight: 100 }} aria-label="simple table">
             <TableHead>
               <TableRow>
                 <TableCell style={{ textAlign: "center" }}>ID</TableCell>

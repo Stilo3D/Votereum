@@ -23,7 +23,6 @@ namespace Votereum.Services
     {
         private readonly VotereumContext _context;
         private readonly IConfiguration _configuration;
-        private readonly IUserService _userService;
 
         public UserService(VotereumContext context, IConfiguration configuration)
         {
@@ -56,7 +55,7 @@ namespace Votereum.Services
         {
             List<UserData> result = new List<UserData>();
             var users = _context.Users.AsEnumerable();
-            var searchTerms = searchQuery.Split(' '); // Dzielimy zapytanie na słowa
+            var searchTerms = searchQuery.Split(' ');
 
             foreach (var term in searchTerms)
             {
