@@ -13,6 +13,9 @@ namespace Votereum.Data
         }
         public DbSet<User> Users { get; set; }
         public DbSet<Role> Roles { get; set; }
+        public DbSet<Vote> Votes { get; set; }
+        public DbSet<VoteTypes> VoteTypes { get; set; }
+        public DbSet<VoteUser> VoteUsers { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -21,6 +24,9 @@ namespace Votereum.Data
                  .WithOne(u => u.Role)
                  .HasForeignKey(u => u.RoleId)
                  .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<VoteUser>()
+                .HasKey(vu => new { vu.VoteID, vu.UserID });
 
 
             //modelBuilder.Entity<Role>()

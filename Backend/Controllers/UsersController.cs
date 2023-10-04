@@ -16,6 +16,9 @@ using Votereum.Models;
 using Votereum.Models.Responses;
 using Votereum.Services;
 using Votereum.Models.Requests;
+using Votereum.Services.Interfaces;
+using Votereum.Models.Dtos;
+using Votereum.Models.Responses.Data;
 
 namespace Votereum.Controllers
 {
@@ -38,21 +41,22 @@ namespace Votereum.Controllers
 
         // GET: api/GetUsers
         [HttpGet("GetUsers")]
-        [Authorize(Roles = "Owner")]
-        public async Task<ActionResult<List<UserData>>> GetUsers()
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<UsersResponse>> GetUsers()
         {
             if (_context.Users == null)
             {
-                return NotFound();
+                _httpService.HttpResult(404);//Notfound
             }
             var response = await _userService.GetUsers();
-            return Ok(response);
+            return _httpService.HttpOK(response);
+            //return Ok(response);
         }
 
         // GET: api/GetRoles
         [HttpGet("GetRoles")]
-        [Authorize(Roles = "Owner")]
-        public async Task<ActionResult<List<UserData>>> GetRoles()
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<UsersResponse>> GetRoles()
         {
             if (_context.Roles == null)
             {
@@ -66,15 +70,16 @@ namespace Votereum.Controllers
 
         // GET: api/GetRoles
         [HttpGet("GetFilteredUsers")]
-        [Authorize(Roles = "Owner")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<List<UserData>>> GetFilteredUsers(string search)
         {
             if (_context.Users == null)
             {
-                return NotFound();
+                return _httpService.HttpResult(404);
             }
             var response = await _userService.GetFilteredUsers(search);
-            return Ok(response);
+            return _httpService.HttpOK(response);
+            //return Ok(response);
         }
 
         [HttpPost("Login")]
@@ -87,7 +92,8 @@ namespace Votereum.Controllers
                 return _httpService.HttpResult(response.errorCode,response.Message);
             }
             result.accessToken = response.Value;
-            return Ok(result);
+            return _httpService.HttpOK(response);
+            //return Ok(result);
         }
 
         [HttpPost("SetUserRole")]
@@ -104,7 +110,7 @@ namespace Votereum.Controllers
         //// POST: api/Users/Register
         //// To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost("Register")]
-        public async Task<ActionResult<User>> Register([FromForm] User user)
+        public async Task<ActionResult<UserData>> Register([FromForm] User user)
         {
             var response = await _userService.Register(user);
             return Ok(response);

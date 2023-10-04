@@ -1,4 +1,4 @@
-﻿namespace Votereum.Models.Responses
+﻿namespace Votereum.Models.Responses.Data
 {
     public class RoleData
     {

@@ -4,18 +4,18 @@ pragma solidity >=0.7.0 <0.9.0;
 
 contract fundApp {
     uint256 public voteCount = 0;
-    address public owner;
+    address public Admin;
 
     constructor() {
-        owner = msg.sender;
+        Admin = msg.sender;
     }
 
-    modifier requireOwner(){
-        require(msg.sender == owner, "Not permitted to call a method");
+    modifier requireAdmin(){
+        require(msg.sender == Admin, "Not permitted to call a method");
         _;
     }   
 
-    function doTransaction() requireOwner public {
+    function doTransaction() requireAdmin public {
         voteCount +=1 ;
     }
 

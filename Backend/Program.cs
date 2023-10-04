@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using System.Collections.Generic;
 using System.Text;
 using Votereum.Services;
+using Votereum.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options =>
@@ -33,6 +34,7 @@ builder.Services.AddDbContext<VotereumContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DBConnection")), ServiceLifetime.Transient);
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IHTTPService, HTTPService>();
+builder.Services.AddScoped<IVotingService, VotingService>();
 
 builder.Services.AddAuthentication(options =>
     {
@@ -98,26 +100,27 @@ using (var scope = app.Services.CreateScope())
         if (!dbContext.Roles.Any())
         {
             List<Role> roles = new List<Role>{
-                new Role("Owner","Owner"),
-                new Role("Admin", "Administrator"),
+                new Role("Admin","Administrator"),
+                new Role("Manage Person", "Osoba zarz¹dzaj¹ca"),
                 new Role("Envoy","Pose³"),
                 new Role("User","Zwyk³y u¿ytkownik")
             };
+            List<VoteTypes> types = new List<VoteTypes>
+            {
+                new VoteTypes { Name = "Prezydenckie" },
+                new VoteTypes { Name = "Sejmowe - wiêkszoœæ zwyk³a" },
+                new VoteTypes { Name = "Selmowe - wiêkszoœæ absolutna" }
+            };
             dbContext.Roles.AddRange(roles);
-
-            //dbContext.Roles.Add();
-            //dbContext.Roles.Add();
-            //dbContext.Roles.Add();
-            //dbContext.Roles.Add();
-
+            dbContext.VoteTypes.AddRange(types);
             dbContext.SaveChanges();
         }
-        if (!dbContext.Users.Any() && dbContext.Roles.Any())
+        if (!dbContext.Users.Any() && !dbContext.Votes.Any() && dbContext.Roles.Any() && dbContext.VoteTypes.Any())
         {
             List<User> users = new List<User>
             {
-                new User("01234567890", "Owner", "Owner", "owner@Votereum.com", "Owner123#", "OWN 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Owner")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Owner").Id: 4, true),
-                new User("12345678901", "Admin", "Admin", "admin@Votereum.com", "Admin123#", "ADM 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id : 4, true),
+                new User("01234567890", "Admin", "Admin", "admin@Votereum.com", "Admin123#", "OWN 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id: 4, true),
+                new User("12345678901", "Manage", "Manage", "manage@Votereum.com", "Manage123#", "ADM 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manage Person")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manage Person").Id : 4, true),
                 new User("23456789012", "Envoy1", "Envoy1", "envoy1@sejmRP.com", "Envoy123#", "ENV 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4),
                 //Normal users to test
                 new User("59090381676", "£ukasz", "Malinowski", "user1@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
@@ -128,23 +131,17 @@ using (var scope = app.Services.CreateScope())
                 new User("85092695152", "£ukasz", "Kowal", "user6@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
                 new User("04210333213", "Kamil", "Marciniak", "user7@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
             };
+            DateTime data = DateTime.Now.AddDays(2).Date; ;
+            List<Vote> votes = new List<Vote>
+            {
+                new Vote{ Name="Wybory prezydenckie", Description="Po wczeœniejszej rezygnacji Andrzeja Dudy naród Polski wybiera prezydenta", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)}
+            };
             foreach (var user in users)
             {
                 user.PasswordHash();
             }
             dbContext.Users.AddRange(users);
-            //var newUser = new User("01234567890", "Owner", "Owner", "owner@Votereum.com", "Owner123#", "OWN 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Owner") != null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Owner").Id : 4, true);
-            //var newUser1 = new User("12345678901", "Admin", "Admin", "admin@Votereum.com", "Admin123#", "ADM 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin") != null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id : 4, true);
-            //var newUser2 = new User("23456789012", "Envoy1", "Envoy1", "envoy1@sejmRP.com", "Envoy123#", "ENV 456456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy") != null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4);
-
-            //newUser.PasswordHash();
-            //newUser1.PasswordHash();
-            //newUser2.PasswordHash();
-
-            //dbContext.Add(newUser);
-            //dbContext.Add(newUser1);
-            //dbContext.Add(newUser2);
-
+            dbContext.Votes.AddRange(votes);    
             dbContext.SaveChanges();
         }
     }

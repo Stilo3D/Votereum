@@ -1,0 +1,109 @@
+﻿using Azure;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Votereum.Data;
+using Votereum.Models.Requests;
+using Votereum.Models.Responses;
+using Votereum.Services.Interfaces;
+
+namespace Votereum.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class VotingController : ControllerBase
+    {
+        private readonly VotereumContext _context;
+        private readonly IConfiguration _configuration;
+        private readonly IVotingService _votingService;
+        private readonly IHTTPService _httpService;
+
+        public VotingController(VotereumContext context, IConfiguration configuration, IVotingService votingservice, IHTTPService httpservice)
+        {
+            _context = context;
+            _configuration = configuration;
+            _votingService = votingservice;
+            _httpService = httpservice;
+        }
+
+        [HttpPost("Vote")]
+        [Authorize]
+        public ActionResult<BasicResponse> Vote([FromForm] VoteReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                response = _votingService.Vote(req.VoteId, req.UserId);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet("GetUserVotes")]
+        [Authorize]
+        public ActionResult<VotesResponse> GetUserVotes(int UserId)
+        {
+            VotesResponse response;
+            try
+            {
+                response = _votingService.GetUserVotes(UserId);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet("GetManageUserVotes")]
+        [Authorize(Roles = "Manage Person")]
+        public ActionResult<VotesResponse> GetManageUserVotes(int UserId)
+        {
+            VotesResponse response;
+            try
+            {
+                response = _votingService.GetManageUserVotes(UserId);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost("InsertVotes")]
+        [Authorize(Roles = "Manage Person")]
+        public ActionResult<BasicResponse> InsertVotes([FromForm] VoteInsertReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                response = _votingService.InsertVotes(req.Name, req.Description, req.TypeID, req.UserManageID, req.StartDate, req.EndDate);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost("UpdateVotes")]
+        [Authorize(Roles = "Manage Person")]
+        public ActionResult<BasicResponse> UpdateVotes([FromForm] VoteInsertReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                response = _votingService.UpdateVotes(req.UpdateId, req.Name, req.Description, req.TypeID, req.UserManageID, req.StartDate, req.EndDate);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+    }
+}

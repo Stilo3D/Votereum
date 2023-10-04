@@ -16,6 +16,9 @@ using Votereum.Models;
 using Votereum.Models.Responses;
 using Votereum.Services;
 using System.Globalization;
+using Votereum.Services.Interfaces;
+using Votereum.Models.Dtos;
+using Votereum.Models.Responses.Data;
 
 namespace Votereum.Services
 {
@@ -29,17 +32,19 @@ namespace Votereum.Services
             _context = context;
             _configuration = configuration;
         }
-        public async Task<List<UserData>> GetUsers()
+
+        public async Task<UsersResponse> GetUsers()
         {
             var users = await _context.Users.ToListAsync();
-            List<UserData> result = new List<UserData>();
+            UsersResponse result = new UsersResponse();
+            result.users = new List<UserData>();
             foreach (var user in users)
             {
                 var pesel = user.Pesel;
                 string lastDigits = pesel.Substring(pesel.Length - 3);
                 string maskedPesel = new string('*', pesel.Length - 3) + lastDigits;
 
-                result.Add(new UserData
+                result.users.Add(new UserData
                 {
                     Id = user.Id,
                     Name = user.Name,
@@ -51,9 +56,11 @@ namespace Votereum.Services
             return result;
         }
 
-        public async Task<List<UserData>> GetFilteredUsers(string searchQuery)
+        public async Task<UsersResponse> GetFilteredUsers(string searchQuery)
         {
-            List<UserData> result = new List<UserData>();
+            UsersResponse result = new UsersResponse();
+            result.users = new List<UserData>();
+
             var users = _context.Users.AsEnumerable();
             var searchTerms = searchQuery.Split(' ');
 
@@ -63,7 +70,7 @@ namespace Votereum.Services
                         p.Id.ToString().Equals(term) ||
                         p.Name.RemoveDiacritics().Contains(term.RemoveDiacritics(), StringComparison.OrdinalIgnoreCase) ||
                         p.Surname.RemoveDiacritics().Contains(term.RemoveDiacritics(), StringComparison.OrdinalIgnoreCase) ||
-                        (term.Length==11 && p.Pesel.Equals(term))
+                        (term.Length == 11 && p.Pesel.Equals(term))
                 );
             }
             var filtredUsers = users.ToList();
@@ -73,7 +80,7 @@ namespace Votereum.Services
                 string lastDigits = pesel.Substring(pesel.Length - 3);
                 string maskedPesel = new string('*', pesel.Length - 3) + lastDigits;
 
-                result.Add(new UserData
+                result.users.Add(new UserData
                 {
                     Id = user.Id,
                     Name = user.Name,
@@ -84,14 +91,15 @@ namespace Votereum.Services
             }
             return result;
         }
-        
-        public async Task<List<RoleData>> GetRoles()
+
+        public async Task<RolesResponse> GetRoles()
         {
             var roles = await _context.Roles.ToListAsync();
-            List<RoleData> result = new List<RoleData>();
+            RolesResponse result = new RolesResponse();
+            result.roles= new List<RoleData>();
             foreach (var role in roles)
             {
-                result.Add(new RoleData
+                result.roles.Add(new RoleData
                 {
                     RoleId = role.Id,
                     RoleName = role.RoleName,
@@ -101,6 +109,7 @@ namespace Votereum.Services
             return result;
         }
 
+
         public async Task<BasicResponse> Login(UserLogin user)
         {
             BasicResponse result = new BasicResponse();
@@ -109,7 +118,6 @@ namespace Votereum.Services
             var userDB = await _context.Users.Include(r => r.Role).FirstOrDefaultAsync(u => u.Pesel.Equals(user.Pesel));
             if (userDB == null)
             {
-                //return Unauthorized("Błędny pesel lub hasło");
                 result.errorCode = 401;
                 result.Message = "Błędny pesel lub hasło";
                 return result;
@@ -119,7 +127,6 @@ namespace Votereum.Services
                 result.errorCode = 401;
                 result.Message = "Konto jest nieaktywne";
                 return result;
-                // return Unauthorized("Konto jest nieaktywne");
             }
 
             var passwordValid = hasher.VerifyHashedPassword(null, userDB.Password, user.Password) == PasswordVerificationResult.Success;
@@ -129,7 +136,6 @@ namespace Votereum.Services
                 result.errorCode = 401;
                 result.Message = "Błędny pesel lub hasło";
                 return result;
-                //return Unauthorized("Błędny pesel lub hasło");
             }
             var key = Encoding.ASCII.GetBytes(_configuration["JWT:SecretKey"]);
             var tokenHandler = new JwtSecurityTokenHandler();
@@ -150,13 +156,12 @@ namespace Votereum.Services
             var tokenString = tokenHandler.WriteToken(token);
             //result.accessToken = tokenString;
             result.Value = tokenString;
+            result.Message = "Login successful. You have " + userDB.Role.RoleName + " rights";
             return result;
-
-            //return Ok("Login successful. You have " + userDB.Role.RoleName + " rights");
         }
-        public async Task<BasicResponse> Register(User user)
+        public async Task<UserResponse> Register(User user)
         {
-            BasicResponse result = new BasicResponse();
+            UserResponse result = new UserResponse();
             user.Password = user.PasswordHash();
 
             if (UserExists(user.Pesel))
@@ -164,7 +169,6 @@ namespace Votereum.Services
                 result.errorCode = 409;
                 result.Message = "Użytkownik o podanym PESELU istnieje";
                 return result;
-                //return Conflict("Użytkownik o podanym PESELU istnieje");
             }
 
             if (!user.ValidatePesel())
@@ -172,7 +176,6 @@ namespace Votereum.Services
                 result.errorCode = 400;
                 result.Message = "Niepoprawny numer PESEL";
                 return result;
-                //return BadRequest("Niepoprawny numer PESEL");
             }
 
             if (!user.ValidateID())
@@ -180,7 +183,6 @@ namespace Votereum.Services
                 result.errorCode = 400;
                 result.Message = "Niepoprawny numer dowodu";
                 return result;
-                //return BadRequest("Niepoprawny numer dowodu");
             }
 
             user.IsVerified = true;
@@ -188,8 +190,18 @@ namespace Votereum.Services
 
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
+            var newUser=_context.Users.FirstOrDefault(p => p.Pesel.Equals(user.Pesel));
+            result.user = new UserData
+            {
+                Id = user.Id,
+                Name = user.Name,
+                Surname = user.Surname,
+                Pesel = user.Pesel,
+                RoleId = user.RoleId,
+                RoleName = _context.Roles.FirstOrDefault(r => r.Id == user.RoleId).RoleName
+            };
+            result.Message = "Register successful";
             return result;
-            //return Ok("Register successful");
         }
 
         public BasicResponse SetUserRole(int userID, int roleID)

@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace Votereum.Services
+namespace Votereum.Services.Interfaces
 {
     public interface IHTTPService
     {

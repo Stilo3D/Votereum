@@ -13,47 +13,23 @@ namespace Votereum.Data
         public static string RemoveDiacritics(this string @this)
         {
             string normalizedString = @this.Normalize(NormalizationForm.FormD).ToLower();
+            char newChar;
             var sb = new StringBuilder();
 
             foreach (char c in normalizedString)
             {
                 UnicodeCategory category = CharUnicodeInfo.GetUnicodeCategory(c);
-
-                switch (c)
+                newChar =   (c == 'ą') ? 'a' :
+                            (c == 'ę') ? 'e' :
+                            (c == 'ć') ? 'c' :
+                            (c == 'ł') ? 'l' :
+                            (c == 'ń') ? 'n' :
+                            (c == 'ó') ? 'o' :
+                            (c == 'ś') ? 's' :
+                            (c == 'ż' || c == 'ż') ? 'z' : c;
+                if (category != UnicodeCategory.NonSpacingMark)
                 {
-                    case 'ą':
-                        sb.Append('a');
-                        break;
-                    case 'ć':
-                        sb.Append('c');
-                        break;
-                    case 'ę':
-                        sb.Append('e');
-                        break;
-                    case 'ł':
-                        sb.Append('l');
-                        break;
-                    case 'ń':
-                        sb.Append('n');
-                        break;
-                    case 'ó':
-                        sb.Append('o');
-                        break;
-                    case 'ś':
-                        sb.Append('s');
-                        break;
-                    case 'ź':
-                        sb.Append('z');
-                        break;
-                    case 'ż':
-                        sb.Append('z');
-                        break;
-                    default:
-                        if (category != UnicodeCategory.NonSpacingMark)
-                        {
-                            sb.Append(c);
-                        }
-                        break;
+                    sb.Append(newChar);
                 }
             }
 

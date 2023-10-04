@@ -15,15 +15,18 @@ using Votereum.Data;
 using Votereum.Models;
 using Votereum.Models.Responses;
 using Votereum.Services;
-namespace Votereum.Services
+using Votereum.Models.Dtos;
+using Votereum.Models.Responses.Data;
+
+namespace Votereum.Services.Interfaces
 {
     public interface IUserService
     {
-        Task<List<UserData>> GetUsers();
-        Task<List<UserData>> GetFilteredUsers(string search);
-        Task<List<RoleData>> GetRoles();
+        Task<UsersResponse> GetUsers();
+        Task<UsersResponse> GetFilteredUsers(string search);
+        Task<RolesResponse> GetRoles();
         Task<BasicResponse> Login(UserLogin user);
-        Task<BasicResponse> Register(User user);
+        Task<UserResponse> Register(User user);
         BasicResponse SetUserRole(int userID, int roleID);
     }
 }
