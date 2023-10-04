@@ -28,7 +28,7 @@ namespace Votereum.Controllers
 
         [HttpPost("Vote")]
         [Authorize]
-        public ActionResult<BasicResponse> Vote([FromForm] VoteReq req)
+        public ActionResult<BasicResponse> Vote([FromBody] VoteReq req)
         {
             BasicResponse response;
             try
@@ -74,9 +74,9 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpPost("InsertVotes")]
+        [HttpPost("InsertVote")]
         [Authorize(Roles = "Manage Person")]
-        public ActionResult<BasicResponse> InsertVotes([FromForm] VoteInsertReq req)
+        public ActionResult<BasicResponse> InsertVote([FromBody] VoteInsertReq req)
         {
             BasicResponse response;
             try
@@ -90,9 +90,9 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpPost("UpdateVotes")]
+        [HttpPost("UpdateVote")]
         [Authorize(Roles = "Manage Person")]
-        public ActionResult<BasicResponse> UpdateVotes([FromForm] VoteInsertReq req)
+        public ActionResult<BasicResponse> UpdateVote([FromBody] VoteInsertReq req)
         {
             BasicResponse response;
             try

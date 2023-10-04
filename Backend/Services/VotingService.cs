@@ -23,15 +23,21 @@ namespace Votereum.Services
             VotesResponse response = new VotesResponse();
             response.votes = new List<VoteData>();
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
+            if (user == null)
+            {
+                response.Message = "Użytkownik nie istnieje";
+                response.errorCode = 404;
+                return response;
+            }
             var votes = _context.Votes.Include(v => v.Type).Where(u => (u.TypeID == 1) || (u.TypeID!=1 && user.RoleId==3)).ToList(); //RoleID=3 dla posła
             foreach (var vote in votes)
             {
                 response.votes.Add(new VoteData
                 {
+                    Id = vote.Id,
                     Name = vote.Name,
                     Description = vote.Description,
                     TypeID = vote.TypeID,
-                    //TypeName = _context.VoteTypes.FirstOrDefault(vt => vt.Id == vote.TypeID).Name,
                     TypeName = vote.Type.Name,
                     IsVoted = _context.VoteUsers.Any(vu => vu.UserID == UserId && vu.VoteID == vote.Id),
                     StartDate = vote.StartDate,
@@ -44,16 +50,23 @@ namespace Votereum.Services
         {
             VotesResponse response = new VotesResponse();
             response.votes = new List<VoteData>();
+            var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
+            if (user == null)
+            {
+                response.Message = "Użytkownik nie istnieje";
+                response.errorCode = 404;
+                return response;
+            }
             var votes = _context.Votes.Include(v => v.Type).Where(u => u.UserManageID == UserId).ToList();
             foreach (var vote in votes)
             {
                 response.votes.Add(new VoteData
                 {
+                    Id = vote.Id,
                     Name = vote.Name,
                     Description = vote.Description,
                     TypeID = vote.TypeID,
                     TypeName = vote.Type.Name,
-                    //TypeName = _context.VoteTypes.FirstOrDefault(vt => vt.Id == vote.TypeID).Name,
                     StartDate = vote.StartDate,
                     EndDate = vote.EndDate,
                 });
@@ -64,7 +77,13 @@ namespace Votereum.Services
         public BasicResponse InsertVotes(string Name, string Description, int TypeId, int UserManageID, DateTime StartDate, DateTime EndDate)
         {
             BasicResponse response = new BasicResponse();
-            _context.Votes.Add(new Models.Vote { Name = Name, Description = Description, TypeID = TypeId, UserManageID = UserManageID, StartDate = StartDate, EndDate = EndDate });
+            if (StartDate > EndDate)
+            {
+                response.Message = "Data rozpoczęcia nie może być poźniejsza niż zakończenia";
+                response.errorCode = 400;
+                return response;
+            }
+            _context.Votes.Add(new Vote { Name = Name, Description = Description, TypeID = TypeId, UserManageID = UserManageID, StartDate = StartDate, EndDate = EndDate });
             _context.SaveChanges();
             return response;
 
@@ -73,6 +92,12 @@ namespace Votereum.Services
         {
             BasicResponse response = new BasicResponse();
             var Vote = _context.Votes.FirstOrDefault(v => v.Id == UpdateVoteID);
+            if (StartDate > EndDate)
+            {
+                response.Message = "Data rozpoczęcia nie może być późniejsza niż zakończenia";
+                response.errorCode = 400;
+                return response;
+            }
             Vote.Name=Name;
             Vote.Description=Description;
             Vote.TypeID=TypeID;
@@ -86,7 +111,28 @@ namespace Votereum.Services
         public BasicResponse Vote(int VoteId, int UserId)
         {
             BasicResponse response = new BasicResponse();
+            var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
+            var vote = _context.Votes.FirstOrDefault(v => v.Id == VoteId);
+            if(user == null)
+            {
+                response.Message = "Użytkownik nie istnieje";
+                response.errorCode = 404;
+                return response;
+            }
+            if (vote == null) 
+            {
+                response.Message = "Głosowanie nie istnieje";
+                response.errorCode = 404;
+                return response;
+            }
+            if (_context.VoteUsers.Any(vu => vu.UserID == UserId && vu.VoteID == vote.Id))
+            {
+                response.Message = "Głos został już oddany";
+                response.errorCode = 400;
+                return response;
+            }
             _context.VoteUsers.Add(new VoteUser { UserID = UserId, VoteID = VoteId});
+            response.Message = "Głos oddany";
             _context.SaveChanges();
             return response;
         }
