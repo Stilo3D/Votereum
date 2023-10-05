@@ -85,6 +85,7 @@ namespace Votereum.Services
             }
             _context.Votes.Add(new Vote { Name = Name, Description = Description, TypeID = TypeId, UserManageID = UserManageID, StartDate = StartDate, EndDate = EndDate });
             _context.SaveChanges();
+            response.Message = "Głosowanie zostało dodane";
             return response;
 
         }
@@ -105,6 +106,7 @@ namespace Votereum.Services
             Vote.StartDate=StartDate;
             Vote.EndDate=EndDate;
             _context.SaveChanges();
+            response.Message = "Głosowanie zostało zmodyfikowane";
             return response;
 
         }
@@ -125,6 +127,12 @@ namespace Votereum.Services
                 response.errorCode = 404;
                 return response;
             }
+            if(user.RoleId!=3 && (vote.TypeID == 2 || vote.TypeID == 3))
+            {
+                response.Message = "Nie masz uprawnień do oddania głosu w tym głosowaniu";
+                response.errorCode = 400;
+                return response;
+            }
             if (_context.VoteUsers.Any(vu => vu.UserID == UserId && vu.VoteID == vote.Id))
             {
                 response.Message = "Głos został już oddany";
@@ -132,8 +140,8 @@ namespace Votereum.Services
                 return response;
             }
             _context.VoteUsers.Add(new VoteUser { UserID = UserId, VoteID = VoteId});
-            response.Message = "Głos oddany";
             _context.SaveChanges();
+            response.Message = "Głos oddany";
             return response;
         }
     }
