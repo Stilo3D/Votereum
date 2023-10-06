@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import "./App.css";
 import Snackbar from "@mui/material/Snackbar";
 import Stack from "@mui/material/Stack";
@@ -15,6 +15,7 @@ import Register from "./Pages/Register/Register";
 import Login from "./Pages/Login/Login";
 import CreateVoting from "./Pages/CreateVoting/CreateVoting";
 import AuthService from "./Services/AuthService";
+import ChangeRoles from "./Pages/ChangeRoles/ChangeRoles";
 
 const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
   props,
@@ -86,6 +87,7 @@ function App() {
         <Route path={PATHS.Logout} element={<Logout />} />
         <Route element={<ProtectedRoutes />}>
           <Route path={PATHS.CreateVoting} element={<CreateVoting />} />
+          <Route path={PATHS.ChangeRoles} element={<ChangeRoles/>}/>
         </Route>
       </Routes>
     </div>
