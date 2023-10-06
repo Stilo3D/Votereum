@@ -8,8 +8,8 @@
 }
 
 .input-text {
-  margin-top: 1rem;
-  margin-bottom: 1rem;
+  margin-top: 0.7rem;
+  margin-bottom: 0.5rem;
   background-color: #000000;
   color: #fff;
   padding: 0.65rem;
@@ -34,8 +34,11 @@
   border: 3px solid #444;
   width: 30%;
   min-width: 250px;
-  padding: 1vh;
+  padding-bottom: 3vh;
   margin-left: auto;
   margin-right: auto;
   margin-top: 5vh;
+}
+.error-message {
+  margin-bottom: 0.6rem;
 }

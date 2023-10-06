@@ -1,8 +1,19 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useEffect, useState } from "react";
 import "./App.css";
 import Snackbar from "@mui/material/Snackbar";
 import Stack from "@mui/material/Stack";
 import MuiAlert, { AlertProps } from "@mui/material/Alert";
+import { LOCALSTORAGE, PATHS } from "./utils/consts";
+import jwtDecode from "jwt-decode";
+import { UserContext } from "./providers/usercontext";
+import Home from "./Pages/Home/Home";
+import NavBar from "./Components/NavBar/NavBar";
+import { Route, Routes } from "react-router-dom";
+import ProtectedRoutes from "./Components/ProtectedRoutes";
+import Logout from "./Pages/Logout/Logout";
+import Register from "./Pages/Register/Register";
+import Login from "./Pages/Login/Login";
+import CreateVoting from "./Pages/CreateVoting/CreateVoting";
 import AuthService from "./Services/AuthService";
 
 const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
@@ -12,17 +23,49 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
   return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
 });
 function App() {
-    const [open, setOpen] = useState(false);
-    const handleClose = (
-        event?: React.SyntheticEvent | Event,
-        reason?: string
-      ) => {
-        if (reason === "clickaway") {
-          return;
-        }
-    
-        setOpen(false);
-      };
+  const { login: loginContext, setRole } = useContext(UserContext);
+  const [open, setOpen] = useState(false);
+  const handleClose = (
+    event?: React.SyntheticEvent | Event,
+    reason?: string
+  ) => {
+    if (reason === "clickaway") {
+      return;
+    }
+
+    setOpen(false);
+  };
+
+  useEffect(() => {
+    const token = localStorage.getItem(LOCALSTORAGE.accessToken);
+    if (token) {
+      loginContext();
+      const decodedToken: any = jwtDecode(token);
+      setRole(decodedToken.role);
+    }
+  }, []);
+
+  // return (
+  //   <div className="App">
+  //     <Stack spacing={2} sx={{ width: "100%" }}>
+  //       <Snackbar
+  //         anchorOrigin={{ vertical: "top", horizontal: "center" }}
+  //         open={open}
+  //         autoHideDuration={6000}
+  //         onClose={handleClose}
+  //       >
+  //         <Alert
+  //           onClose={handleClose}
+  //           severity="success"
+  //           sx={{ width: "100%" }}
+  //         >
+  //           Zarejestrowano pomyślnie
+  //         </Alert>
+  //       </Snackbar>
+  //     </Stack>
+  //   </div>
+  // );
+
       useEffect(() => {
         // Wywołaj startTokenValidityCheck z klasy TokenService
         const stopTokenCheck = AuthService.startTokenValidityCheck();
@@ -34,23 +77,17 @@ function App() {
       }, []);
     
   return (
-    <div className="App">
-      <Stack spacing={2} sx={{ width: "100%" }}>
-        <Snackbar
-          anchorOrigin={{ vertical: "top", horizontal: "center" }}
-          open={open}
-          autoHideDuration={6000}
-          onClose={handleClose}
-        >
-          <Alert
-            onClose={handleClose}
-            severity="success"
-            sx={{ width: "100%" }}
-          >
-            Zarejestrowano pomyślnie
-          </Alert>
-        </Snackbar>
-      </Stack>
+    <div className="app">
+      <NavBar />
+      <Routes>
+        <Route path={PATHS.Home} element={<Home />} />
+        <Route path={PATHS.Login} element={<Login />} />
+        <Route path={PATHS.Register} element={<Register />} />
+        <Route path={PATHS.Logout} element={<Logout />} />
+        <Route element={<ProtectedRoutes />}>
+          <Route path={PATHS.CreateVoting} element={<CreateVoting />} />
+        </Route>
+      </Routes>
     </div>
   );
 }

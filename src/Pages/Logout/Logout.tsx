@@ -1,5 +1,5 @@
 import AuthService from '../../Services/AuthService';
-import {PATHS } from '../../utils/consts';
+import { LOCALSTORAGE, PATHS } from "../../utils/consts";
 
 const Logout = () => {
     //Cookies.remove(COOKIES.accessToken);
