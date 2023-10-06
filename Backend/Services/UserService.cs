@@ -110,9 +110,9 @@ namespace Votereum.Services
         }
 
 
-        public async Task<BasicResponse> Login(UserLogin user)
+        public async Task<AuthResponse> Login(UserLogin user)
         {
-            BasicResponse result = new BasicResponse();
+            AuthResponse result = new AuthResponse();
 
             var hasher = new PasswordHasher<User>();
             var userDB = await _context.Users.Include(r => r.Role).FirstOrDefaultAsync(u => u.Pesel.Equals(user.Pesel));
@@ -140,8 +140,9 @@ namespace Votereum.Services
             var key = Encoding.ASCII.GetBytes(_configuration["JWT:SecretKey"]);
             var tokenHandler = new JwtSecurityTokenHandler();
 
-            var claims = new[]
+            var claims = new List<Claim>
             {
+                new Claim(JwtRegisteredClaimNames.Sub,userDB.Id.ToString()),
                 new Claim(ClaimTypes.Role,userDB.Role.RoleName),
                 new Claim("Role",userDB.Role.RoleName)
             };
@@ -154,8 +155,7 @@ namespace Votereum.Services
                 signingCredentials: new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256) // Uwierzytelnianie z użyciem HMACSHA256
             );
             var tokenString = tokenHandler.WriteToken(token);
-            //result.accessToken = tokenString;
-            result.Value = tokenString;
+            result.accessToken = tokenString;
             result.Message = "Login successful. You have " + userDB.Role.RoleName + " rights";
             return result;
         }

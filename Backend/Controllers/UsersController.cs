@@ -86,13 +86,12 @@ namespace Votereum.Controllers
         public async Task<ActionResult<AuthResponse>> Login([FromForm] UserLogin user)
         {
             AuthResponse result = new AuthResponse();
-            var response = await _userService.Login(user);
-            if (response.errorCode != 0)
+            result = await _userService.Login(user);
+            if (result.errorCode != 0)
             {
-                return _httpService.HttpResult(response.errorCode,response.Message);
+                return _httpService.HttpResult(result.errorCode,result.Message);
             }
-            result.accessToken = response.Value;
-            return _httpService.HttpOK(response);
+            return _httpService.HttpOK(result);
             //return Ok(result);
         }
 

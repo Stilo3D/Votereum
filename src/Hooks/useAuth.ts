@@ -25,6 +25,7 @@ const useAuth = () => {
       }
 
       const response = await axiosAuth.post(ENDPOINTS.Login, formData);
+      console.log(response);
       const accessToken = response.data.accessToken;
       const decodedToken: any = jwtDecode(accessToken);
       console.log(decodedToken)

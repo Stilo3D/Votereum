@@ -40,35 +40,21 @@ const ChangeRoles = () => {
   const [rolesData, setRolesData] = useState<IRolesData[]>([]);
   const [selectedValues, setSelectedValues] = useState<ISelectedValues>({});
   const [responseMessage, setResponseMessage] = useState("");
-  useEffect(() => {
-    // const getUsers = async () => {
-    //   const users = await getUsersData();
-    //   const data = JSON.stringify(users.data);
-    //   const usersData: IUsersData[] = JSON.parse(data);
-
-    //   const newSelectedValues: Record<number, number> = {};
-    //   usersData.forEach((element) => {
-    //     newSelectedValues[element.id] = element.roleId;
-    //   });
-
-    //   console.log(newSelectedValues);
-    //   setSelectedValues(newSelectedValues);
-    //   setData(usersData);
-    // };
-    const getRoles = async () => {
-      const roles = await getRolesData();
-      const data = JSON.stringify(roles.data);
-      const rolesData: IRolesData[] = JSON.parse(data);
-      setRolesData(rolesData);
-    };
-    //getUsers();
-    getRoles();
-  }, []);
-
+  const [open, setOpen] = useState(false);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
-
   const darkTheme = createTheme({ palette: { mode: "dark" } });
+
+  useEffect(() => {
+    const getRoles = async () => {
+      const response = await getRolesData();
+      const data = JSON.stringify(response.data);
+      const rolesData= JSON.parse(data);
+      const roles:IRolesData[] = rolesData.roles;
+      setRolesData(roles);
+    };
+    getRoles();
+  }, []);
 
   const handleChangePage = (event: unknown, newPage: number) => {
     setPage(newPage);
@@ -93,30 +79,31 @@ const ChangeRoles = () => {
     const response = await setUserRole(request);
     setResponseMessage(response.data as string);
     setOpen(true);
-    //console.log(`Wybrano dla ID ${id}: ${selectedValue}`);
   };
+  
   const handleSearchClick = async () => {
     const response = await getFilteredUsersData(search);
     if (response.succeed) {
       const data = JSON.stringify(response.data);
-      const usersData: IUsersData[] = JSON.parse(data);
+      const usersData = JSON.parse(data);
+      const users: IUsersData[] = usersData.users;
 
       const newSelectedValues: Record<number, number> = {};
-      usersData.forEach((element) => {
+      users.forEach((element) => {
         newSelectedValues[element.id] = element.roleId;
       });
 
       console.log(newSelectedValues);
       setSelectedValues(newSelectedValues);
-      setData(usersData);
+      setData(users);
     } else {
     }
   };
+  
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearch(event.target.value);
   };
 
-  const [open, setOpen] = useState(false);
   const handleClose = (
     event?: React.SyntheticEvent | Event,
     reason?: string

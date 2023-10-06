@@ -1,6 +1,8 @@
 import axios from "axios";
 import { API_URL, LOCALSTORAGE, PATHS } from "../../utils/consts";
 import AuthService from "../../Services/AuthService";
+import useAuth from "../../Hooks/useAuth";
+import Logout from "../../Pages/Logout/Logout";
 
 const axiosAuth = axios.create({
   baseURL: API_URL,
@@ -14,8 +16,7 @@ axiosAuth.interceptors.response.use(
     if (error.response) {
       if (error.response.status === 401) {
         if(localStorage.getItem(LOCALSTORAGE.accessToken)!=null){
-            AuthService.Logout();
-            window.location.href = PATHS.Home;
+            Logout();
         }
       } else {
         console.error("Błąd HTTP:", error.response.status);
