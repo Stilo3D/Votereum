@@ -5,7 +5,7 @@ import Stack from "@mui/material/Stack";
 import MuiAlert, { AlertProps } from "@mui/material/Alert";
 import { LOCALSTORAGE, PATHS } from "./utils/consts";
 import jwtDecode from "jwt-decode";
-import { UserContext } from "./providers/usercontext";
+//import { UserContext } from "./Zustand/useStore";
 import Home from "./Pages/Home/Home";
 import NavBar from "./Components/NavBar/NavBar";
 import { Route, Routes } from "react-router-dom";
@@ -16,6 +16,7 @@ import Login from "./Pages/Login/Login";
 import CreateVoting from "./Pages/CreateVoting/CreateVoting";
 import AuthService from "./Services/AuthService";
 import ChangeRoles from "./Pages/ChangeRoles/ChangeRoles";
+import useUserStore from "./Zustand/useStore";
 
 const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
   props,
@@ -24,8 +25,9 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
   return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
 });
 function App() {
-  const { login: loginContext, setRole } = useContext(UserContext);
+  //const { login: loginContext, setRole } = useContext(UserContext);
   const [open, setOpen] = useState(false);
+  const {login} = useUserStore();
   const handleClose = (
     event?: React.SyntheticEvent | Event,
     reason?: string
@@ -40,9 +42,9 @@ function App() {
   useEffect(() => {
     const token = localStorage.getItem(LOCALSTORAGE.accessToken);
     if (token) {
-      loginContext();
+      //loginContext();
       const decodedToken: any = jwtDecode(token);
-      setRole(decodedToken.role);
+      login({id:decodedToken.sub, role:decodedToken.roleName});
     }
   }, []);
 

@@ -6,7 +6,7 @@ const Logout = () => {
     localStorage.removeItem(LOCALSTORAGE.accessToken);
     localStorage.removeItem(LOCALSTORAGE.expirationToken);
 
-    //window.location.href = PATHS.Home;
+    //window.location.href = PATHS.Login;
     return <div></div>;
 };
 export default Logout;

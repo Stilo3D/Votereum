@@ -144,7 +144,7 @@ namespace Votereum.Services
             {
                 new Claim(JwtRegisteredClaimNames.Sub,userDB.Id.ToString()),
                 new Claim(ClaimTypes.Role,userDB.Role.RoleName),
-                new Claim("Role",userDB.Role.RoleName)
+                new Claim("roleName",userDB.Role.RoleName)
             };
 
             var token = new JwtSecurityToken(

@@ -2,6 +2,8 @@ import React, { useEffect } from "react";
 import { LOCALSTORAGE, PATHS } from "../utils/consts";
 import useAuth from "../Hooks/useAuth";
 import Logout from "../Pages/Logout/Logout";
+import jwtDecode from "jwt-decode";
+import useUserStore from "../Zustand/useStore";
 
 class AuthService {
   static checkTokenValidity = () => {
@@ -16,12 +18,15 @@ class AuthService {
         console.log(currentTime, expirationTime);
         Logout();
         //window.location.href = PATHS.Home;
+        return false;
       } else {
         console.log("Token ważny do", new Date(tokenExpiration));
+        return true;
       }
     } else {
       console.log("Brak tokenu lub czasu wygaśnięcia w Local Storage.");
       Logout();
+      return false;
     }
   };
 

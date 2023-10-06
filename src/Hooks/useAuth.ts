@@ -4,19 +4,21 @@ import { IServerResponse } from "../Models/IServerResponse";
 import axiosAuth from "../Setup/axios/AuthInstance";
 import { AxiosError } from "axios";
 import { ENDPOINTS, LOCALSTORAGE, PATHS } from "../utils/consts";
-import { UserContext } from "../providers/usercontext";
+// import { UserContext } from "../Zustand/useStore";
 import { useContext } from "react";
 import { IRegister } from "../Models/requests/IRegister";
 import jwtDecode from "jwt-decode";
+import useUserStore from "../Zustand/useStore";
 
 const useAuth = () => {
-  const {
-    login: loginContext,
-    logout: logoutContext,
-    setRole,
-  } = useContext(UserContext);
+  // const {
+  //   login: loginContext,
+  //   logout: logoutContext,
+  //   setRole,
+  // } = useContext(UserContext);
   const navigate = useNavigate();
   const formData = new FormData();
+  const {login,logout} = useUserStore();
 
   const Login = async (data: ILogin): Promise<IServerResponse> => {
     try {
@@ -35,8 +37,9 @@ const useAuth = () => {
       localStorage.setItem(LOCALSTORAGE.accessToken, accessToken);
       localStorage.setItem(LOCALSTORAGE.expirationToken, expires.toString());
 
-      loginContext();
-      setRole(decodedToken.role);
+      //loginContext();
+      //debugger;
+      login({id:decodedToken.sub, role:decodedToken.roleName});
       navigate(PATHS.Votes);
       // window.location.reload();
 
@@ -75,17 +78,18 @@ const useAuth = () => {
     }
   };
 
-  const Logout = () => {
-    localStorage.removeItem(LOCALSTORAGE.accessToken);
-    localStorage.removeItem(LOCALSTORAGE.expirationToken);
+  // const Logout = () => {
+  //   localStorage.removeItem(LOCALSTORAGE.accessToken);
+  //   localStorage.removeItem(LOCALSTORAGE.expirationToken);
 
-    logoutContext();
-    navigate(PATHS.Login);
-  };
+  //   //logoutContext();
+  //   logout();
+  //   //navigate(PATHS.Login);
+  // };
 
   return {
     Login,
-    Logout,
+    // Logout,
     Register,
   };
 };
