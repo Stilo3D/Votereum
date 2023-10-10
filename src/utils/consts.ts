@@ -17,15 +17,20 @@ export const PATHS = {
   Logout: "/Logout",
   RecoveryPassword: "/RecoveryPassword",
   CreateVoting: "/CreateVoting",
+  ChangeRoles: '/ChangeRoles'
 };
 
 export const ENDPOINTS = {
-  Login: "/Users/Login",
-  Register: "/Users/Register",
+    Login: '/Users/Login',
+    Register: '/Users/Register',
+    GetUsers: '/Users/GetUsers',
+    GetFilteredUsers: '/Users/GetFilteredUsers',
+    GetRoles: '/Users/GetRoles',
+    SetUserRole:'/Users/SetUserRole'
 };
 
 export const LOCALSTORAGE = {
-  accessToken: "accessToken",
-  expirationToken: "expirationToken",
-  timeInterval: 5,
+    accessToken: 'accessToken',
+    expirationToken:'expirationToken',
+    timeInterval: 5
 };

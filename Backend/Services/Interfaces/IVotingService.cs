@@ -1,0 +1,14 @@
+﻿using Votereum.Models.Responses;
+using Votereum.Models.Responses.Data;
+
+namespace Votereum.Services.Interfaces
+{
+    public interface IVotingService
+    {
+        VotesResponse GetUserVotes(int UserId);
+        VotesResponse GetManageUserVotes(int UserId);
+        BasicResponse InsertVotes(string Name, string Description, int TypeId, int UserManageID, DateTime StartDate, DateTime EndDate);
+        BasicResponse UpdateVotes(int UpdateVoteID, string Name, string Description, int TypeID, int UserManageID, DateTime StartDate, DateTime EndDate);
+        BasicResponse Vote(int VoteId,int UserId);
+    }
+}

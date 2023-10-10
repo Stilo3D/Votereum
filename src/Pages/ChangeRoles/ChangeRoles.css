@@ -1,0 +1,17 @@
+.table {
+  background-color: black;
+  color: white;
+  width: 80vw;
+}
+.header {
+  text-align: center;
+  margin-bottom: 2vh;
+}
+
+.search{
+    width: auto;
+}
+
+TextField {
+  color: white;
+}

@@ -9,7 +9,7 @@ const Home = () => {
     <div className="Home">
       <div className="container">
         <div className="center-left">
-          <div className="header">
+          <div className="home-header">
             <h1>{TITLE}</h1>
           </div>
           <div className="title">

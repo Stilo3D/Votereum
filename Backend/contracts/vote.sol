@@ -23,7 +23,7 @@ contract PresidentialVoting {
     modifier requireOwner(){
         require(msg.sender == owner, "Not permitted to call a method");
         _;
-    }   
+    } 
 
     modifier requireVotingWithStatus(string memory status){
             if(votings.length == 0)     //if there is no votings created

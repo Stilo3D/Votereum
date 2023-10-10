@@ -11,6 +11,8 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using System.Collections.Generic;
 using System.Text;
+using Votereum.Services;
+using Votereum.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options =>
@@ -23,14 +25,19 @@ builder.Services.AddCors(options =>
     });
 });
 // Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.IgnoreNullValues = true;
+}); ;
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 
 // Add services to the container.
 builder.Services.AddDbContext<VotereumContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DBConnection")), ServiceLifetime.Transient);
-
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IHTTPService, HTTPService>();
+builder.Services.AddScoped<IVotingService, VotingService>();
 
 builder.Services.AddAuthentication(options =>
     {
@@ -95,27 +102,53 @@ using (var scope = app.Services.CreateScope())
         dbContext.Database.EnsureCreated();
         if (!dbContext.Roles.Any())
         {
-            dbContext.Roles.Add(new Role("Owner"));
-            dbContext.Roles.Add(new Role("Admin"));
-            dbContext.Roles.Add(new Role("Envoy"));
-            dbContext.Roles.Add(new Role("User"));
-
+            List<Role> roles = new List<Role>{
+                new Role("Admin","Administrator"),
+                new Role("Manage Person", "Osoba zarz¹dzaj¹ca"),
+                new Role("Envoy","Pose³"),
+                new Role("User","Zwyk³y u¿ytkownik")
+            };
+            List<VoteTypes> types = new List<VoteTypes>
+            {
+                new VoteTypes { Name = "Prezydenckie" },
+                new VoteTypes { Name = "Sejmowe - wiêkszoœæ zwyk³a" },
+                new VoteTypes { Name = "Selmowe - wiêkszoœæ absolutna" }
+            };
+            dbContext.Roles.AddRange(roles);
+            dbContext.VoteTypes.AddRange(types);
             dbContext.SaveChanges();
         }
-        if (!dbContext.Users.Any() && dbContext.Roles.Any())
+        if (!dbContext.Users.Any() && !dbContext.Votes.Any() && dbContext.Roles.Any() && dbContext.VoteTypes.Any())
         {
-            var newUser = new User("01234567890", "Owner", "Owner", "owner@Votereum.com", "Owner123#", "OWN 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Owner")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Owner").Id: 4, true);
-            var newUser1 = new User("12345678901", "Admin", "Admin", "admin@Votereum.com", "Admin123#", "ADM 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id : 4, true);
-            var newUser2 = new User("23456789012", "Envoy1", "Envoy1", "envoy1@sejmRP.com", "Envoy123#", "ENV 456456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4);
-
-            newUser.PasswordHash();
-            newUser1.PasswordHash();
-            newUser2.PasswordHash();
-
-            dbContext.Add(newUser);
-            dbContext.Add(newUser1);
-            dbContext.Add(newUser2);
-
+            List<User> users = new List<User>
+            {
+                new User("01234567890", "Admin", "Admin", "admin@Votereum.com", "Admin123#", "ADM 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id: 4, true),
+                new User("12345678901", "Manage1", "Manage1", "manage1@Votereum.com", "Manage123#", "MAN 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manage Person")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manage Person").Id : 4, true),
+                new User("12345678902", "Manage2", "Manage2", "manage2@Votereum.com", "Manage123#", "MAN 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manage Person")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manage Person").Id : 4, true),
+                new User("23456789012", "Envoy1", "Envoy1", "envoy1@sejmRP.com", "Envoy123#", "ENV 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4),
+                new User("23456789011", "Envoy2", "Envoy2", "envoy2@sejmRP.com", "Envoy123#", "ENV 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4),
+                //Normal users to test
+                new User("59090381676", "£ukasz", "Malinowski", "user1@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("68110135319", "Marcin", "Kowalski", "user2@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("69102919843", "Kamila", "Nowak", "user3@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("04282239262", "Katarzyna", "Duda", "user4@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("54090516181", "Jan", "Kowalski", "user5@gmail.com", "Haslo123#", "USR 123456",dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("85092695152", "£ukasz", "Kowal", "user6@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("04210333213", "Kamil", "Marciniak", "user7@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+            };
+            DateTime data = DateTime.Now.AddDays(2).Date;
+            List<Vote> votes = new List<Vote>
+            {
+                new Vote{ Name="Wybory prezydenckie", Description="Po wczeœniejszej rezygnacji Andrzeja Dudy naród Polski wybiera prezydenta", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
+                new Vote{ Name="G³osowanie nr 1 Posiedzenie nr 1", Description="Zatwierdzenie wyrzucenia czarnka", TypeID=2, UserManageID=3, StartDate=new DateTime(2023,10,25,15,0,0), EndDate=new DateTime(2023,10,25,15,5,0)},
+                new Vote{ Name="G³osowanie nr 2 Posiedzenie nr 1", Description="Zatwierdzenie nowego podatku od ¿ycia w Polsce", TypeID=3, UserManageID=3, StartDate=new DateTime(2023,10,25,15,30,0), EndDate=new DateTime(2023,10,25,15,35,0)}
+            };
+            foreach (var user in users)
+            {
+                user.PasswordHash();
+            }
+            dbContext.Users.AddRange(users);
+            dbContext.Votes.AddRange(votes);    
             dbContext.SaveChanges();
         }
     }

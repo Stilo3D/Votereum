@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Swashbuckle.AspNetCore.Annotations;
-namespace Votereum.Models
+namespace Votereum.Models.Dtos
 {
     public class UserLogin
     {
