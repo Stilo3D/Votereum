@@ -19,6 +19,19 @@ using System.Globalization;
 using Votereum.Services.Interfaces;
 using Votereum.Models.Dtos;
 using Votereum.Models.Responses.Data;
+using Nethereum.Web3;
+using Nethereum.Web3.Accounts;
+using Nethereum.Hex.HexTypes;
+using Nethereum.ABI.FunctionEncoding.Attributes;
+using Nethereum.Contracts.CQS;
+using Nethereum.Util;
+using Nethereum.Hex.HexConvertors.Extensions;
+using Nethereum.Contracts;
+using Nethereum.Contracts.Extensions;
+using System.Numerics;
+using Nethereum.RPC.Eth.Transactions;
+using System.Security.Cryptography.Xml;
+using Org.BouncyCastle.Asn1.X509;
 
 namespace Votereum.Services
 {
@@ -113,6 +126,127 @@ namespace Votereum.Services
         public async Task<AuthResponse> Login(UserLogin user)
         {
             AuthResponse result = new AuthResponse();
+
+            static async Task<string> GetBlockNumber()
+            {
+                var abi = @"[
+	{
+		""inputs"": [],
+		""stateMutability"": ""nonpayable"",
+		""type"": ""constructor""
+	},
+	{
+		""inputs"": [
+			{
+				""internalType"": ""string[]"",
+				""name"": ""candidatesList"",
+				""type"": ""string[]""
+			}
+		],
+		""name"": ""addCandidates"",
+		""outputs"": [
+			{
+				""internalType"": ""string"",
+				""name"": """",
+				""type"": ""string""
+			}
+		],
+		""stateMutability"": ""nonpayable"",
+		""type"": ""function""
+	},
+	{
+		""inputs"": [
+			{
+				""internalType"": ""uint256"",
+				""name"": ""id"",
+				""type"": ""uint256""
+			}
+		],
+		""name"": ""addVoting"",
+		""outputs"": [],
+		""stateMutability"": ""nonpayable"",
+		""type"": ""function""
+	},
+	{
+		""inputs"": [],
+		""name"": ""closeVoting"",
+		""outputs"": [
+			{
+				""internalType"": ""string"",
+				""name"": """",
+				""type"": ""string""
+			}
+		],
+		""stateMutability"": ""nonpayable"",
+		""type"": ""function""
+	},
+	{
+		""inputs"": [],
+		""name"": ""getAllResults"",
+		""outputs"": [
+			{
+				""internalType"": ""string[]"",
+				""name"": """",
+				""type"": ""string[]""
+			},
+			{
+				""internalType"": ""uint256[]"",
+				""name"": """",
+				""type"": ""uint256[]""
+			}
+		],
+		""stateMutability"": ""view"",
+		""type"": ""function""
+	},
+	{
+		""inputs"": [],
+		""name"": ""openVoting"",
+		""outputs"": [
+			{
+				""internalType"": ""string"",
+				""name"": """",
+				""type"": ""string""
+			}
+		],
+		""stateMutability"": ""nonpayable"",
+		""type"": ""function""
+	},
+	{
+		""inputs"": [
+			{
+				""internalType"": ""string"",
+				""name"": ""name"",
+				""type"": ""string""
+			}
+		],
+		""name"": ""vote"",
+		""outputs"": [
+			{
+				""internalType"": ""string"",
+				""name"": """",
+				""type"": ""string""
+			}
+		],
+		""stateMutability"": ""nonpayable"",
+		""type"": ""function""
+	}
+]";
+                string privatek = "83c12e6b55386848bc3b326771378a9ca381810c2e7c636ddffc504c5b4f9ef2";
+                var account = new Account(privatek);
+                string net = "https://polygon-mumbai.g.alchemy.com/v2/-PnI8GENiZGoYX2Qc7SFKbQ7UnVjv1uJ";
+                var web3 = new Web3(account, net);
+                var contract = web3.Eth.GetContract(abi, "0x053dD82b1A996d22EBfcdA6AEf39Ce8015d02aDD");
+                var function = contract.GetFunction("addVoting");
+
+                var r7 = await web3.Eth.GasPrice.SendRequestAsync();
+
+                var result = await function.SendTransactionAsync(account.Address, r7.HexValue, new HexBigInteger(0), 74);
+                return result;
+            }
+            string resultt = await GetBlockNumber();
+            result.errorCode = 401;
+            result.Message = "Konto jest nieaktywne" + resultt;
+            return result;
 
             var hasher = new PasswordHasher<User>();
             var userDB = await _context.Users.Include(r => r.Role).FirstOrDefaultAsync(u => u.Pesel.Equals(user.Pesel));

@@ -1,36 +1,36 @@
 .login-header {
-  text-align: center;
+    text-align: center;
 }
 .error-message {
-  color: red;
-  font-size: 1rem;
+    color: red;
+    font-size: 1rem;
 }
 
 .btn1 {
-  font-size: 1.5rem;
-  margin-top: 5vh;
+    font-size: 1.5rem;
+    margin-top: 5vh;
 }
 
 .registerButton {
-  background-color: #8445eb;
+    background-color: #8445eb;
 }
 
 .login-buttons-div {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.1em;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.1em;
 }
 
 .password-recovery {
-  font-size: 1rem;
-  text-decoration: none;
+    font-size: 1rem;
+    text-decoration: none;
 }
 
 .login-header {
-  font-size: 3rem;
+    font-size: 3rem;
 }
 
 form {
-  display: flex;
-  flex-direction: column;
+    display: flex;
+    flex-direction: column;
 }

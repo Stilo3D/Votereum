@@ -7,6 +7,7 @@ type ButtonProps = {
     text: string;
     className?: string;
     form?: string;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onClick?: any;
     fontWeight?: string | number;
 };

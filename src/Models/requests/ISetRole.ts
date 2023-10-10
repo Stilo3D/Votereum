@@ -1,4 +1,4 @@
-export interface ISetRole{
-    userId:number,
-    roleId:number
+export interface ISetRole {
+    userId: number;
+    roleId: number;
 }

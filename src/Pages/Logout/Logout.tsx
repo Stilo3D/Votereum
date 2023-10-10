@@ -1,6 +1,4 @@
-import useAuth from '../../Hooks/useAuth';
-import AuthService from '../../Services/AuthService';
-import { LOCALSTORAGE, PATHS } from "../../utils/consts";
+import { LOCALSTORAGE } from '../../utils/consts';
 
 const Logout = () => {
     localStorage.removeItem(LOCALSTORAGE.accessToken);

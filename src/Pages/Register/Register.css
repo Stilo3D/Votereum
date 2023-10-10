@@ -1,25 +1,25 @@
 .register-header {
-  text-align: center;
-  font-size: 3rem;
+    text-align: center;
+    font-size: 3rem;
 }
 
 .btn1 {
-  font-size: 1.5rem;
-  margin-top: 5vh;
+    font-size: 1.5rem;
+    margin-top: 5vh;
 }
 
 .loginButton {
-  background-color: #8445eb;
+    background-color: #8445eb;
 }
 
 .buttons-div {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 10%;
-  gap: 0.1em;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10%;
+    gap: 0.1em;
 }
 
 form {
-  display: flex;
-  flex-direction: column;
+    display: flex;
+    flex-direction: column;
 }
