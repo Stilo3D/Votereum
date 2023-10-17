@@ -19,7 +19,6 @@ const UserHome = () => {
                 const votesData = JSON.parse(data);
                 const votes: IVotesData[] = votesData.votes;
                 setData(votes);
-                console.log(votes);
             }
         };
         getVotes();
@@ -41,16 +40,12 @@ const UserHome = () => {
                                             ? 'Zamknięte'
                                             : 'Otwarte'
                                     }
-                                    color={
-                                        vote.isExpire || !vote.isStarted
-                                            ? 'Red'
-                                            : 'Green'
-                                    }
+                                    color="Purple"
                                 />
                             </div>
                         </div>
                         <div className="results-container">
-                            <Progress nameValue="TUSK Donald" value={50} />
+                            <Progress nameValue="TUSK Donald" value={50.5} />
                             <Progress nameValue="HOŁOWNIA Szymon" value={48} />
                             <Progress nameValue="DUDA Andrzej" value={2} />
                         </div>

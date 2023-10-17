@@ -34,7 +34,7 @@
     box-shadow: 0 0 10px rgba(0, 0, 0, 0);
     border-radius: 10px;
     border: 3px solid #444;
-    width: 60%;
+    width: 70%;
     min-width: 250px;
     min-height: 500px;
     padding: 2vh;
@@ -50,7 +50,7 @@ Progress {
 .vote-header {
     display: flex;
     justify-content: space-between;
-    margin-top: 3vh;
+    margin-top: 1.5vh;
     margin-bottom: 3vh;
 }
 
@@ -60,12 +60,12 @@ Progress {
 
 .tile-container {
     margin-left: auto;
-    margin-top: 3vh;
+    margin-top: 1vh;
 }
 
 .info {
     padding: 1.5vw;
-    margin: 0 auto;
+    text-align: center;
 }
 
 .button {
@@ -73,7 +73,7 @@ Progress {
 }
 
 .voting-button {
-    margin-top: 3vh;
+    margin-top: 6vh;
     display: flex;
     justify-content: flex-end;
 }
