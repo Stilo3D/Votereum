@@ -4,12 +4,13 @@ import { PATHS } from '../../utils/consts';
 import { Link } from 'react-router-dom';
 import Button from '../Button/Button';
 import useUserStore from '../../Zustand/useStore';
+import useAuth from '../../Hooks/useAuth';
 
 const NavBar = () => {
     //const { Logout } = useAuth();
     //const { role } = useContext(UserContext);
     const { user, isLogged } = useUserStore();
-
+    const { Logout } = useAuth();
     return (
         <nav className="NavBar">
             <Link to={PATHS.Home}>
@@ -17,6 +18,11 @@ const NavBar = () => {
             </Link>
 
             <div className="Links">
+                {user?.role !== 'Visitor' && (
+                    <Link className="OneLink" to={PATHS.UserHome}>
+                        Home
+                    </Link>
+                )}
                 {user?.role === 'Admin' && (
                     <Link className="OneLink" to={PATHS.CreateVoting}>
                         Zarządzaj
@@ -43,9 +49,9 @@ const NavBar = () => {
                         <Button text="Zaloguj się" link={PATHS.Login} />
                     </div>
                 ) : (
-                    <Link className="OneLink" to={PATHS.Logout}>
+                    <span className="OneLink" onClick={Logout}>
                         Wyloguj
-                    </Link>
+                    </span>
                 )}
             </div>
         </nav>

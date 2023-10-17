@@ -3,8 +3,12 @@ import { AxiosError } from 'axios';
 import axiosAuth from '../Setup/axios/AuthInstance';
 import { ENDPOINTS, LOCALSTORAGE } from '../utils/consts';
 import { ISetRole } from '../Models/requests/ISetRole';
+import useUserStore from '../Zustand/useStore';
+import AuthService from '../Services/AuthService';
 
 const useData = () => {
+    const { user } = useUserStore();
+    const { userToState } = AuthService();
     const getUsersData = async (): Promise<IServerResponse> => {
         try {
             const response = await axiosAuth.get(ENDPOINTS.GetUsers, {
@@ -106,10 +110,38 @@ const useData = () => {
             };
         }
     };
+    const getVotesData = async (): Promise<IServerResponse> => {
+        try {
+            userToState();
+            const userId = user?.id;
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetUserVotes + '?UserId=' + userId,
+                {
+                    headers: {
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
     return {
         getUsersData,
         getFilteredUsersData,
         getRolesData,
+        getVotesData,
         setUserRole,
     };
 };

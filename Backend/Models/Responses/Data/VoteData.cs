@@ -10,6 +10,8 @@ namespace Votereum.Models.Responses.Data
         public int TypeID { get; set; }
         public string? TypeName { get; set; }
         public bool? IsVoted { get; set; }
+        public bool? IsExpire { get; set; }
+        public bool? IsStarted { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
     }

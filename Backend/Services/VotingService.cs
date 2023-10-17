@@ -29,7 +29,7 @@ namespace Votereum.Services
                 response.errorCode = 404;
                 return response;
             }
-            var votes = _context.Votes.Include(v => v.Type).Where(u => (u.TypeID == 1) || (u.TypeID!=1 && user.RoleId==3)).ToList(); //RoleID=3 dla posła
+            var votes = _context.Votes.Include(v => v.Type).Where(u => (u.TypeID == 1) || (u.TypeID != 1 && user.RoleId == 3)).ToList(); //RoleID=3 dla posła
             foreach (var vote in votes)
             {
                 response.votes.Add(new VoteData
@@ -42,6 +42,8 @@ namespace Votereum.Services
                     IsVoted = _context.VoteUsers.Any(vu => vu.UserID == UserId && vu.VoteID == vote.Id),
                     StartDate = vote.StartDate,
                     EndDate = vote.EndDate,
+                    IsStarted = vote.StartDate < DateTime.Now,
+                    IsExpire = vote.EndDate < DateTime.Now
                 });
             }
             return response;
@@ -89,7 +91,7 @@ namespace Votereum.Services
             return response;
 
         }
-        public BasicResponse UpdateVotes(int UpdateVoteID,string Name, string Description, int TypeID, int UserManageID, DateTime StartDate, DateTime EndDate)
+        public BasicResponse UpdateVotes(int UpdateVoteID, string Name, string Description, int TypeID, int UserManageID, DateTime StartDate, DateTime EndDate)
         {
             BasicResponse response = new BasicResponse();
             var Vote = _context.Votes.FirstOrDefault(v => v.Id == UpdateVoteID);
@@ -99,12 +101,12 @@ namespace Votereum.Services
                 response.errorCode = 400;
                 return response;
             }
-            Vote.Name=Name;
-            Vote.Description=Description;
-            Vote.TypeID=TypeID;
-            Vote.UserManageID=UserManageID;
-            Vote.StartDate=StartDate;
-            Vote.EndDate=EndDate;
+            Vote.Name = Name;
+            Vote.Description = Description;
+            Vote.TypeID = TypeID;
+            Vote.UserManageID = UserManageID;
+            Vote.StartDate = StartDate;
+            Vote.EndDate = EndDate;
             _context.SaveChanges();
             response.Message = "Głosowanie zostało zmodyfikowane";
             return response;
@@ -115,19 +117,19 @@ namespace Votereum.Services
             BasicResponse response = new BasicResponse();
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             var vote = _context.Votes.FirstOrDefault(v => v.Id == VoteId);
-            if(user == null)
+            if (user == null)
             {
                 response.Message = "Użytkownik nie istnieje";
                 response.errorCode = 404;
                 return response;
             }
-            if (vote == null) 
+            if (vote == null)
             {
                 response.Message = "Głosowanie nie istnieje";
                 response.errorCode = 404;
                 return response;
             }
-            if(user.RoleId!=3 && (vote.TypeID == 2 || vote.TypeID == 3))
+            if (user.RoleId != 3 && (vote.TypeID == 2 || vote.TypeID == 3))
             {
                 response.Message = "Nie masz uprawnień do oddania głosu w tym głosowaniu";
                 response.errorCode = 400;
@@ -139,7 +141,7 @@ namespace Votereum.Services
                 response.errorCode = 400;
                 return response;
             }
-            _context.VoteUsers.Add(new VoteUser { UserID = UserId, VoteID = VoteId});
+            _context.VoteUsers.Add(new VoteUser { UserID = UserId, VoteID = VoteId });
             _context.SaveChanges();
             response.Message = "Głos oddany";
             return response;

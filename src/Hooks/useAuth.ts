@@ -18,7 +18,7 @@ const useAuth = () => {
     // } = useContext(UserContext);
     const navigate = useNavigate();
     const formData = new FormData();
-    const { login } = useUserStore();
+    const { login, logout } = useUserStore();
 
     const Login = async (data: ILogin): Promise<IServerResponse> => {
         try {
@@ -81,18 +81,19 @@ const useAuth = () => {
         }
     };
 
-    // const Logout = () => {
-    //   localStorage.removeItem(LOCALSTORAGE.accessToken);
-    //   localStorage.removeItem(LOCALSTORAGE.expirationToken);
+    const Logout = () => {
+        localStorage.removeItem(LOCALSTORAGE.accessToken);
+        localStorage.removeItem(LOCALSTORAGE.expirationToken);
 
-    //   //logoutContext();
-    //   logout();
-    //   //navigate(PATHS.Login);
-    // };
+        //logoutContext();
+        logout();
+        navigate(PATHS.Login);
+        //navigate(PATHS.Login);
+    };
 
     return {
         Login,
-        // Logout,
+        Logout,
         Register,
     };
 };
