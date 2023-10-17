@@ -9,6 +9,7 @@ export const TITLE = 'Votereum';
 
 export const PATHS = {
     Home: '/',
+    UserHome: 'Home',
     About: '/About',
     General: '/General',
     Votes: '/Votes',
@@ -18,6 +19,7 @@ export const PATHS = {
     RecoveryPassword: '/RecoveryPassword',
     CreateVoting: '/CreateVoting',
     ChangeRoles: '/ChangeRoles',
+    Account: 'Account',
 };
 
 export const ENDPOINTS = {

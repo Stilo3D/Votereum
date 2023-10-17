@@ -43,7 +43,7 @@ const useAuth = () => {
             //loginContext();
             //debugger;
             login({ id: decodedToken.sub, role: decodedToken.roleName });
-            navigate(PATHS.Votes);
+            navigate(PATHS.UserHome);
             // window.location.reload();
 
             return { succeed: true };
