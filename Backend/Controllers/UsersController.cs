@@ -53,6 +53,19 @@ namespace Votereum.Controllers
             //return Ok(response);
         }
 
+        // GET: api/GetManagePeople
+        [HttpGet("GetManagePeople")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<UserPartData>> GetManagePeople()
+        {
+            if (_context.Users == null)
+            {
+                _httpService.HttpResult(404);//Notfound
+            }
+            var response = await _userService.GetManagePeople();
+            return _httpService.HttpOK(response);
+        }
+
         // GET: api/GetRoles
         [HttpGet("GetRoles")]
         [Authorize(Roles = "Admin")]

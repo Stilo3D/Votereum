@@ -1,18 +1,19 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import Button from '../../Components/Button/Button';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ErrorMessage, Field, Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import { PATHS } from '../../utils/consts';
 import './CreateVoting.css';
+import { CreateVotingState } from '../../Models/CreateVotingState';
+import putData from '../../Hooks/putData';
+import useData from '../../Hooks/useData';
+import { IUsersPartData } from '../../Models/responses/IUsersPartData';
 
 const validationSchema = Yup.object().shape({
     VotingType: Yup.string()
         .required('Pole wymagane')
-        .oneOf(
-            ['parliamentary', 'presidential'],
-            'Typ wyborów musi zostać wybrany'
-        ),
+        .oneOf(['2', '3', '1'], 'Typ wyborów musi zostać wybrany'),
     VotingTitle: Yup.string()
         .min(3, 'Tytuł powinien zawierać przynajmniej trzy litery')
         .required('Pole wymagane'),
@@ -22,20 +23,39 @@ const validationSchema = Yup.object().shape({
 });
 
 const CreateVoting = () => {
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    const handleSubmit = async () => {};
+    const { createVoting } = putData();
+    const { getManagementPeople } = useData();
+    const [managePeople, setManagePeople] = useState<IUsersPartData[]>([]);
+    const [errorMessage, setErrorMessage] = useState('');
 
-    const [errorMessage] = useState('');
+    const handleSubmit = async (values: CreateVotingState) => {
+        const response = await createVoting(values);
+
+        if (response.errorMessage) {
+            setErrorMessage(response.errorMessage);
+        }
+    };
+    useEffect(() => {
+        const getManagePeople = async () => {
+            const response = await getManagementPeople();
+            const data = JSON.stringify(response.data);
+            const managePeopleData = JSON.parse(data);
+            const users: IUsersPartData[] = managePeopleData.users;
+            setManagePeople(users);
+        };
+        getManagePeople();
+    }, []);
+
     return (
         <Formik
             initialValues={{
                 VotingTitle: '',
-                VotingType: 'default',
+                VotingType: 0,
                 VotingDescription: '',
-                VotingMgmtPerson: 'default',
+                VotingMgmtPerson: 0,
             }}
             validationSchema={validationSchema}
-            onSubmit={() => handleSubmit()}
+            onSubmit={(values: CreateVotingState) => handleSubmit(values)}
         >
             <div className="form-container">
                 <Form>
@@ -49,13 +69,13 @@ const CreateVoting = () => {
                                 className="input-text"
                                 as="select"
                             >
-                                <option value="default" disabled hidden>
+                                <option value="0" disabled hidden>
                                     Wybierz opcję
                                 </option>
-                                <option value="presidential">
+                                <option value="1">
                                     Prezydenckie (większość absolutna)
                                 </option>
-                                <option value="parliamentary">
+                                <option value="80">
                                     Sejmowe (większość zwykła/absolutna)
                                 </option>
                             </Field>
@@ -101,9 +121,16 @@ const CreateVoting = () => {
                                 className="input-text"
                                 as="select"
                             >
-                                <option value="default" disabled hidden>
-                                    Jarek tu zarządza
+                                <option value="0" disabled hidden>
+                                    Wybierz opcję
                                 </option>
+                                {managePeople && managePeople.length > 0
+                                    ? managePeople?.map((user) => (
+                                          <option value={user.id} key={user.id}>
+                                              {user.name} {user.surname}
+                                          </option>
+                                      ))
+                                    : null}
                             </Field>
                             <ErrorMessage
                                 name="VotingMgmtPerson"

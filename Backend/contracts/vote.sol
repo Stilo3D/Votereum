@@ -23,7 +23,7 @@ contract PresidentialVoting {
     modifier requireOwner(){
         require(msg.sender == owner, "Not permitted to call a method");
         _;
-    } 
+    }   
 
     modifier requireVotingWithStatus(string memory status){
             if(votings.length == 0)     //if there is no votings created
@@ -33,13 +33,13 @@ contract PresidentialVoting {
                 _;
         } 
 
-    function addVoting(uint256 id) requireOwner requireVotingWithStatus("closed") external {
+    function addVoting() requireOwner requireVotingWithStatus("closed") external {
         require(votingActive == false, "There is an active voting created");
 
         indexOfActiveVoting = votings.length;
         votings.push();
         Voting storage newVoting = votings[indexOfActiveVoting];
-        newVoting.id = id;
+        newVoting.id = indexOfActiveVoting;
         newVoting.status = "draft";  
     }
 
@@ -92,4 +92,16 @@ contract PresidentialVoting {
         return (candidatesNames, votes);
     }
 
+    function getLatestVotingId() view requireOwner  external returns(uint256) {
+        return votings[indexOfActiveVoting].id;
+    }
+    function clearState() external requireOwner {
+        // Reset state variables to their initial values
+        indexOfActiveVoting = 0;
+        votingActive = false;
+        candidatesAdded = false;
+        
+        // Clear the votings array
+        delete votings;
+}
  }

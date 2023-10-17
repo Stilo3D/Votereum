@@ -137,18 +137,18 @@ using (var scope = app.Services.CreateScope())
                 new User("04210333213", "Kamil", "Marciniak", "user7@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
             };
             DateTime data = DateTime.Now.AddDays(2).Date;
-            List<Vote> votes = new List<Vote>
+            /*List<Vote> votes = new List<Vote>
             {
                 new Vote{ Name="Wybory prezydenckie", Description="Po wczeœniejszej rezygnacji Andrzeja Dudy naród Polski wybiera prezydenta", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
                 new Vote{ Name="G³osowanie nr 1 Posiedzenie nr 1", Description="Zatwierdzenie wyrzucenia czarnka", TypeID=2, UserManageID=3, StartDate=new DateTime(2023,10,25,15,0,0), EndDate=new DateTime(2023,10,25,15,5,0)},
                 new Vote{ Name="G³osowanie nr 2 Posiedzenie nr 1", Description="Zatwierdzenie nowego podatku od ¿ycia w Polsce", TypeID=3, UserManageID=3, StartDate=new DateTime(2023,10,25,15,30,0), EndDate=new DateTime(2023,10,25,15,35,0)}
-            };
+            };*/
             foreach (var user in users)
             {
                 user.PasswordHash();
             }
             dbContext.Users.AddRange(users);
-            dbContext.Votes.AddRange(votes);    
+            //dbContext.Votes.AddRange(votes);    
             dbContext.SaveChanges();
         }
     }

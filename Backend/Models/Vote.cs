@@ -1,10 +1,12 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Votereum.Models
 {
     public class Vote
     {
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.None)]
         public int Id { get; set; }
         [Required]
         [StringLength(50)]
@@ -16,9 +18,7 @@ namespace Votereum.Models
         public int TypeID { get; set; }
         [Required]
         public int UserManageID { get; set; }
-        [Required]
         public DateTime StartDate { get; set; }
-        [Required]
         public DateTime EndDate { get; set; }
         public VoteTypes? Type { get; set; }
     }

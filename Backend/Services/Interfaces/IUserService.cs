@@ -23,6 +23,7 @@ namespace Votereum.Services.Interfaces
     public interface IUserService
     {
         Task<UsersResponse> GetUsers();
+        Task<ManagePeopleResponse> GetManagePeople();
         Task<UsersResponse> GetFilteredUsers(string search);
         Task<RolesResponse> GetRoles();
         Task<AuthResponse> Login(UserLogin user);
