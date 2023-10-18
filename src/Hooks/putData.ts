@@ -15,7 +15,7 @@ const putData = () => {
                     name: data.VotingTitle,
                     description: data.VotingDescription,
                     typeId: data.VotingType,
-                    manageUserId: data.VotingMgmtPerson,
+                    UserManageId: data.VotingMgmtPerson,
                 },
                 {
                     headers: {
