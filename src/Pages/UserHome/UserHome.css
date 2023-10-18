@@ -47,7 +47,7 @@ Progress {
     margin-top: 3vh;
 }
 
-.vote-header {
+.vote-header-container {
     display: flex;
     justify-content: space-between;
     margin-top: 1.5vh;

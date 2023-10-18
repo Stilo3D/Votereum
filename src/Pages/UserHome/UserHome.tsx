@@ -7,9 +7,13 @@ import { useEffect, useState } from 'react';
 import { IVotesData } from '../../Models/responses/IVotesData';
 import Tile from '../../Components/Tile/Tile';
 import Progress from '../../Components/Progress/Progress';
+import { useNavigate } from 'react-router';
+import useVoteStore from '../../Zustand/useStore';
 
 const UserHome = () => {
     const { getVotesData } = useData();
+    const navigate = useNavigate();
+    const { setVote } = useVoteStore();
     const [data, setData] = useState<IVotesData[]>([]);
     useEffect(() => {
         const getVotes = async () => {
@@ -23,12 +27,22 @@ const UserHome = () => {
         };
         getVotes();
     }, []);
+    const handleSubmit = (id: number) => {
+        // Tutaj możesz zaktualizować stan za pomocą setVote
+        const vote = data.find((element) => element.id === id);
+        if (vote != undefined) {
+            setVote(vote);
+        }
+
+        // A następnie przekierować użytkownika do innej ścieżki
+        navigate(PATHS.Vote + id);
+    };
     return (
         <div className="container-wrapper">
             <div className="votes-container">
                 {data?.map((vote) => (
                     <div key={vote.id} className="vote-title">
-                        <div className="vote-header">
+                        <div className="vote-header-container">
                             <div className="title-content">
                                 <h2>{vote.name}</h2>
                                 <p>{vote.description}</p>
@@ -74,7 +88,8 @@ const UserHome = () => {
                             ) : (
                                 <Button
                                     text="Przejdź do głosowania"
-                                    //link={PATHS.Account}
+                                    link={PATHS.Vote + vote.id}
+                                    onClick={() => handleSubmit(vote.id)}
                                     className="btn"
                                 />
                             )}

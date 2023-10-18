@@ -25,7 +25,7 @@ const NavBar = () => {
                 )}
                 {user?.role === 'Admin' && (
                     <Link className="OneLink" to={PATHS.CreateVoting}>
-                        Zarządzaj
+                        Stwórz Głosowanie
                     </Link>
                 )}
                 {user?.role !== 'Visitor' && (

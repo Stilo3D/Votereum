@@ -106,7 +106,7 @@ using (var scope = app.Services.CreateScope())
                 new Role("Admin","Administrator"),
                 new Role("Manage Person", "Osoba zarz¹dzaj¹ca"),
                 new Role("Envoy","Pose³"),
-                new Role("User","Zwyk³y u¿ytkownik")
+                new Role("User","Obywatel")
             };
             List<VoteTypes> types = new List<VoteTypes>
             {
@@ -139,7 +139,7 @@ using (var scope = app.Services.CreateScope())
             DateTime data = DateTime.Now.Date;
             List<Vote> votes = new List<Vote>
             {
-                new Vote{ Name="Wybory prezydenckie", Description="Po wczeœniejszej rezygnacji Andrzeja Dudy naród Polski wybiera prezydenta", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
+                new Vote{ Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2033 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
                 new Vote{ Name="Inne Wybory Przydenckie na które user zaglosowa³", Description="Na potrzby sprawdzenia statusów", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
                 new Vote{ Name="Inne Wybory Przydenckie w zakonczone", Description="Na potrzby sprawdzenia statusów", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,10,0,0,0), EndDate=new DateTime(2023,10,10,23,59,59)},
                 new Vote{ Name="Inne Wybory Przydenckie niewystartowane", Description="Na potrzby sprawdzenia statusów", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,20,0,0,0), EndDate=new DateTime(2023,10,20,23,59,59)},

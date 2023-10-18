@@ -20,6 +20,8 @@ export const PATHS = {
     CreateVoting: '/CreateVoting',
     ChangeRoles: '/ChangeRoles',
     Account: 'Account',
+    Vote: '/Vote/',
+    VoteDef: '/Vote/:voteId',
 };
 
 export const ENDPOINTS = {
@@ -30,6 +32,7 @@ export const ENDPOINTS = {
     GetRoles: '/Users/GetRoles',
     GetUserVotes: 'Voting/GetUserVotes',
     SetUserRole: '/Users/SetUserRole',
+    SendVote: 'Voting/Vote',
 };
 
 export const LOCALSTORAGE = {

@@ -18,6 +18,8 @@ import ChangeRoles from './Pages/ChangeRoles/ChangeRoles';
 import useUserStore from './Zustand/useStore';
 import UserHome from './Pages/UserHome/UserHome';
 import AuthService from './Services/AuthService';
+import Vote from './Pages/Vote/Vote';
+import RightsVoteValidity from './Components/RightsVoteValidity/RightsVoteValidity';
 
 // eslint-disable-next-line prefer-arrow-callback, no-unused-vars
 const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
@@ -99,6 +101,10 @@ function App() {
                     />
                     <Route path={PATHS.ChangeRoles} element={<ChangeRoles />} />
                     <Route path={PATHS.UserHome} element={<UserHome />} />
+                </Route>
+                <Route element={<RightsVoteValidity />}>
+                    <Route path={PATHS.Vote} element={<Vote />} />
+                    <Route path={PATHS.VoteDef} element={<Vote />} />
                 </Route>
             </Routes>
         </div>

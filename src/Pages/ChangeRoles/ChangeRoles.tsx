@@ -94,7 +94,6 @@ const ChangeRoles = () => {
                 newSelectedValues[element.id] = element.roleId;
             });
 
-            console.log(newSelectedValues);
             setSelectedValues(newSelectedValues);
             setData(users);
         }

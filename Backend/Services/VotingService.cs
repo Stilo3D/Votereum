@@ -112,7 +112,7 @@ namespace Votereum.Services
             return response;
 
         }
-        public BasicResponse Vote(int VoteId, int UserId)
+        public BasicResponse Vote(int VoteId, int UserId, int CandidateNumber)
         {
             BasicResponse response = new BasicResponse();
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);

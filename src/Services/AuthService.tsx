@@ -43,7 +43,6 @@ const AuthService = () => {
             //loginContext();
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const decodedToken: any = jwtDecode(token);
-            // eslint-disable-next-line no-debugger
             login({ id: decodedToken.sub, role: decodedToken.roleName });
         }
     };

@@ -33,7 +33,7 @@ namespace Votereum.Controllers
             BasicResponse response;
             try
             {
-                response = _votingService.Vote(req.VoteId, req.UserId);
+                response = _votingService.Vote(req.VoteId, req.UserId,req.CandidateNumber);
             }
             catch (Exception ex)
             {

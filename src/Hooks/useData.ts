@@ -5,6 +5,8 @@ import { ENDPOINTS, LOCALSTORAGE } from '../utils/consts';
 import { ISetRole } from '../Models/requests/ISetRole';
 import useUserStore from '../Zustand/useStore';
 import AuthService from '../Services/AuthService';
+import jwtDecode from 'jwt-decode';
+import { ISendVote } from '../Models/requests/ISendVote';
 
 const useData = () => {
     const { user } = useUserStore();
@@ -113,7 +115,15 @@ const useData = () => {
     const getVotesData = async (): Promise<IServerResponse> => {
         try {
             userToState();
-            const userId = user?.id;
+            let userId = user?.id;
+            if (userId == undefined || userId == null) {
+                const token = localStorage.getItem(LOCALSTORAGE.accessToken);
+
+                if (token) {
+                    const decodedToken: any = jwtDecode(token);
+                    userId = decodedToken.sub;
+                }
+            }
             const response = await axiosAuth.get(
                 ENDPOINTS.GetUserVotes + '?UserId=' + userId,
                 {
@@ -137,12 +147,43 @@ const useData = () => {
             };
         }
     };
+    const sendVote = async (data: ISendVote): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(
+                ENDPOINTS.SendVote,
+                {
+                    UserId: data.UserId,
+                    VoteId: data.VoteId,
+                    CandidateNumber: data.CandidateNr,
+                },
+                {
+                    headers: {
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            const rawData = await response.data.message;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
     return {
         getUsersData,
         getFilteredUsersData,
         getRolesData,
         getVotesData,
         setUserRole,
+        sendVote,
     };
 };
 export default useData;
