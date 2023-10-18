@@ -12,9 +12,9 @@ import { useState } from 'react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 
 const validationSchema = Yup.object().shape({
-    CandidateNr: Yup.number(),
-    VoteId: Yup.string(),
-    UserId: Yup.number(),
+    CandidateNr: Yup.number().required().moreThan(0),
+    VoteId: Yup.string().required(),
+    UserId: Yup.number().required(),
 });
 const Vote = () => {
     const [errorMessage] = useState('');
@@ -56,7 +56,7 @@ const Vote = () => {
                 validationSchema={validationSchema}
                 onSubmit={(values: ISendVote) => handleSubmit(values)}
             >
-                {({ values, setFieldValue }) => (
+                {({ values, isValid, dirty, setFieldValue }) => (
                     <div className="vote-container">
                         <Form>
                             <h1 className="vote-header">{vote?.name}</h1>
@@ -125,6 +125,7 @@ const Vote = () => {
                                 <Button
                                     text="Oddaj Głos"
                                     className="btn1 submitButton"
+                                    disabled={!isValid || !dirty}
                                     fontWeight={100}
                                 />
                             </div>

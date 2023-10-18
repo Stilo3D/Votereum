@@ -33,7 +33,7 @@ const Button: React.FC<ButtonProps> = ({
 
     const buttonStyle = {
         fontWeight: fontWeight || 'bold',
-        backgroundColor: color || '#06847c',
+        backgroundColor: color,
     };
 
     return (

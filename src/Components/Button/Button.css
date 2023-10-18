@@ -22,3 +22,17 @@ button:hover {
     transform: translateY(4px);
     cursor: pointer;
 }
+
+button[disabled] {
+    background-color : #06847c5e;
+    pointer-events: none;
+    color: #666;
+    border: none;
+    cursor: not-allowed;
+  }
+  
+  button[disabled]:hover {
+    color: #000000;
+    border: none; 
+    cursor: not-allowed; 
+  }
