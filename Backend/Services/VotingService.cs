@@ -45,9 +45,12 @@ namespace Votereum.Services
             VotesResponse response = new VotesResponse();
             response.votes = new List<VoteData>();
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
-            var votesData = _context.Votes.Include(v => v.Type).Where(u => (u.TypeID == 1) || (u.TypeID != 1 && user.RoleId == 3)).ToList(); //RoleID=3 dla posła
+            //var votesData = _context.Votes.Include(v => v.Type).Where(u => (u.TypeID == 1) || (u.TypeID != 1 && user.RoleId == 3)).ToList(); //RoleID=3 dla posła
+            var activeVoting = GetFunction("getLatestVotingId");
             var getAllResults = GetFunction("getAllResults");
             var account = GetAccount();
+            var votingId = await activeVoting.CallAsync<int>(account.Address, null, null, new object[0]);
+            var vote = await _context.Votes.FirstOrDefaultAsync(v => v.Id == votingId);
 
             if (user == null)
             {
@@ -55,19 +58,21 @@ namespace Votereum.Services
                 response.errorCode = 404;
                 return response;
             }
-
-            object[] _input = new object[0];
-            var results = await getAllResults.CallDeserializingToObjectAsync<VoteResultsDto>(account.Address, null, null, _input);
-            var sum = results.Votes.Sum();
-            foreach (var vote in votesData)
+            if (vote != null)
             {
+
+
+                object[] _input = new object[0];
+                //foreach (var vote in votesData)
+                //{
+                var results = await getAllResults.CallDeserializingToObjectAsync<VoteResultsDto>(account.Address, null, null, new object[] { vote.Id });
+                var sum = results.Votes.Sum();
                 var newVote = new VoteData
                 {
                     Id = vote.Id,
                     Name = vote.Name,
                     Description = vote.Description,
                     TypeID = vote.TypeID,
-                    TypeName = vote.Type.Name,
                     IsVoted = _context.VoteUsers.Any(vu => vu.UserID == UserId && vu.VoteID == vote.Id),
                     StartDate = vote.StartDate,
                     EndDate = vote.EndDate,
@@ -75,21 +80,23 @@ namespace Votereum.Services
                     //IsStarted = vote.StartDate < DateTime.Now,
                     //IsExpire = vote.EndDate < DateTime.Now,
                 };
-                int nr = 0;
-                foreach ((string name, int votes) in results.CandidatesNames.Zip(results.Votes, (e1, e2) => (e1, e2)))
+                foreach ((int candidateId, string name, int votes) in results.candidatesIds
+                    .Zip(results.CandidatesNames, (e1, e2) => (e1, e2))
+                    .Zip(results.Votes, (e1, e3) => (e1.Item1, e1.Item2, e3)))
                 {
                     newVote.Results.Add(new VoteResultsData
                     {
-                        CandidateNr = ++nr,
+                        CandidateNr = candidateId,
                         Name = name,
-                        VotesPercetage = sum > 0 ? (double)Math.Round((decimal)votes / sum, 2) : 0,
+                        VotesPercetage = sum > 0 ? (double)Math.Round(((decimal)votes / sum) * 100, 2) : 0,
                     }); ;
                 };
                 response.votes.Add(newVote);
             }
+            //}
             return response;
         }
-        
+
         public VotesResponse GetManageUserVotes(int UserId)
         {
             VotesResponse response = new VotesResponse();
@@ -157,6 +164,7 @@ namespace Votereum.Services
                 string[] can = new string[] { "HOŁOWNIA Szymon", "DUDA Andrzej", "TUSK Donald" };
 
                 await AddCandidates(can, 1);
+                await OpenVote();
 
             }
             else response.Message = "Dodawanie głosowania zakończone błędem";
@@ -222,7 +230,7 @@ namespace Votereum.Services
             {
                 response.Message = "Zagłosowano pomyślnie";
                 _context.VoteUsers.Add(new VoteUser { UserID = UserId, VoteID = VoteId });
-                _context.SaveChanges();
+                _context.SaveChangesAsync();
                 //response.Message = "Głos oddany";
             }
             return response;
@@ -239,26 +247,34 @@ namespace Votereum.Services
             return response;
         }
 
-        public async Task<CandidatesResponse> GetVoteCandidates(int VoteId)
+        public async Task<BasicResponse> OpenVote()
         {
-            CandidatesResponse candidatesResponse = new CandidatesResponse();
-            var vote = _context.Votes.FirstOrDefault(v => v.Id == VoteId);
-            var getAllResults = GetFunction("getAllResults");
+            BasicResponse response = new BasicResponse();
+            var openVoting = GetFunction("openVoting");
             var account = GetAccount();
-
-            object[] _input = new object[0];
-            var transaction = await getAllResults.CallAsync<List<Object>>(account.Address, null, null, _input);
-            int CandidateNr = 0;
-            foreach (var input in transaction)
-            {
-                candidatesResponse.candidates.Add(new CandidateData
-                {
-                    CandidateNr = ++CandidateNr,
-                    FullName = input.ToString()
-                });
-            }
-            return candidatesResponse;
+            var transaction = await openVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[0] );
+            return response;
         }
+
+        //public async Task<CandidatesResponse> GetVoteCandidates(int VoteId)
+        //{
+        //    CandidatesResponse candidatesResponse = new CandidatesResponse();
+        //    var vote = _context.Votes.FirstOrDefault(v => v.Id == VoteId);
+        //    var getAllResults = GetFunction("getAllResults");
+        //    var account = GetAccount();
+
+        //    var transaction = await getAllResults.CallAsync<List<Object>>(account.Address, null, null, new object[] { VoteId });
+        //    int CandidateNr = 0;
+        //    foreach (var input in transaction)
+        //    {
+        //        candidatesResponse.candidates.Add(new CandidateData
+        //        {
+        //            CandidateNr = ++CandidateNr,
+        //            FullName = input.ToString()
+        //        });
+        //    }
+        //    return candidatesResponse;
+        //}
 
         //public async Task<VoteResultsResponse> GetVoteResults(int VoteId)
         //{

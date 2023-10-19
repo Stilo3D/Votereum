@@ -107,21 +107,21 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpGet("GetVoteCandidates")]
-        [Authorize]
-        public async Task<ActionResult<CandidatesResponse>> GetVoteCandidates(int VoteId)
-        {
-            CandidatesResponse response;
-            try
-            {
-                response = await _votingService.GetVoteCandidates(VoteId);
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
+        //[HttpGet("GetVoteCandidates")]
+        //[Authorize]
+        //public async Task<ActionResult<CandidatesResponse>> GetVoteCandidates(int VoteId)
+        //{
+        //    CandidatesResponse response;
+        //    try
+        //    {
+        //        response = await _votingService.GetVoteCandidates(VoteId);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return _httpService.HttpResult(500, ex.Message);
+        //    }
+        //    return _httpService.HttpOK(response);
+        //}
 
         //[HttpGet("GetVoteResults")]
         //[Authorize]

@@ -12,7 +12,7 @@ import { useState } from 'react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 
 const validationSchema = Yup.object().shape({
-    CandidateNr: Yup.number().required().moreThan(0),
+    CandidateNr: Yup.number().required().moreThan(-1),
     VoteId: Yup.string().required(),
     UserId: Yup.number().required(),
 });
@@ -56,10 +56,8 @@ const Vote = () => {
 
     const darkTheme = createTheme({ palette: { mode: 'dark' } });
 
-    const handleSubmit = (values: ISendVote) => {
-        // eslint-disable-next-line no-debugger
-        debugger;
-        sendVote(values);
+    const handleSubmit = async (values: ISendVote) => {
+        await sendVote(values);
         Navigate(PATHS.UserHome);
     };
     return (
@@ -68,7 +66,7 @@ const Vote = () => {
                 initialValues={{
                     VoteId: voteId,
                     UserId: user?.id as number,
-                    CandidateNr: 0,
+                    CandidateNr: -1,
                 }}
                 validationSchema={validationSchema}
                 onSubmit={(values: ISendVote) => handleSubmit(values)}
