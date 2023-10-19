@@ -3,11 +3,17 @@
 pragma solidity >=0.7.0 <0.9.0;
 
 contract PresidentialVoting {
+
+    struct Candidate {
+        uint256 id;
+        string fullname;
+        uint256 votes;
+    }
+
     struct Voting {
         uint256 id;
         string status;
-        string[] candidates;
-        mapping ( string => uint256) candidateVotes;
+        Candidate[] candidates;
     }
 
     address private owner;
@@ -36,8 +42,8 @@ contract PresidentialVoting {
     function addVoting() requireOwner requireVotingWithStatus("closed") external {
         require(votingActive == false, "There is an active voting created");
 
-        indexOfActiveVoting = votings.length;
         votings.push();
+        indexOfActiveVoting = votings.length - 1;
         Voting storage newVoting = votings[indexOfActiveVoting];
         newVoting.id = indexOfActiveVoting;
         newVoting.status = "draft";  
@@ -47,17 +53,29 @@ contract PresidentialVoting {
         require(candidatesAdded == false,"Candidates have been already added");
 
         for (uint256 i = 0; i < candidatesList.length; i++) {
-                    votings[indexOfActiveVoting].candidateVotes[candidatesList[i]] = 0;
-                    votings[indexOfActiveVoting].candidates.push(candidatesList[i]);
+                Candidate memory newCandidate;
+                newCandidate.id = votings[indexOfActiveVoting].candidates.length; // Assign a unique ID
+                newCandidate.fullname = candidatesList[i];
+                newCandidate.votes = 0; // Initialize vote count to 0
+                
+                // Add the new candidate to the candidates array
+                votings[indexOfActiveVoting].candidates.push(newCandidate);            
         }
-        candidatesAdded = !candidatesAdded;
+
+
+        candidatesAdded = true;
         return "The candidates were added successfully";
 
     }
 
-    function vote(string memory name) requireOwner requireVotingWithStatus("active") external returns(string memory){
-        votings[indexOfActiveVoting].candidateVotes[name] +=1;
-        return "The vote was made successfully";
+    function vote(uint256 idOfCandidate) requireOwner requireVotingWithStatus("active") external {
+        require(idOfCandidate < votings[indexOfActiveVoting].candidates.length,"Candidate with provided ID does not exist");
+        
+        for (uint256 i = 0; i < votings[indexOfActiveVoting].candidates.length; i++) 
+                    if (votings[indexOfActiveVoting].candidates[i].id == idOfCandidate){
+                        votings[indexOfActiveVoting].candidates[i].votes +=1;         
+                        break;
+                    }           
     }
 
     function openVoting() requireOwner requireVotingWithStatus("draft") external returns(string memory){
@@ -76,32 +94,30 @@ contract PresidentialVoting {
         return "The voting was successfully closed";
     }
 
-    // function getCandidateVotes(string memory name) view requireOwner public returns(uint256){
-    //     return votings[indexOfActiveVoting].candidateVotes[name];
-    // }
-    
-    function getAllResults() view requireOwner external returns(string[] memory, uint256[] memory){
-        uint256 candidatesNumber = votings[indexOfActiveVoting].candidates.length;        
+    function getAllResults(uint256 idOfVoting) view requireOwner external returns(uint256[] memory, string[] memory, uint256[] memory){
+        require(idOfVoting < votings.length, "No active or draft votings with the specified ID");
+
+        uint256 candidatesNumber = votings[idOfVoting].candidates.length;  
+        uint256[] memory candidatesId = new uint256[](candidatesNumber);      
         string[] memory candidatesNames = new string[](candidatesNumber);
         uint256[] memory votes = new uint256[](candidatesNumber);
         
         for (uint256 i = 0; i < candidatesNumber; i++) {
-                    candidatesNames[i] = votings[indexOfActiveVoting].candidates[i];
-                    votes[i] = votings[indexOfActiveVoting].candidateVotes[candidatesNames[i]];
+                    candidatesId[i] = votings[idOfVoting].candidates[i].id;
+                    candidatesNames[i] = votings[idOfVoting].candidates[i].fullname;
+                    votes[i] = votings[idOfVoting].candidates[i].votes;
         }
-        return (candidatesNames, votes);
+        return (candidatesId, candidatesNames, votes);
     }
 
     function getLatestVotingId() view requireOwner  external returns(uint256) {
         return votings[indexOfActiveVoting].id;
     }
     function clearState() external requireOwner {
-        // Reset state variables to their initial values
         indexOfActiveVoting = 0;
         votingActive = false;
         candidatesAdded = false;
         
-        // Clear the votings array
         delete votings;
 }
  }

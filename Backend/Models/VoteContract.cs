@@ -79,26 +79,31 @@ namespace Votereum.Models
 	{
 		""inputs"": [
 			{
-				""internalType"": ""string"",
-				""name"": ""name"",
-				""type"": ""string""
+				""internalType"": ""uint256"",
+				""name"": ""idOfCandidate"",
+				""type"": ""uint256""
 			}
 		],
 		""name"": ""vote"",
-		""outputs"": [
-			{
-				""internalType"": ""string"",
-				""name"": """",
-				""type"": ""string""
-			}
-		],
+		""outputs"": [],
 		""stateMutability"": ""nonpayable"",
 		""type"": ""function""
 	},
 	{
-		""inputs"": [],
+		""inputs"": [
+			{
+				""internalType"": ""uint256"",
+				""name"": ""idOfVoting"",
+				""type"": ""uint256""
+			}
+		],
 		""name"": ""getAllResults"",
 		""outputs"": [
+			{
+				""internalType"": ""uint256[]"",
+				""name"": """",
+				""type"": ""uint256[]""
+			},
 			{
 				""internalType"": ""string[]"",
 				""name"": """",
