@@ -7,9 +7,10 @@ namespace Votereum.Models.Responses.Data
     public class VoteResultsData
     {
         [Required]
+        public int CandidateNr { get; set; }
+        [Required]
         public string Name { get; set; }
         [Required]
-        public int Votes { get; set; }
-        public int percentValue { get; set; }   
+        public double VotesPercetage {  get; set; }  
     }
 }

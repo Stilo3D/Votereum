@@ -11,7 +11,7 @@ const RightsVoteValidity = () => {
     const a = vote as IVotesData;
     if (vote == null && vote == undefined) {
         navigate(PATHS.UserHome);
-    } else if (a?.isExpire || a?.isVoted || !a?.isStarted) {
+    } else if (a?.statusNr == 2 || a?.isVoted || a?.statusNr == 0) {
         navigate(PATHS.UserHome);
     }
     const { checkTokenValidity } = AuthService();

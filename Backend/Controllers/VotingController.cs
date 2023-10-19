@@ -29,12 +29,12 @@ namespace Votereum.Controllers
 
         [HttpPost("Vote")]
         [Authorize]
-        public ActionResult<BasicResponse> Vote([FromBody] VoteReq req)
+        public async Task<ActionResult<BasicResponse>> Vote([FromBody] VoteReq req)
         {
             BasicResponse response;
             try
             {
-                response = _votingService.Vote(req.VoteId, req.UserId,req.CandidateNumber);
+                response = await  _votingService.Vote(req.VoteId, req.UserId, req.CandidateNumber);
             }
             catch (Exception ex)
             {
@@ -45,12 +45,12 @@ namespace Votereum.Controllers
 
         [HttpGet("GetUserVotes")]
         [Authorize]
-        public ActionResult<VotesResponse> GetUserVotes(int UserId)
+        public async Task<ActionResult<VotesResponse>> GetUserVotes(int UserId)
         {
             VotesResponse response;
             try
             {
-                response = _votingService.GetUserVotes(UserId);
+                response = await _votingService.GetUserVotes(UserId);
             }
             catch (Exception ex)
             {
@@ -122,20 +122,21 @@ namespace Votereum.Controllers
             }
             return _httpService.HttpOK(response);
         }
-        [HttpGet("GetVoteResults")]
-        [Authorize]
-        public async Task<ActionResult<VoteResultsResponse>> GetVoteResults(int VoteId)
-        {
-            VoteResultsResponse response;
-            try
-            {
-                response = await _votingService.GetVoteResults(VoteId);
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
+
+        //[HttpGet("GetVoteResults")]
+        //[Authorize]
+        //public async Task<ActionResult<VoteResultsResponse>> GetVoteResults(int VoteId)
+        //{
+        //    VoteResultsResponse response;
+        //    try
+        //    {
+        //        response = await _votingService.GetVoteResults(VoteId);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return _httpService.HttpResult(500, ex.Message);
+        //    }
+        //    return _httpService.HttpOK(response);
+        //}
     }
 }

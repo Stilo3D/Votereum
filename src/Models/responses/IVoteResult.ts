@@ -1,6 +1,5 @@
 export interface IVoteResult {
-    voteId: number;
+    candidateNr: number;
     name: string;
-    value: number;
-    percentValue: number;
+    votesPercetage: number;
 }

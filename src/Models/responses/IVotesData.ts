@@ -1,3 +1,5 @@
+import { IVoteResult } from './IVoteResult';
+
 export interface IVotesData {
     id: number;
     name: string;
@@ -7,6 +9,6 @@ export interface IVotesData {
     isVoted: boolean;
     startDate: Date;
     endDate: Date;
-    isExpire: boolean;
-    isStarted: boolean;
+    statusNr: number;
+    results: IVoteResult[];
 }

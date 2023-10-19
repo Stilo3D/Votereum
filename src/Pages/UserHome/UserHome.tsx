@@ -10,15 +10,15 @@ import Tile from '../../Components/Tile/Tile';
 import Progress from '../../Components/Progress/Progress';
 import { useNavigate } from 'react-router';
 import useVoteStore from '../../Zustand/useStore';
-import { IVoteResult } from '../../Models/responses/IVoteResult';
+// import { IVoteResult } from '../../Models/responses/IVoteResult';
 
 const UserHome = () => {
-    const { getVotesData, getVoteResultsData } = useData();
+    const { getVotesData } = useData();
     const navigate = useNavigate();
     const { setVote } = useVoteStore();
     const [data, setData] = useState<IVotesData[]>([]);
     //const [voteResults, setVoteResults] = useState<IVoteResult[]>();
-    const resultsDictionary: Record<number, IVoteResult[]> = {};
+    // const resultsDictionary: Record<number, IVoteResult[]> = {};
     useEffect(() => {
         const getVotes = async () => {
             const response = await getVotesData();
@@ -27,23 +27,7 @@ const UserHome = () => {
                 const votesData = JSON.parse(data);
                 const votes: IVotesData[] = votesData.votes;
                 setData(votes);
-
-                const resultsPromises = votes.map(async (vote) => {
-                    const resultsResponse = await getVoteResultsData(vote.id);
-                    if (resultsResponse.succeed) {
-                        // Tutaj możesz przetwarzać wyniki, np. utworzyć nowy obiekt zawierający zarówno dane głosowania, jak i wyniki
-                        const resultsData = JSON.parse(
-                            JSON.stringify(resultsResponse.data)
-                        );
-                        const results: IVoteResult[] = resultsData.results;
-                        //debugger;
-                        resultsDictionary[vote.id] = results;
-                    }
-                });
-                await Promise.all(resultsPromises);
-                resultsDictionary[1].map((a) => {
-                    console.log(a.name);
-                });
+                console.log(votes);
             }
         };
         // const getVoteResults = async (id: number) => {
@@ -81,7 +65,7 @@ const UserHome = () => {
                             <div className="tile-container">
                                 <Tile
                                     text={
-                                        vote.isExpire || !vote.isStarted
+                                        vote.statusNr == 0 || vote.statusNr == 2
                                             ? 'Zamknięte'
                                             : 'Otwarte'
                                     }
@@ -90,38 +74,33 @@ const UserHome = () => {
                             </div>
                         </div>
                         <div className="results-container">
-                            {resultsDictionary &&
-                            Object.keys(resultsDictionary).length > 0 ? (
-                                resultsDictionary[vote.id].map((result) => (
-                                    <Progress
-                                        key={vote.id}
-                                        nameValue={result.name}
-                                        value={result.percentValue}
-                                    />
-                                ))
-                            ) : (
-                                <span></span>
-                            )}
+                            {vote.results?.map((result) => (
+                                <Progress
+                                    key={vote.id}
+                                    nameValue={result.name}
+                                    value={result.votesPercetage}
+                                />
+                            ))}
                             {/* <Progress nameValue="TUSK Donald" value={50.5} />
                             <Progress nameValue="HOŁOWNIA Szymon" value={48} />
                             <Progress nameValue="DUDA Andrzej" value={2} /> */}
                         </div>
                         <div className="voting-button">
                             {vote.isVoted ||
-                            vote.isExpire ||
-                            !vote.isStarted ? (
+                            vote.statusNr == 0 ||
+                            vote.statusNr == 2 ? (
                                 <Tile
                                     text={
                                         vote.isVoted
                                             ? 'Głos Oddany'
-                                            : vote.isExpire
+                                            : vote.statusNr == 2
                                             ? 'Głosowanie zakończone'
-                                            : !vote.isStarted
+                                            : vote.statusNr == 0
                                             ? 'Głosowanie nierozpoczęte'
                                             : ''
                                     }
                                     color={
-                                        vote.isExpire || !vote.isStarted
+                                        vote.statusNr == 0 || vote.statusNr == 2
                                             ? 'Red'
                                             : vote.isVoted
                                             ? 'Green'

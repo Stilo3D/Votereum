@@ -21,5 +21,18 @@ namespace Votereum.Models
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
         public VoteTypes? Type { get; set; }
+
+        public int CheckStatus()
+        {
+            if (StartDate > DateTime.Now)//status nierozpoczęte
+            {
+                return 0;
+            }
+            else if (EndDate < DateTime.Now)//status zakonczone
+            {
+                return 2;
+            }
+            else return 1;
+        }
     }
 }

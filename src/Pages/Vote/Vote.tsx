@@ -27,21 +27,38 @@ const Vote = () => {
         Navigate(PATHS.UserHome);
         return null;
     }
-    const candidateList = [
-        { nr: 1, name: 'TUSK Donald' },
-        { nr: 2, name: 'DUDA Andrzej' },
-        { nr: 3, name: 'HOŁOWNIA Szymon' },
-        { nr: 4, name: 'KURZYNA Rafał' },
-        { nr: 5, name: 'KUCZYŃSKI Przemysław' },
-    ];
+
+    // const candidateList = [
+    //     { nr: 1, name: 'TUSK Donald' },
+    //     { nr: 2, name: 'DUDA Andrzej' },
+    //     { nr: 3, name: 'HOŁOWNIA Szymon' },
+    //     { nr: 4, name: 'KURZYNA Rafał' },
+    //     { nr: 5, name: 'KUCZYŃSKI Przemysław' },
+    // ];
+    // const [data, setData] = useState<IVoteCandidateData[]>([]);
     const voteId =
         typeof params.voteId === 'string'
             ? parseInt(params.voteId, 10)
             : params.voteId;
+    // useEffect(() => {
+    //     const getVoteCandidates = async () => {
+    //         const response = await getVoteCandidatesData(voteId);
+    //         if (response.succeed) {
+    //             const data = JSON.stringify(response.data);
+    //             const candidatesData = JSON.parse(data);
+    //             const candidates: IVoteCandidateData[] =
+    //                 candidatesData.candidates;
+    //             setData(candidates);
+    //         }
+    //     };
+    //     getVoteCandidates();
+    // }, []);
 
     const darkTheme = createTheme({ palette: { mode: 'dark' } });
 
     const handleSubmit = (values: ISendVote) => {
+        // eslint-disable-next-line no-debugger
+        debugger;
         sendVote(values);
         Navigate(PATHS.UserHome);
     };
@@ -64,18 +81,19 @@ const Vote = () => {
                                 {vote?.description}
                             </a>
                             <div className="candidates-container">
-                                {candidateList.map((candidate) => (
+                                {vote?.results.map((candidate) => (
                                     <div
-                                        key={candidate.nr}
+                                        key={candidate.candidateNr}
                                         className={
-                                            values.CandidateNr === candidate.nr
+                                            values.CandidateNr ===
+                                            candidate.candidateNr
                                                 ? 'candidate-container green-border'
                                                 : 'candidate-container'
                                         }
                                         onClick={() =>
                                             setFieldValue(
                                                 'CandidateNr',
-                                                candidate.nr
+                                                candidate.candidateNr
                                             )
                                         }
                                     >
@@ -84,20 +102,22 @@ const Vote = () => {
                                             name="CandidateNr"
                                             checked={
                                                 values.CandidateNr ===
-                                                candidate.nr
+                                                candidate.candidateNr
                                             }
                                             color="success"
-                                            id={String(candidate.nr)}
+                                            id={String(candidate.candidateNr)}
                                             onChange={() =>
                                                 setFieldValue(
                                                     'CandidateNr',
-                                                    candidate.nr
+                                                    candidate.candidateNr
                                                 )
                                             }
                                         />
                                         <label
                                             className="candidate-label"
-                                            htmlFor={String(candidate.nr)}
+                                            htmlFor={String(
+                                                candidate.candidateNr
+                                            )}
                                         >
                                             {candidate.name}
                                         </label>

@@ -28,11 +28,11 @@ const NavBar = () => {
                         Stwórz Głosowanie
                     </Link>
                 )}
-                {user?.role !== 'Visitor' && (
+                {/* {user?.role !== 'Visitor' && (
                     <Link className="OneLink" to={'/xd'}>
                         Konto
                     </Link>
-                )}
+                )} */}
                 {user?.role === 'Visitor' && (
                     <Link className="OneLink" to={'/xd'}>
                         O nas
