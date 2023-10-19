@@ -145,7 +145,7 @@ using (var scope = app.Services.CreateScope())
                 new Vote{ Name="Inne Wybory Przydenckie niewystartowane", Description="Na potrzby sprawdzenia status�w", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,20,0,0,0), EndDate=new DateTime(2023,10,20,23,59,59)},
                 new Vote{ Name="G�osowanie nr 1 Posiedzenie nr 1", Description="Zatwierdzenie wyrzucenia czarnka", TypeID=2, UserManageID=3, StartDate=new DateTime(2023,10,25,15,0,0), EndDate=new DateTime(2023,10,25,15,5,0)},
                 new Vote{ Name="G�osowanie nr 2 Posiedzenie nr 1", Description="Zatwierdzenie nowego podatku od �ycia w Polsce", TypeID=3, UserManageID=3, StartDate=new DateTime(2023,10,25,15,30,0), EndDate=new DateTime(2023,10,25,15,35,0)}
-            };*/
+            };
             foreach (var user in users)
             {
                 user.PasswordHash();
