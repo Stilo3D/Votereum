@@ -177,12 +177,35 @@ const useData = () => {
             };
         }
     };
+    const getManagementPeople = async (): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.get(ENDPOINTS.GetManagePeople, {
+                headers: {
+                    authorization:
+                        'Bearer ' +
+                        localStorage.getItem(LOCALSTORAGE.accessToken),
+                },
+            });
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
     return {
         getUsersData,
         getFilteredUsersData,
         getRolesData,
         getVotesData,
         setUserRole,
+        getManagementPeople,
         sendVote,
     };
 };

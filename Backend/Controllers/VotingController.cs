@@ -75,13 +75,13 @@ namespace Votereum.Controllers
         }
 
         [HttpPost("InsertVote")]
-        [Authorize(Roles = "Manage Person")]
-        public ActionResult<BasicResponse> InsertVote([FromBody] VoteInsertReq req)
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<BasicResponse>> InsertVote([FromBody] VoteInsertReq req)
         {
             BasicResponse response;
             try
             {
-                response = _votingService.InsertVotes(req.Name, req.Description, req.TypeID, req.UserManageID, req.StartDate, req.EndDate);
+                response = await _votingService.InsertVotes(req.Name, req.Description, req.TypeID, req.UserManageID);
             }
             catch (Exception ex)
             {

@@ -30,9 +30,11 @@ export const ENDPOINTS = {
     GetUsers: '/Users/GetUsers',
     GetFilteredUsers: '/Users/GetFilteredUsers',
     GetRoles: '/Users/GetRoles',
+    GetManagePeople: '/Users/GetManagePeople',
     GetUserVotes: 'Voting/GetUserVotes',
     SetUserRole: '/Users/SetUserRole',
     SendVote: 'Voting/Vote',
+    CreateVoting: '/Voting/InsertVote',
 };
 
 export const LOCALSTORAGE = {

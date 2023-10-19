@@ -104,15 +104,15 @@ using (var scope = app.Services.CreateScope())
         {
             List<Role> roles = new List<Role>{
                 new Role("Admin","Administrator"),
-                new Role("Manage Person", "Osoba zarz¹dzaj¹ca"),
-                new Role("Envoy","Pose³"),
+                new Role("Manage Person", "Osoba zarzï¿½dzajï¿½ca"),
+                new Role("Envoy","Poseï¿½"),
                 new Role("User","Obywatel")
             };
             List<VoteTypes> types = new List<VoteTypes>
             {
                 new VoteTypes { Name = "Prezydenckie" },
-                new VoteTypes { Name = "Sejmowe - wiêkszoœæ zwyk³a" },
-                new VoteTypes { Name = "Selmowe - wiêkszoœæ absolutna" }
+                new VoteTypes { Name = "Sejmowe - wiï¿½kszoï¿½ï¿½ zwykï¿½a" },
+                new VoteTypes { Name = "Selmowe - wiï¿½kszoï¿½ï¿½ absolutna" }
             };
             dbContext.Roles.AddRange(roles);
             dbContext.VoteTypes.AddRange(types);
@@ -128,24 +128,24 @@ using (var scope = app.Services.CreateScope())
                 new User("23456789012", "Envoy1", "Envoy1", "envoy1@sejmRP.com", "Envoy123#", "ENV 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4,true),
                 new User("23456789011", "Envoy2", "Envoy2", "envoy2@sejmRP.com", "Envoy123#", "ENV 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4,true),
                 //Normal users to test
-                new User("59090381676", "£ukasz", "Malinowski", "user1@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("59090381676", "ï¿½ukasz", "Malinowski", "user1@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
                 new User("68110135319", "Marcin", "Kowalski", "user2@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
                 new User("69102919843", "Kamila", "Nowak", "user3@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
                 new User("04282239262", "Katarzyna", "Duda", "user4@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
                 new User("54090516181", "Jan", "Kowalski", "user5@gmail.com", "Haslo123#", "USR 123456",dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
-                new User("85092695152", "£ukasz", "Kowal", "user6@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("85092695152", "ï¿½ukasz", "Kowal", "user6@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
                 new User("04210333213", "Kamil", "Marciniak", "user7@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
             };
             DateTime data = DateTime.Now.Date;
             List<Vote> votes = new List<Vote>
             {
                 new Vote{ Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2033 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
-                new Vote{ Name="Inne Wybory Przydenckie na które user zaglosowa³", Description="Na potrzby sprawdzenia statusów", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
-                new Vote{ Name="Inne Wybory Przydenckie w zakonczone", Description="Na potrzby sprawdzenia statusów", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,10,0,0,0), EndDate=new DateTime(2023,10,10,23,59,59)},
-                new Vote{ Name="Inne Wybory Przydenckie niewystartowane", Description="Na potrzby sprawdzenia statusów", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,20,0,0,0), EndDate=new DateTime(2023,10,20,23,59,59)},
-                new Vote{ Name="G³osowanie nr 1 Posiedzenie nr 1", Description="Zatwierdzenie wyrzucenia czarnka", TypeID=2, UserManageID=3, StartDate=new DateTime(2023,10,25,15,0,0), EndDate=new DateTime(2023,10,25,15,5,0)},
-                new Vote{ Name="G³osowanie nr 2 Posiedzenie nr 1", Description="Zatwierdzenie nowego podatku od ¿ycia w Polsce", TypeID=3, UserManageID=3, StartDate=new DateTime(2023,10,25,15,30,0), EndDate=new DateTime(2023,10,25,15,35,0)}
-            };
+                new Vote{ Name="Inne Wybory Przydenckie na ktï¿½re user zaglosowaï¿½", Description="Na potrzby sprawdzenia statusï¿½w", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
+                new Vote{ Name="Inne Wybory Przydenckie w zakonczone", Description="Na potrzby sprawdzenia statusï¿½w", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,10,0,0,0), EndDate=new DateTime(2023,10,10,23,59,59)},
+                new Vote{ Name="Inne Wybory Przydenckie niewystartowane", Description="Na potrzby sprawdzenia statusï¿½w", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,20,0,0,0), EndDate=new DateTime(2023,10,20,23,59,59)},
+                new Vote{ Name="Gï¿½osowanie nr 1 Posiedzenie nr 1", Description="Zatwierdzenie wyrzucenia czarnka", TypeID=2, UserManageID=3, StartDate=new DateTime(2023,10,25,15,0,0), EndDate=new DateTime(2023,10,25,15,5,0)},
+                new Vote{ Name="Gï¿½osowanie nr 2 Posiedzenie nr 1", Description="Zatwierdzenie nowego podatku od ï¿½ycia w Polsce", TypeID=3, UserManageID=3, StartDate=new DateTime(2023,10,25,15,30,0), EndDate=new DateTime(2023,10,25,15,35,0)}
+            };*/
             foreach (var user in users)
             {
                 user.PasswordHash();

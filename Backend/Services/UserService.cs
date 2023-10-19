@@ -19,19 +19,7 @@ using System.Globalization;
 using Votereum.Services.Interfaces;
 using Votereum.Models.Dtos;
 using Votereum.Models.Responses.Data;
-using Nethereum.Web3;
-using Nethereum.Web3.Accounts;
-using Nethereum.Hex.HexTypes;
-using Nethereum.ABI.FunctionEncoding.Attributes;
-using Nethereum.Contracts.CQS;
-using Nethereum.Util;
-using Nethereum.Hex.HexConvertors.Extensions;
-using Nethereum.Contracts;
-using Nethereum.Contracts.Extensions;
-using System.Numerics;
-using Nethereum.RPC.Eth.Transactions;
-using System.Security.Cryptography.Xml;
-using Org.BouncyCastle.Asn1.X509;
+
 
 namespace Votereum.Services
 {
@@ -64,6 +52,25 @@ namespace Votereum.Services
                     Surname = user.Surname,
                     Pesel = maskedPesel,
                     RoleId = user.RoleId
+                });
+            }
+            return result;
+        }
+        public async Task<ManagePeopleResponse> GetManagePeople()
+        {
+            var users = await _context.Users.ToListAsync();
+            ManagePeopleResponse result = new ManagePeopleResponse();
+            result.users = new List<UserPartData>();
+
+
+            foreach (var user in users)
+            {          
+                if (user.RoleId ==2)
+                result.users.Add(new UserPartData
+                {
+                    Id = user.Id,
+                    Name = user.Name,
+                    Surname = user.Surname,
                 });
             }
             return result;
@@ -125,7 +132,7 @@ namespace Votereum.Services
 
         public async Task<AuthResponse> Login(UserLogin user)
         {
-            AuthResponse result = new AuthResponse();
+            AuthResponse result = new AuthResponse();        
 
             var hasher = new PasswordHasher<User>();
             var userDB = await _context.Users.Include(r => r.Role).FirstOrDefaultAsync(u => u.Pesel.Equals(user.Pesel));
