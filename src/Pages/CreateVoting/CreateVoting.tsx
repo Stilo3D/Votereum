@@ -9,6 +9,7 @@ import { CreateVotingState } from '../../Models/CreateVotingState';
 import putData from '../../Hooks/putData';
 import useData from '../../Hooks/useData';
 import { IUsersPartData } from '../../Models/responses/IUsersPartData';
+import { useNavigate } from 'react-router-dom';
 
 const validationSchema = Yup.object().shape({
     VotingType: Yup.string()
@@ -24,12 +25,16 @@ const validationSchema = Yup.object().shape({
 
 const CreateVoting = () => {
     const { createVoting } = putData();
+    const Navigate = useNavigate();
     const { getManagementPeople } = useData();
     const [managePeople, setManagePeople] = useState<IUsersPartData[]>([]);
     const [errorMessage, setErrorMessage] = useState('');
 
     const handleSubmit = async (values: CreateVotingState) => {
         const response = await createVoting(values);
+        if (response.succeed) {
+            Navigate(PATHS.UserHome);
+        }
 
         if (response.errorMessage) {
             setErrorMessage(response.errorMessage);

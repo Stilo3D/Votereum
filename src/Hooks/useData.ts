@@ -199,6 +199,60 @@ const useData = () => {
             };
         }
     };
+    const getVoteResultsData = async (
+        VoteId: number
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetVoteResults + '?VoteId=' + VoteId,
+                {
+                    headers: {
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
+    const getVoteCandidatesData = async (
+        VoteId: number
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetVoteCandidates + '?VoteId=' + VoteId,
+                {
+                    headers: {
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
     return {
         getUsersData,
         getFilteredUsersData,
@@ -206,6 +260,8 @@ const useData = () => {
         getVotesData,
         setUserRole,
         getManagementPeople,
+        getVoteResultsData,
+        getVoteCandidatesData,
         sendVote,
     };
 };

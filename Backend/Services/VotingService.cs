@@ -21,6 +21,9 @@ using Function = Nethereum.Contracts.Function;
 using Nethereum.RPC.Eth.DTOs;
 using System.Numerics;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using Object = System.Object;
+using System.Collections.Generic;
+using Votereum.Models.Dtos;
 
 namespace Votereum.Services
 {
@@ -94,137 +97,11 @@ namespace Votereum.Services
 
         }
 
-        public Contract GetContract()
-        {
-            //var abi = _configuration["Contract:abi"];
-            var abi = @"[
-	{
-		""inputs"": [
-			{
-				""internalType"": ""string[]"",
-				""name"": ""candidatesList"",
-				""type"": ""string[]""
-			}
-		],
-		""name"": ""addCandidates"",
-		""outputs"": [
-			{
-				""internalType"": ""string"",
-				""name"": """",
-				""type"": ""string""
-			}
-		],
-		""stateMutability"": ""nonpayable"",
-		""type"": ""function""
-	},
-	{
-		""inputs"": [],
-		""name"": ""addVoting"",
-		""outputs"": [],
-		""stateMutability"": ""nonpayable"",
-		""type"": ""function""
-	},
-	{
-		""inputs"": [],
-		""name"": ""clearState"",
-		""outputs"": [],
-		""stateMutability"": ""nonpayable"",
-		""type"": ""function""
-	},
-	{
-		""inputs"": [],
-		""name"": ""closeVoting"",
-		""outputs"": [
-			{
-				""internalType"": ""string"",
-				""name"": """",
-				""type"": ""string""
-			}
-		],
-		""stateMutability"": ""nonpayable"",
-		""type"": ""function""
-	},
-	{
-		""inputs"": [],
-		""name"": ""openVoting"",
-		""outputs"": [
-			{
-				""internalType"": ""string"",
-				""name"": """",
-				""type"": ""string""
-			}
-		],
-		""stateMutability"": ""nonpayable"",
-		""type"": ""function""
-	},
-	{
-		""inputs"": [],
-		""stateMutability"": ""nonpayable"",
-		""type"": ""constructor""
-	},
-	{
-		""inputs"": [
-			{
-				""internalType"": ""string"",
-				""name"": ""name"",
-				""type"": ""string""
-			}
-		],
-		""name"": ""vote"",
-		""outputs"": [
-			{
-				""internalType"": ""string"",
-				""name"": """",
-				""type"": ""string""
-			}
-		],
-		""stateMutability"": ""nonpayable"",
-		""type"": ""function""
-	},
-	{
-		""inputs"": [],
-		""name"": ""getAllResults"",
-		""outputs"": [
-			{
-				""internalType"": ""string[]"",
-				""name"": """",
-				""type"": ""string[]""
-			},
-			{
-				""internalType"": ""uint256[]"",
-				""name"": """",
-				""type"": ""uint256[]""
-			}
-		],
-		""stateMutability"": ""view"",
-		""type"": ""function""
-	},
-	{
-		""inputs"": [],
-		""name"": ""getLatestVotingId"",
-		""outputs"": [
-			{
-				""internalType"": ""uint256"",
-				""name"": """",
-				""type"": ""uint256""
-			}
-		],
-		""stateMutability"": ""view"",
-		""type"": ""function""
-	}
-]";
-            var privatek = _configuration["Contract:privateKey"];
-            string net = _configuration["Contract:apiAddress"] + _configuration["Contract:apiKey"];
-            var account = new Account(privatek);
-            var web3 = new Web3(account, net);
-            var contract = web3.Eth.GetContract(abi, _configuration["Contract:contractAddress"]);
-            return contract;
-        }
-
         public Function GetFunction(string functionName)
         {
-            return GetContract().GetFunction(functionName);
+            return VoteContract.GetContract(_configuration).GetFunction(functionName);
         }
+
         public Account GetAccount()
         {
             var account = new Account(_configuration["Contract:privateKey"]);
@@ -237,24 +114,31 @@ namespace Votereum.Services
             var getVotingId = GetFunction("getLatestVotingId");
             var account = GetAccount();
             var CLEARSMARTCONTRACTSTATE = await GetFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
-
-            /*if (StartDate > EndDate)
+            DateTime Date = DateTime.Now.Date;
+            DateTime StartDate = Date;
+            DateTime EndDate = Date.AddHours(23).AddMinutes(59).AddSeconds(59);
+            if (StartDate > EndDate)
             {
                 response.Message = "Data rozpoczęcia nie może być poźniejsza niż zakończenia";
                 response.errorCode = 400;
                 return response;
-            }*/
+            }
             var transaction = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
             if (transaction.Status.Value == new HexBigInteger(1)) //if tx successed
             {
                 object[] _input = new object[0]; // function receive no parameters
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
 
-                _context.Votes.Add(new Vote {Id = votingId, Name = Name, Description = Description, TypeID = TypeId, UserManageID = UserManageID});
+                _context.Votes.Add(new Vote { Id = votingId, Name = Name, Description = Description, TypeID = TypeId, UserManageID = UserManageID, StartDate = StartDate, EndDate = EndDate });
                 _context.SaveChanges();
                 response.Message = "Głosowanie zostało dodane";
+                string[] can = new string[] { "Szymon Hołownia", "Andrzej Duda", "Donald Tusk" };
+
+                await AddCandidates(can, 1);
+
             }
             else response.Message = "Dodawanie głosowania zakończone błędem";
+
 
             return response;
 
@@ -313,6 +197,58 @@ namespace Votereum.Services
             _context.SaveChanges();
             response.Message = "Głos oddany";
             return response;
+        }
+
+        public async Task<BasicResponse> AddCandidates(string[] candidates, int VoteId)
+        {
+            BasicResponse response = new BasicResponse();
+            var vote = _context.Votes.FirstOrDefault(v => v.Id == VoteId);
+            var addCandidates = GetFunction("addCandidates");
+            var account = GetAccount();
+            var transaction = await addCandidates.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { candidates });
+
+            return response;
+        }
+
+        public async Task<CandidatesResponse> GetVoteCandidates(int VoteId)
+        {
+            CandidatesResponse candidatesResponse = new CandidatesResponse();
+            var vote = _context.Votes.FirstOrDefault(v => v.Id == VoteId);
+            var getAllResults = GetFunction("getAllResults");
+            var account = GetAccount();
+
+            object[] _input = new object[0];
+            var transaction = await getAllResults.CallAsync<List<Object>>(account.Address, null, null, _input);
+            foreach (var input in transaction)
+            {
+                candidatesResponse.candidates.Add(new CandidateData
+                {
+                    FullName = input.ToString()
+                });
+            }
+            return candidatesResponse;
+        }
+
+        public async Task<VoteResultsResponse> GetVoteResults(int VoteId)
+        {
+            VoteResultsResponse results = new VoteResultsResponse();
+            var vote = _context.Votes.FirstOrDefault(v => v.Id == VoteId);
+            var getAllResults = GetFunction("getAllResults");
+            var account = GetAccount();
+
+            object[] _input = new object[0];
+            var transaction = await getAllResults.CallDeserializingToObjectAsync<VoteResultsDto>(account.Address, null, null, _input);
+            var suma = transaction.Votes.Sum();
+            foreach ((string name, int votes) in transaction.CandidatesNames.Zip(transaction.Votes, (e1, e2) => (e1, e2)))
+            {
+                results.Results.Add(new VoteResultsData
+                {
+                    Name = name,
+                    Votes = votes,
+                    percentValue = suma > 0 ? votes/ suma : 0,
+                });
+            }
+            return results;
         }
     }
 }

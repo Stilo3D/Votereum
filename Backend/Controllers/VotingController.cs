@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Ocsp;
 using Votereum.Data;
 using Votereum.Models.Requests;
 using Votereum.Models.Responses;
@@ -98,6 +99,37 @@ namespace Votereum.Controllers
             try
             {
                 response = _votingService.UpdateVotes(req.UpdateId, req.Name, req.Description, req.TypeID, req.UserManageID, req.StartDate, req.EndDate);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet("GetVoteCandidates")]
+        [Authorize]
+        public async Task<ActionResult<CandidatesResponse>> GetVoteCandidates(int VoteId)
+        {
+            CandidatesResponse response;
+            try
+            {
+                response = await _votingService.GetVoteCandidates(VoteId);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+        [HttpGet("GetVoteResults")]
+        [Authorize]
+        public async Task<ActionResult<VoteResultsResponse>> GetVoteResults(int VoteId)
+        {
+            VoteResultsResponse response;
+            try
+            {
+                response = await _votingService.GetVoteResults(VoteId);
             }
             catch (Exception ex)
             {

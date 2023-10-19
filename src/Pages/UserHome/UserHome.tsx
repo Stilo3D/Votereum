@@ -1,3 +1,4 @@
+/* eslint-disable no-debugger */
 import Button from '../../Components/Button/Button';
 import { PATHS } from '../../utils/consts';
 import Profile from '../../Assets/Profile.png';
@@ -9,12 +10,15 @@ import Tile from '../../Components/Tile/Tile';
 import Progress from '../../Components/Progress/Progress';
 import { useNavigate } from 'react-router';
 import useVoteStore from '../../Zustand/useStore';
+import { IVoteResult } from '../../Models/responses/IVoteResult';
 
 const UserHome = () => {
-    const { getVotesData } = useData();
+    const { getVotesData, getVoteResultsData } = useData();
     const navigate = useNavigate();
     const { setVote } = useVoteStore();
     const [data, setData] = useState<IVotesData[]>([]);
+    //const [voteResults, setVoteResults] = useState<IVoteResult[]>();
+    const resultsDictionary: Record<number, IVoteResult[]> = {};
     useEffect(() => {
         const getVotes = async () => {
             const response = await getVotesData();
@@ -23,10 +27,37 @@ const UserHome = () => {
                 const votesData = JSON.parse(data);
                 const votes: IVotesData[] = votesData.votes;
                 setData(votes);
+
+                const resultsPromises = votes.map(async (vote) => {
+                    const resultsResponse = await getVoteResultsData(vote.id);
+                    if (resultsResponse.succeed) {
+                        // Tutaj możesz przetwarzać wyniki, np. utworzyć nowy obiekt zawierający zarówno dane głosowania, jak i wyniki
+                        const resultsData = JSON.parse(
+                            JSON.stringify(resultsResponse.data)
+                        );
+                        const results: IVoteResult[] = resultsData.results;
+                        //debugger;
+                        resultsDictionary[vote.id] = results;
+                    }
+                });
+                await Promise.all(resultsPromises);
+                resultsDictionary[1].map((a) => {
+                    console.log(a.name);
+                });
             }
         };
+        // const getVoteResults = async (id: number) => {
+        //     const response = await getVoteResultsData(id);
+        //     if (response.succeed) {
+        //         const data = JSON.stringify(response.data);
+        //         const votesData = JSON.parse(data);
+        //         const votes: IVotesData[] = votesData.votes;
+        //         setData(votes);
+        //     }
+        // };
         getVotes();
     }, []);
+
     const handleSubmit = (id: number) => {
         // Tutaj możesz zaktualizować stan za pomocą setVote
         const vote = data.find((element) => element.id === id);
@@ -59,9 +90,21 @@ const UserHome = () => {
                             </div>
                         </div>
                         <div className="results-container">
-                            <Progress nameValue="TUSK Donald" value={50.5} />
+                            {resultsDictionary &&
+                            Object.keys(resultsDictionary).length > 0 ? (
+                                resultsDictionary[vote.id].map((result) => (
+                                    <Progress
+                                        key={vote.id}
+                                        nameValue={result.name}
+                                        value={result.percentValue}
+                                    />
+                                ))
+                            ) : (
+                                <span></span>
+                            )}
+                            {/* <Progress nameValue="TUSK Donald" value={50.5} />
                             <Progress nameValue="HOŁOWNIA Szymon" value={48} />
-                            <Progress nameValue="DUDA Andrzej" value={2} />
+                            <Progress nameValue="DUDA Andrzej" value={2} /> */}
                         </div>
                         <div className="voting-button">
                             {vote.isVoted ||

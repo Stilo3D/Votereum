@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Text;
 using Votereum.Services;
 using Votereum.Services.Interfaces;
+using NBitcoin.Secp256k1;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options =>
@@ -137,22 +138,22 @@ using (var scope = app.Services.CreateScope())
                 new User("04210333213", "Kamil", "Marciniak", "user7@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
             };
             DateTime data = DateTime.Now.Date;
-            List<Vote> votes = new List<Vote>
-            {
-                new Vote{ Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2033 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
-                new Vote{ Name="Inne Wybory Przydenckie na kt�re user zaglosowa�", Description="Na potrzby sprawdzenia status�w", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
-                new Vote{ Name="Inne Wybory Przydenckie w zakonczone", Description="Na potrzby sprawdzenia status�w", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,10,0,0,0), EndDate=new DateTime(2023,10,10,23,59,59)},
-                new Vote{ Name="Inne Wybory Przydenckie niewystartowane", Description="Na potrzby sprawdzenia status�w", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,20,0,0,0), EndDate=new DateTime(2023,10,20,23,59,59)},
-                new Vote{ Name="G�osowanie nr 1 Posiedzenie nr 1", Description="Zatwierdzenie wyrzucenia czarnka", TypeID=2, UserManageID=3, StartDate=new DateTime(2023,10,25,15,0,0), EndDate=new DateTime(2023,10,25,15,5,0)},
-                new Vote{ Name="G�osowanie nr 2 Posiedzenie nr 1", Description="Zatwierdzenie nowego podatku od �ycia w Polsce", TypeID=3, UserManageID=3, StartDate=new DateTime(2023,10,25,15,30,0), EndDate=new DateTime(2023,10,25,15,35,0)}
-            };
+            //List<Vote> votes = new List<Vote>
+            //{
+            //    new Vote{Id=1, Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2033 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
+            //    new Vote{Id=2 ,Name="Inne Wybory Przydenckie na kt�re user zaglosowa�", Description="Na potrzby sprawdzenia status�w", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
+            //    new Vote{Id=3 ,Name="Inne Wybory Przydenckie w zakonczone", Description="Na potrzby sprawdzenia status�w", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,10,0,0,0), EndDate=new DateTime(2023,10,10,23,59,59)},
+            //    new Vote{Id=4 ,Name="Inne Wybory Przydenckie niewystartowane", Description="Na potrzby sprawdzenia status�w", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,20,0,0,0), EndDate=new DateTime(2023,10,20,23,59,59)},
+            //    new Vote{Id=5 ,Name="G�osowanie nr 1 Posiedzenie nr 1", Description="Zatwierdzenie wyrzucenia czarnka", TypeID=2, UserManageID=3, StartDate=new DateTime(2023,10,25,15,0,0), EndDate=new DateTime(2023,10,25,15,5,0)},
+            //    new Vote{Id=6 ,Name="G�osowanie nr 2 Posiedzenie nr 1", Description="Zatwierdzenie nowego podatku od �ycia w Polsce", TypeID=3, UserManageID=3, StartDate=new DateTime(2023,10,25,15,30,0), EndDate=new DateTime(2023,10,25,15,35,0)}
+            //};
             foreach (var user in users)
             {
                 user.PasswordHash();
             }
             dbContext.Users.AddRange(users);
-            dbContext.Votes.AddRange(votes);
-            dbContext.VoteUsers.Add(new VoteUser { UserID = 1, VoteID = 2 });
+            // dbContext.Votes.AddRange(votes);
+            //dbContext.VoteUsers.Add(new VoteUser { UserID = 1, VoteID = 2 });
             dbContext.SaveChanges();
         }
     }
