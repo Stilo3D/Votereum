@@ -9,10 +9,10 @@ namespace Votereum.Models
         [DatabaseGenerated(DatabaseGeneratedOption.None)]
         public int Id { get; set; }
         [Required]
-        [StringLength(50)]
+        [StringLength(500)]
         public string Name { get; set; }
         [Required]
-        [StringLength(200)]
+        [StringLength(1000)]
         public string Description { get; set; }
         [Required]
         public int TypeID { get; set; }

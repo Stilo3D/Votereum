@@ -1,8 +1,11 @@
 import { LOCALSTORAGE } from '../utils/consts';
 import Logout from '../Pages/Logout/Logout';
+import jwtDecode from 'jwt-decode';
+import useUserStore from '../Zustand/useStore';
 
-class AuthService {
-    static checkTokenValidity = () => {
+const AuthService = () => {
+    const { login } = useUserStore();
+    const checkTokenValidity = () => {
         const token = localStorage.getItem(LOCALSTORAGE.accessToken);
         const tokenExpiration = localStorage.getItem(
             LOCALSTORAGE.expirationToken
@@ -28,15 +31,22 @@ class AuthService {
         }
     };
 
-    static startTokenValidityCheck = () => {
-        AuthService.checkTokenValidity();
+    const startTokenValidityCheck = () => {
+        checkTokenValidity();
         const interval = LOCALSTORAGE.timeInterval * 60000; //czas w miliskeundach
-        const intervalId = setInterval(
-            AuthService.checkTokenValidity,
-            interval
-        );
+        const intervalId = setInterval(checkTokenValidity, interval);
         return () => clearInterval(intervalId);
     };
-}
+    const userToState = () => {
+        const token = localStorage.getItem(LOCALSTORAGE.accessToken);
+        if (token) {
+            //loginContext();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const decodedToken: any = jwtDecode(token);
+            login({ id: decodedToken.sub, role: decodedToken.roleName });
+        }
+    };
+    return { checkTokenValidity, startTokenValidityCheck, userToState };
+};
 
 export default AuthService;

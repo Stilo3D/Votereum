@@ -59,6 +59,8 @@ namespace Votereum.Services
                     IsVoted = _context.VoteUsers.Any(vu => vu.UserID == UserId && vu.VoteID == vote.Id),
                     StartDate = vote.StartDate,
                     EndDate = vote.EndDate,
+                    IsStarted = vote.StartDate < DateTime.Now,
+                    IsExpire = vote.EndDate < DateTime.Now
                 });
             }
             return response;
@@ -278,7 +280,7 @@ namespace Votereum.Services
             return response;
 
         }
-        public BasicResponse Vote(int VoteId, int UserId)
+        public BasicResponse Vote(int VoteId, int UserId, int CandidateNumber)
         {
             BasicResponse response = new BasicResponse();
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);

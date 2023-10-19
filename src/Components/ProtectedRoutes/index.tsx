@@ -5,7 +5,8 @@ import AuthService from '../../Services/AuthService';
 
 const ProtectedRoutes = () => {
     //const { isLogged } = useUserStore();
-    const log = AuthService.checkTokenValidity();
+    const { checkTokenValidity } = AuthService();
+    const log = checkTokenValidity();
     return log ? <Outlet /> : <Navigate to={PATHS.Login} />;
 };
 

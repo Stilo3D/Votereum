@@ -14,9 +14,12 @@ import LogoutComponent from './Pages/Logout/Logout';
 import Register from './Pages/Register/Register';
 import Login from './Pages/Login/Login';
 import CreateVoting from './Pages/CreateVoting/CreateVoting';
-import AuthService from './Services/AuthService';
 import ChangeRoles from './Pages/ChangeRoles/ChangeRoles';
 import useUserStore from './Zustand/useStore';
+import UserHome from './Pages/UserHome/UserHome';
+import AuthService from './Services/AuthService';
+import Vote from './Pages/Vote/Vote';
+import RightsVoteValidity from './Components/RightsVoteValidity/RightsVoteValidity';
 
 // eslint-disable-next-line prefer-arrow-callback, no-unused-vars
 const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
@@ -29,6 +32,7 @@ function App() {
     //const { login: loginContext, setRole } = useContext(UserContext);
     //const [open, setOpen] = useState(false);
     const { login } = useUserStore();
+    const { startTokenValidityCheck } = AuthService();
     // const handleClose = (
     //     event?: React.SyntheticEvent | Event,
     //     reason?: string
@@ -46,6 +50,7 @@ function App() {
             //loginContext();
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const decodedToken: any = jwtDecode(token);
+            // eslint-disable-next-line no-debugger
             login({ id: decodedToken.sub, role: decodedToken.roleName });
         }
     }, []);
@@ -73,7 +78,7 @@ function App() {
 
     useEffect(() => {
         // Wywołaj startTokenValidityCheck z klasy TokenService
-        const stopTokenCheck = AuthService.startTokenValidityCheck();
+        const stopTokenCheck = startTokenValidityCheck();
 
         // Wyłącz interwał po zakończeniu komponentu
         return () => {
@@ -95,6 +100,11 @@ function App() {
                         element={<CreateVoting />}
                     />
                     <Route path={PATHS.ChangeRoles} element={<ChangeRoles />} />
+                    <Route path={PATHS.UserHome} element={<UserHome />} />
+                </Route>
+                <Route element={<RightsVoteValidity />}>
+                    <Route path={PATHS.Vote} element={<Vote />} />
+                    <Route path={PATHS.VoteDef} element={<Vote />} />
                 </Route>
             </Routes>
         </div>
