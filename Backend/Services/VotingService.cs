@@ -153,17 +153,18 @@ namespace Votereum.Services
                 return response;
             }
             var transaction = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
-            if (transaction.Status.Value == new HexBigInteger(1)) //if tx successed
+            //if (transaction.Status.Value == new HexBigInteger(1)) 
+            if (transaction.Status.Value == new HexBigInteger(1)) 
             {
-                object[] _input = new object[0]; // function receive no parameters
+                object[] _input = new object[0];
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
 
                 _context.Votes.Add(new Vote { Id = votingId, Name = Name, Description = Description, TypeID = TypeId, UserManageID = UserManageID, StartDate = StartDate, EndDate = EndDate });
                 _context.SaveChanges();
                 response.Message = "Głosowanie zostało dodane";
-                string[] can = new string[] { "HOŁOWNIA Szymon", "DUDA Andrzej", "TUSK Donald" };
+                string[] can = new string[] { "HOŁOWNIA Szymon", "TUSK Donald", "KURZYNA Rafał", "KUCZYŃSKI Przemysław" };
 
-                await AddCandidates(can, 1);
+                await AddCandidates(can, votingId);
                 await OpenVote();
 
             }

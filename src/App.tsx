@@ -20,6 +20,7 @@ import UserHome from './Pages/UserHome/UserHome';
 import AuthService from './Services/AuthService';
 import Vote from './Pages/Vote/Vote';
 import RightsVoteValidity from './Components/RightsVoteValidity/RightsVoteValidity';
+import { SnackbarProvider } from './Hooks/useSnackbar';
 
 // eslint-disable-next-line prefer-arrow-callback, no-unused-vars
 const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
@@ -87,27 +88,32 @@ function App() {
     }, []);
 
     return (
-        <div className="app">
-            <NavBar />
-            <Routes>
-                <Route path={PATHS.Home} element={<Home />} />
-                <Route path={PATHS.Login} element={<Login />} />
-                <Route path={PATHS.Register} element={<Register />} />
-                <Route path={PATHS.Logout} element={<LogoutComponent />} />
-                <Route element={<ProtectedRoutes />}>
-                    <Route
-                        path={PATHS.CreateVoting}
-                        element={<CreateVoting />}
-                    />
-                    <Route path={PATHS.ChangeRoles} element={<ChangeRoles />} />
-                    <Route path={PATHS.UserHome} element={<UserHome />} />
-                </Route>
-                <Route element={<RightsVoteValidity />}>
-                    <Route path={PATHS.Vote} element={<Vote />} />
-                    <Route path={PATHS.VoteDef} element={<Vote />} />
-                </Route>
-            </Routes>
-        </div>
+        <SnackbarProvider>
+            <div className="app">
+                <NavBar />
+                <Routes>
+                    <Route path={PATHS.Home} element={<Home />} />
+                    <Route path={PATHS.Login} element={<Login />} />
+                    <Route path={PATHS.Register} element={<Register />} />
+                    <Route path={PATHS.Logout} element={<LogoutComponent />} />
+                    <Route element={<ProtectedRoutes />}>
+                        <Route
+                            path={PATHS.CreateVoting}
+                            element={<CreateVoting />}
+                        />
+                        <Route
+                            path={PATHS.ChangeRoles}
+                            element={<ChangeRoles />}
+                        />
+                        <Route path={PATHS.UserHome} element={<UserHome />} />
+                    </Route>
+                    <Route element={<RightsVoteValidity />}>
+                        <Route path={PATHS.Vote} element={<Vote />} />
+                        <Route path={PATHS.VoteDef} element={<Vote />} />
+                    </Route>
+                </Routes>
+            </div>
+        </SnackbarProvider>
     );
 }
 
