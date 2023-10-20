@@ -1,10 +1,11 @@
 import { LOCALSTORAGE } from '../utils/consts';
-import Logout from '../Pages/Logout/Logout';
 import jwtDecode from 'jwt-decode';
 import useUserStore from '../Zustand/useStore';
+import useAuth from '../Hooks/useAuth';
 
 const AuthService = () => {
     const { login } = useUserStore();
+    const { Logout } = useAuth();
     const checkTokenValidity = () => {
         const token = localStorage.getItem(LOCALSTORAGE.accessToken);
         const tokenExpiration = localStorage.getItem(
