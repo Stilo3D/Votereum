@@ -124,8 +124,12 @@ namespace Votereum.Controllers
         [HttpPost("Register")]
         public async Task<ActionResult<UserData>> Register([FromForm] User user)
         {
-            var response = await _userService.Register(user);
-            return Ok(response);
+            var result = await _userService.Register(user);
+            if (result.errorCode != 0)
+            {
+                return _httpService.HttpResult(result.errorCode, result.Message);
+            }
+            return _httpService.HttpOK(result);
         }
     }
 }

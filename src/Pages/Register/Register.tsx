@@ -7,17 +7,6 @@ import { ErrorMessage, Field, Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import './Register.css';
 import { PATHS } from '../../utils/consts';
-import Snackbar from '@mui/material/Snackbar';
-import Stack from '@mui/material/Stack';
-import MuiAlert, { AlertProps } from '@mui/material/Alert';
-
-// eslint-disable-next-line prefer-arrow-callback
-const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
-    props,
-    ref
-) {
-    return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
-});
 
 const validationSchema = Yup.object().shape({
     Name: Yup.string()
@@ -45,49 +34,17 @@ const validationSchema = Yup.object().shape({
 
 export const Register = () => {
     const [errorMessage, setErrorMessage] = useState('');
-
     const { Register } = useAuth();
-    const [open, setOpen] = useState(false);
     const handleSubmit = async (values: RegisterState) => {
         const response = await Register(values);
 
-        if (response.succeed == true) {
-            setOpen(true);
-        }
         if (response.errorMessage) {
             setErrorMessage(response.errorMessage);
         }
     };
 
-    const handleClose = (
-        event?: React.SyntheticEvent | Event,
-        reason?: string
-    ) => {
-        if (reason === 'clickaway') {
-            return;
-        }
-
-        setOpen(false);
-    };
-
     return (
         <>
-            <Stack spacing={2} sx={{ width: '100%' }}>
-                <Snackbar
-                    anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-                    open={open}
-                    autoHideDuration={6000}
-                    onClose={handleClose}
-                >
-                    <Alert
-                        onClose={handleClose}
-                        severity="success"
-                        sx={{ width: '100%' }}
-                    >
-                        Zarejestrowano pomyślnie
-                    </Alert>
-                </Snackbar>
-            </Stack>
             <Formik
                 initialValues={{
                     Name: '',

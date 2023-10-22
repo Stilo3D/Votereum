@@ -18,11 +18,11 @@ const NavBar = () => {
             </Link>
 
             <div className="Links">
-                {user?.role !== 'Visitor' && (
+                {isLogged ? (
                     <Link className="OneLink" to={PATHS.UserHome}>
-                        Home
+                        Panel główny
                     </Link>
-                )}
+                ) : null}
                 {user?.role === 'Admin' && (
                     <Link className="OneLink" to={PATHS.CreateVoting}>
                         Stwórz Głosowanie
@@ -39,11 +39,11 @@ const NavBar = () => {
                     </Link>
                 )}
 
-                {isLogged == false ? null : (
+                {isLogged == true && user?.role == 'Admin' ? (
                     <Link className="OneLink" to={PATHS.ChangeRoles}>
                         Zarządzaj rolami
                     </Link>
-                )}
+                ) : null}
                 {isLogged == false ? (
                     <div className="Button">
                         <Button text="Zaloguj się" link={PATHS.Login} />

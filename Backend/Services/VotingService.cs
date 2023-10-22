@@ -152,9 +152,9 @@ namespace Votereum.Services
                 response.errorCode = 400;
                 return response;
             }
-            var transaction = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
-            //if (transaction.Status.Value == new HexBigInteger(1)) 
-            if (transaction.Status.Value == new HexBigInteger(1)) 
+            var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
+            
+            if (createVotingTx.Status.Value == new HexBigInteger(1)) 
             {
                 object[] _input = new object[0];
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);

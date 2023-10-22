@@ -65,7 +65,7 @@ const useAuth = () => {
                 formData.append(prop, data[prop as keyof IRegister]);
             }
             await axiosAuth.post(ENDPOINTS.Register, formData);
-            //navigate(PATHS.Login);
+            navigate(PATHS.Login + '?from=register');
 
             return { succeed: true };
         } catch (error) {

@@ -9,15 +9,16 @@ import { IVotesData } from '../../Models/responses/IVotesData';
 import Tile from '../../Components/Tile/Tile';
 import Progress from '../../Components/Progress/Progress';
 import { useNavigate } from 'react-router';
-import useStore from '../../Zustand/useStore';
+import useVoteStore from '../../Zustand/useStore';
 // import { IVoteResult } from '../../Models/responses/IVoteResult';
 
 const UserHome = () => {
     const { getVotesData } = useData();
     const navigate = useNavigate();
-    const { setVote } = useStore();
+    const { setVote } = useVoteStore();
     const [data, setData] = useState<IVotesData[]>([]);
-
+    //const [voteResults, setVoteResults] = useState<IVoteResult[]>();
+    // const resultsDictionary: Record<number, IVoteResult[]> = {};
     useEffect(() => {
         const getVotes = async () => {
             const response = await getVotesData();
@@ -26,6 +27,7 @@ const UserHome = () => {
                 const votesData = JSON.parse(data);
                 const votes: IVotesData[] = votesData.votes;
                 setData(votes);
+                console.log(votes);
             }
         };
         // const getVoteResults = async (id: number) => {
@@ -41,11 +43,13 @@ const UserHome = () => {
     }, []);
 
     const handleSubmit = (id: number) => {
+        // Tutaj możesz zaktualizować stan za pomocą setVote
         const vote = data.find((element) => element.id === id);
         if (vote != undefined) {
             setVote(vote);
         }
 
+        // A następnie przekierować użytkownika do innej ścieżki
         navigate(PATHS.Vote + id);
     };
     return (

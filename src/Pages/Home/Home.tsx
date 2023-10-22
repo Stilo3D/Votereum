@@ -20,7 +20,7 @@ const Home = () => {
                     </div>
                     <div className="button-container">
                         <Button
-                            text="Zarejestruj sie"
+                            text="Zarejestruj się"
                             link={PATHS.Register}
                             className="btn"
                         />
@@ -87,7 +87,7 @@ const Home = () => {
                     publicznej sieci blockchain
                 </div>
                 <div className="functional-title">
-                    Oferowane funkcjonalnosci
+                    Oferowane funkcjonalności
                 </div>
                 <div className="functional1">
                     <h2>Wybory prezydenckie</h2>
@@ -106,7 +106,7 @@ const Home = () => {
                     </p>
                 </div>
                 <div className="functional2">
-                    <h2>Wybory sejmowe</h2>
+                    <h2>Głosowania sejmowe</h2>
                     <p>
                         Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                         Praesent consequat est vitae mauris placerat, eu tempor
