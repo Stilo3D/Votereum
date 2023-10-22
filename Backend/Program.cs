@@ -123,8 +123,8 @@ using (var scope = app.Services.CreateScope())
         {
             List<User> users = new List<User>
             {
-                new User("01234567890", "Przemysław", "Kuczynski", "admin@Votereum.com", "Admin123#", "ADM 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id: 4, true),
-                new User("01234567891", "Rafał", "Kurzyna", "admin@Votereum.com", "Admin123#", "ADM 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id: 4, true),
+                new User("01234567890", "Przemysław", "Kuczynski", "admin1@Votereum.com", "Admin123#", "ADM 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id: 4, true),
+                new User("01234567891", "Rafał", "Kurzyna", "admin2@Votereum.com", "Admin123#", "ADM 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id: 4, true),
                 new User("12345678901", "Przemysław", "Kuczyński", "manage1@Votereum.com", "Manage123#", "MAN 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manage")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manage").Id : 4, true),
                 new User("12345678902", "Rafał", "Kurzyna", "manage2@Votereum.com", "Manage123#", "MAN 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manage")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manage").Id : 4, true),
                 new User("23456789012", "Przemysław", "Kuczyński", "envoy1@sejmRP.com", "Envoy123#", "ENV 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4,true),
@@ -141,7 +141,8 @@ using (var scope = app.Services.CreateScope())
             DateTime data = DateTime.Now.Date;
             //List<Vote> votes = new List<Vote>
             //{
-            //    new Vote{Id=1, Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2033 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
+            //    new Vote{Id=1, Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2025 r.",
+            //    Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
             //    new Vote{Id=2 ,Name="Inne Wybory Przydenckie na które user zaglosował", Description="Na potrzby sprawdzenia statusów", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
             //    new Vote{Id=3 ,Name="Inne Wybory Przydenckie w zakonczone", Description="Na potrzeby sprawdzenia statusów", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,10,0,0,0), EndDate=new DateTime(2023,10,10,23,59,59)},
             //    new Vote{Id=4 ,Name="Inne Wybory Przydenckie niewystartowane", Description="Na potrzeby sprawdzenia statusów", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,20,0,0,0), EndDate=new DateTime(2023,10,20,23,59,59)},
