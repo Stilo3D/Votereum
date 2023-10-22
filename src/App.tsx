@@ -1,11 +1,7 @@
 import React, { useEffect } from 'react';
 import './App.css';
-// import Snackbar from '@mui/material/Snackbar';
-// import Stack from '@mui/material/Stack';
-import MuiAlert, { AlertProps } from '@mui/material/Alert';
 import { LOCALSTORAGE, PATHS } from './utils/consts';
 import jwtDecode from 'jwt-decode';
-//import { UserContext } from "./Zustand/useStore";
 import Home from './Pages/Home/Home';
 import NavBar from './Components/NavBar/NavBar';
 import { Route, Routes } from 'react-router-dom';
@@ -22,60 +18,24 @@ import Vote from './Pages/Vote/Vote';
 import RightsVoteValidity from './Components/RightsVoteValidity/RightsVoteValidity';
 import { SnackbarProvider } from './Hooks/useSnackbar';
 
-// eslint-disable-next-line prefer-arrow-callback, no-unused-vars
-const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
-    props,
-    ref
-) {
-    return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
-});
 function App() {
-    //const { login: loginContext, setRole } = useContext(UserContext);
-    //const [open, setOpen] = useState(false);
-    const { login } = useUserStore();
+    const { login, isLogged } = useUserStore();
     const { startTokenValidityCheck } = AuthService();
-    // const handleClose = (
-    //     event?: React.SyntheticEvent | Event,
-    //     reason?: string
-    // ) => {
-    //     if (reason === 'clickaway') {
-    //         return;
-    //     }
-
-    //     setOpen(false);
-    // };
 
     useEffect(() => {
         const token = localStorage.getItem(LOCALSTORAGE.accessToken);
         if (token) {
-            //loginContext();
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const decodedToken: any = jwtDecode(token);
-            // eslint-disable-next-line no-debugger
-            login({ id: decodedToken.sub, role: decodedToken.roleName });
+            login({
+                id: decodedToken.sub,
+                name: decodedToken.name,
+                surname: decodedToken.surName,
+                role: decodedToken.roleName,
+                roleName: decodedToken.rolePolishName,
+            });
         }
     }, []);
-
-    // return (
-    //   <div className="App">
-    //     <Stack spacing={2} sx={{ width: "100%" }}>
-    //       <Snackbar
-    //         anchorOrigin={{ vertical: "top", horizontal: "center" }}
-    //         open={open}
-    //         autoHideDuration={6000}
-    //         onClose={handleClose}
-    //       >
-    //         <Alert
-    //           onClose={handleClose}
-    //           severity="success"
-    //           sx={{ width: "100%" }}
-    //         >
-    //           Zarejestrowano pomyślnie
-    //         </Alert>
-    //       </Snackbar>
-    //     </Stack>
-    //   </div>
-    // );
 
     useEffect(() => {
         // Wywołaj startTokenValidityCheck z klasy TokenService
@@ -92,7 +52,10 @@ function App() {
             <div className="app">
                 <NavBar />
                 <Routes>
-                    <Route path={PATHS.Home} element={<Home />} />
+                    <Route
+                        path={PATHS.Home}
+                        element={isLogged ? <UserHome /> : <Home />}
+                    />
                     <Route path={PATHS.Login} element={<Login />} />
                     <Route path={PATHS.Register} element={<Register />} />
                     <Route path={PATHS.Logout} element={<LogoutComponent />} />

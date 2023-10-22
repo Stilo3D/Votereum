@@ -56,6 +56,15 @@ namespace Votereum.Models
             this.IsVerified = IsVerified;
         }
 
+        public string HidePesel()
+        {
+            var pesel = this.Pesel;
+            string lastDigits = pesel.Substring(pesel.Length - 3);
+            string maskedPesel = new string('*', pesel.Length - 3) + lastDigits;
+
+            return maskedPesel;
+        }
+
         public bool ValidatePesel()
         {
             int[] multipliers = { 1, 3, 7, 9, 1, 3, 7, 9, 1, 3 };

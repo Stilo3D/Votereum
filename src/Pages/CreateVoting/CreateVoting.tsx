@@ -177,7 +177,7 @@ const CreateVoting = () => {
                                     <Button
                                         text="Wstecz"
                                         className="btn1 registerButton"
-                                        link={PATHS.Register}
+                                        link={PATHS.UserHome}
                                         fontWeight={100}
                                     />
                                     <Button

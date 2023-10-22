@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import Button from '../Button/Button';
 import useUserStore from '../../Zustand/useStore';
 import useAuth from '../../Hooks/useAuth';
+import UserAvatar from '../Avatar/Avatar';
 
 const NavBar = () => {
     //const { Logout } = useAuth();
@@ -52,6 +53,12 @@ const NavBar = () => {
                     <span className="OneLink" onClick={Logout}>
                         Wyloguj
                     </span>
+                )}
+                {isLogged && (
+                    <UserAvatar
+                        name={user?.name + ' ' + user?.surname}
+                        size="50"
+                    ></UserAvatar>
                 )}
             </div>
         </nav>

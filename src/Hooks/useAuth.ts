@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { useNavigate } from 'react-router-dom';
 import { ILogin } from '../Models/requests/ILogin';
 import { IServerResponse } from '../Models/IServerResponse';
@@ -42,7 +43,14 @@ const useAuth = () => {
 
             //loginContext();
             //debugger;
-            login({ id: decodedToken.sub, role: decodedToken.roleName });
+            //login({ id: decodedToken.sub, role: decodedToken.roleName });
+            login({
+                id: decodedToken.sub,
+                name: decodedToken.name,
+                surname: decodedToken.surName,
+                role: decodedToken.roleName,
+                roleName: decodedToken.rolePolishName,
+            });
             navigate(PATHS.UserHome);
             // window.location.reload();
 

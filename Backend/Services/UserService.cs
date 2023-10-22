@@ -41,37 +41,55 @@ namespace Votereum.Services
             result.users = new List<UserData>();
             foreach (var user in users)
             {
-                var pesel = user.Pesel;
-                string lastDigits = pesel.Substring(pesel.Length - 3);
-                string maskedPesel = new string('*', pesel.Length - 3) + lastDigits;
-
                 result.users.Add(new UserData
                 {
                     Id = user.Id,
                     Name = user.Name,
                     Surname = user.Surname,
-                    Pesel = maskedPesel,
+                    Pesel = user.HidePesel(),
                     RoleId = user.RoleId
                 });
             }
             return result;
         }
+
+        public async Task<UserResponse> GetUser(int UserId)
+        {
+            UserResponse result = new UserResponse();
+            var user = await _context.Users.Include(r => r.Role).FirstOrDefaultAsync(u => u.Id == UserId);
+            if (user == null)
+            {
+                result.errorCode = 404;
+                result.Message = "Nie znaleziono użytkownika";
+                return result;
+            }
+            result.user = new UserData 
+            { 
+                Id = UserId, 
+                Name = user.Name, 
+                Surname = user.Surname, 
+                Pesel = user.HidePesel(),
+                RoleId = user.RoleId,
+                RoleName = user.Role.RoleName,
+            };
+            return result;
+        }
+
         public async Task<ManagePeopleResponse> GetManagePeople()
         {
             var users = await _context.Users.ToListAsync();
             ManagePeopleResponse result = new ManagePeopleResponse();
             result.users = new List<UserPartData>();
 
-
             foreach (var user in users)
-            {          
-                if (user.RoleId ==2)
-                result.users.Add(new UserPartData
-                {
-                    Id = user.Id,
-                    Name = user.Name,
-                    Surname = user.Surname,
-                });
+            {
+                if (user.RoleId == 2)
+                    result.users.Add(new UserPartData
+                    {
+                        Id = user.Id,
+                        Name = user.Name,
+                        Surname = user.Surname,
+                    });
             }
             return result;
         }
@@ -116,7 +134,7 @@ namespace Votereum.Services
         {
             var roles = await _context.Roles.ToListAsync();
             RolesResponse result = new RolesResponse();
-            result.roles= new List<RoleData>();
+            result.roles = new List<RoleData>();
             foreach (var role in roles)
             {
                 result.roles.Add(new RoleData
@@ -132,7 +150,7 @@ namespace Votereum.Services
 
         public async Task<AuthResponse> Login(UserLogin user)
         {
-            AuthResponse result = new AuthResponse();        
+            AuthResponse result = new AuthResponse();
 
             var hasher = new PasswordHasher<User>();
             var userDB = await _context.Users.Include(r => r.Role).FirstOrDefaultAsync(u => u.Pesel.Equals(user.Pesel));
@@ -164,14 +182,17 @@ namespace Votereum.Services
             {
                 new Claim(JwtRegisteredClaimNames.Sub,userDB.Id.ToString()),
                 new Claim(ClaimTypes.Role,userDB.Role.RoleName),
-                new Claim("roleName",userDB.Role.RoleName)
+                new Claim("name",userDB.Name),
+                new Claim("surName",userDB.Surname),
+                new Claim("roleName",userDB.Role.RoleName),
+                new Claim("rolePolishName",userDB.Role.PolishName)
             };
 
             var token = new JwtSecurityToken(
                 issuer: _configuration["JWT:Issuer"],
                 audience: _configuration["JWT:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(1),
+                expires: DateTime.UtcNow.AddDays(1),
                 signingCredentials: new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256) // Uwierzytelnianie z użyciem HMACSHA256
             );
             var tokenString = tokenHandler.WriteToken(token);
@@ -210,7 +231,7 @@ namespace Votereum.Services
 
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
-            var newUser=_context.Users.FirstOrDefault(p => p.Pesel.Equals(user.Pesel));
+            var newUser = _context.Users.FirstOrDefault(p => p.Pesel.Equals(user.Pesel));
             result.user = new UserData
             {
                 Id = user.Id,

@@ -13,7 +13,7 @@ const ProgressBar: React.FC<ProgressProps> = ({ nameValue, value, color }) => {
         border: '3px solid #111',
         borderRadius: 10,
         textAlign: 'right' as const,
-        display: 'flex', // Dodaj display: flex
+        display: 'flex',
         justifyContent: 'space-between',
         marginBottom: '1vh',
     };
@@ -22,7 +22,7 @@ const ProgressBar: React.FC<ProgressProps> = ({ nameValue, value, color }) => {
         height: '100%',
         width: `${value}%`,
         backgroundColor: color || '#444',
-        borderRadius: 10,
+        borderRadius: 5,
         textAlign: 'left' as const,
         display: 'flex',
         alignItems: 'center', // Dodaj align-items

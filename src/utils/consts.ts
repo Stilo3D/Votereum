@@ -27,6 +27,7 @@ export const PATHS = {
 export const ENDPOINTS = {
     Login: '/Users/Login',
     Register: '/Users/Register',
+    GetUser: '/Users/GetUser',
     GetUsers: '/Users/GetUsers',
     GetFilteredUsers: '/Users/GetFilteredUsers',
     GetRoles: '/Users/GetRoles',

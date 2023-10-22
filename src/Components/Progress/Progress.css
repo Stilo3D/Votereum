@@ -1,5 +1,8 @@
-a.value{
+a.value {
     display: flex;
     align-items: center;
-    margin-right: 1vh;
+    background-color:#111;
+    padding: 1vh;
+    padding-right: 1vw;
+    width: 1.5vw;
 }

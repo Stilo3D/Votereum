@@ -44,13 +44,25 @@ namespace Votereum.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<UsersResponse>> GetUsers()
         {
-            if (_context.Users == null)
-            {
-                _httpService.HttpResult(404);//Notfound
-            }
             var response = await _userService.GetUsers();
+            if (response.errorCode != 0)
+            {
+                return _httpService.HttpResult(response.errorCode);
+            }
             return _httpService.HttpOK(response);
-            //return Ok(response);
+        }
+        
+        // GET: api/GetUsers
+        [HttpGet("GetUser")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<UsersResponse>> GetUser(int UserId)
+        {
+            var response = await _userService.GetUser(UserId);
+            if (response.errorCode != 0)
+            {
+                return _httpService.HttpResult(response.errorCode);
+            }
+            return _httpService.HttpOK(response);
         }
 
         // GET: api/GetManagePeople
@@ -58,11 +70,11 @@ namespace Votereum.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<UserPartData>> GetManagePeople()
         {
-            if (_context.Users == null)
-            {
-                _httpService.HttpResult(404);//Notfound
-            }
             var response = await _userService.GetManagePeople();
+            if (response.errorCode != 0)
+            {
+                return _httpService.HttpResult(response.errorCode);
+            }
             return _httpService.HttpOK(response);
         }
 
@@ -71,14 +83,12 @@ namespace Votereum.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<UsersResponse>> GetRoles()
         {
-            if (_context.Roles == null)
-            {
-                return _httpService.HttpResult(404);
-            }
             var response = await _userService.GetRoles();
-            //return Ok(response);
+            if (response.errorCode != 0)
+            {
+                return _httpService.HttpResult(response.errorCode);
+            }
             return _httpService.HttpOK(response);
-            //return new StatusCodeResult(200);
         }
 
         // GET: api/GetRoles
@@ -86,11 +96,11 @@ namespace Votereum.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<List<UserData>>> GetFilteredUsers(string search)
         {
-            if (_context.Users == null)
-            {
-                return _httpService.HttpResult(404);
-            }
             var response = await _userService.GetFilteredUsers(search);
+            if (response.errorCode != 0)
+            {
+                return _httpService.HttpResult(response.errorCode);
+            }
             return _httpService.HttpOK(response);
             //return Ok(response);
         }
@@ -105,7 +115,6 @@ namespace Votereum.Controllers
                 return _httpService.HttpResult(result.errorCode,result.Message);
             }
             return _httpService.HttpOK(result);
-            //return Ok(result);
         }
 
         [HttpPost("SetUserRole")]

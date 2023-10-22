@@ -1,7 +1,6 @@
 /* eslint-disable no-debugger */
 import Button from '../../Components/Button/Button';
 import { PATHS } from '../../utils/consts';
-import Profile from '../../Assets/Profile.png';
 import './UserHome.css';
 import useData from '../../Hooks/useData';
 import { useEffect, useState } from 'react';
@@ -9,16 +8,16 @@ import { IVotesData } from '../../Models/responses/IVotesData';
 import Tile from '../../Components/Tile/Tile';
 import Progress from '../../Components/Progress/Progress';
 import { useNavigate } from 'react-router';
-import useVoteStore from '../../Zustand/useStore';
+import useStore from '../../Zustand/useStore';
+import UserAvatar from '../../Components/Avatar/Avatar';
 // import { IVoteResult } from '../../Models/responses/IVoteResult';
 
 const UserHome = () => {
     const { getVotesData } = useData();
     const navigate = useNavigate();
-    const { setVote } = useVoteStore();
+    // eslint-disable-next-line no-unused-vars
+    const { setVote, user } = useStore();
     const [data, setData] = useState<IVotesData[]>([]);
-    //const [voteResults, setVoteResults] = useState<IVoteResult[]>();
-    // const resultsDictionary: Record<number, IVoteResult[]> = {};
     useEffect(() => {
         const getVotes = async () => {
             const response = await getVotesData();
@@ -30,26 +29,14 @@ const UserHome = () => {
                 console.log(votes);
             }
         };
-        // const getVoteResults = async (id: number) => {
-        //     const response = await getVoteResultsData(id);
-        //     if (response.succeed) {
-        //         const data = JSON.stringify(response.data);
-        //         const votesData = JSON.parse(data);
-        //         const votes: IVotesData[] = votesData.votes;
-        //         setData(votes);
-        //     }
-        // };
         getVotes();
     }, []);
 
     const handleSubmit = (id: number) => {
-        // Tutaj możesz zaktualizować stan za pomocą setVote
         const vote = data.find((element) => element.id === id);
         if (vote != undefined) {
             setVote(vote);
         }
-
-        // A następnie przekierować użytkownika do innej ścieżki
         navigate(PATHS.Vote + id);
     };
     return (
@@ -81,9 +68,6 @@ const UserHome = () => {
                                     value={result.votesPercetage}
                                 />
                             ))}
-                            {/* <Progress nameValue="TUSK Donald" value={50.5} />
-                            <Progress nameValue="HOŁOWNIA Szymon" value={48} />
-                            <Progress nameValue="DUDA Andrzej" value={2} /> */}
                         </div>
                         <div className="voting-button">
                             {vote.isVoted ||
@@ -121,19 +105,24 @@ const UserHome = () => {
             </div>
             <div className="config-container">
                 <div className="center-content">
-                    <img className="Profile" src={Profile} alt="Profile" />
+                    <h2>Twoje Dane</h2>
+                    <UserAvatar
+                        name={user?.name + ' ' + user?.surname}
+                        size="150"
+                    ></UserAvatar>
                     <div className="info">
                         <p>
-                            Przejdź do ustawień konta, aby skonfigurować swoje
-                            dane
+                            <span className="label">Imię:</span>
+                            <span className="userValues">{user?.name}</span>
                         </p>
-                    </div>
-                    <div className="button">
-                        <Button
-                            text="Konfiguruj"
-                            link={PATHS.Account}
-                            className="btn"
-                        />
+                        <p>
+                            <span className="label">Nazwisko:</span>
+                            <span className="userValue">{user?.surname}</span>
+                        </p>
+                        <p>
+                            <span className="label">Typ:</span>
+                            <span className="userValue">{user?.roleName}</span>
+                        </p>
                     </div>
                 </div>
             </div>

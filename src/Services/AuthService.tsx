@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { LOCALSTORAGE } from '../utils/consts';
 import jwtDecode from 'jwt-decode';
 import useUserStore from '../Zustand/useStore';
@@ -44,7 +45,13 @@ const AuthService = () => {
             //loginContext();
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const decodedToken: any = jwtDecode(token);
-            login({ id: decodedToken.sub, role: decodedToken.roleName });
+            login({
+                id: decodedToken.sub,
+                name: decodedToken.name,
+                surname: decodedToken.surName,
+                role: decodedToken.roleName,
+                roleName: decodedToken.rolePolishName,
+            });
         }
     };
     return { checkTokenValidity, startTokenValidityCheck, userToState };

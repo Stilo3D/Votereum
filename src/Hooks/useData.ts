@@ -7,6 +7,7 @@ import useUserStore from '../Zustand/useStore';
 import AuthService from '../Services/AuthService';
 import jwtDecode from 'jwt-decode';
 import { ISendVote } from '../Models/requests/ISendVote';
+import { IUsersData } from '../Models/responses/IUsersData';
 
 const useData = () => {
     const { user } = useUserStore();
@@ -33,6 +34,33 @@ const useData = () => {
             };
         }
     };
+
+    const getUserData = async (id: number): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetUser + '?UserId=' + id,
+                {
+                    headers: {
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            const rawData: IUsersData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
+
     const getFilteredUsersData = async (
         search: string
     ): Promise<IServerResponse> => {
@@ -255,6 +283,7 @@ const useData = () => {
     };
     return {
         getUsersData,
+        getUserData,
         getFilteredUsersData,
         getRolesData,
         getVotesData,

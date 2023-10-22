@@ -27,22 +27,6 @@ namespace Votereum.Controllers
             _httpService = httpservice;
         }
 
-        [HttpPost("Vote")]
-        [Authorize]
-        public async Task<ActionResult<BasicResponse>> Vote([FromBody] VoteReq req)
-        {
-            BasicResponse response;
-            try
-            {
-                response = await  _votingService.Vote(req.VoteId, req.UserId, req.CandidateNumber);
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
-
         [HttpGet("GetUserVotes")]
         [Authorize]
         public async Task<ActionResult<VotesResponse>> GetUserVotes(int UserId)
@@ -60,13 +44,29 @@ namespace Votereum.Controllers
         }
 
         [HttpGet("GetManageUserVotes")]
-        [Authorize(Roles = "Manage Person")]
+        [Authorize(Roles = "Manage")]
         public ActionResult<VotesResponse> GetManageUserVotes(int UserId)
         {
             VotesResponse response;
             try
             {
                 response = _votingService.GetManageUserVotes(UserId);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost("Vote")]
+        [Authorize]
+        public async Task<ActionResult<BasicResponse>> Vote([FromBody] VoteReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                response = await  _votingService.Vote(req.VoteId, req.UserId, req.CandidateNumber);
             }
             catch (Exception ex)
             {
@@ -92,7 +92,7 @@ namespace Votereum.Controllers
         }
 
         [HttpPost("UpdateVote")]
-        [Authorize(Roles = "Manage Person")]
+        [Authorize(Roles = "Manage")]
         public ActionResult<BasicResponse> UpdateVote([FromBody] VoteInsertReq req)
         {
             BasicResponse response;

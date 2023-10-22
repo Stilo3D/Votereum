@@ -15,7 +15,7 @@ const Loader: React.FC<LoaderProps> = ({ message }) => {
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                height: '100vh',
+                height: 'calc(100vh - 100px)',
             }}
         >
             <CircularProgress color="success" thickness={4} />
