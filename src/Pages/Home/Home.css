@@ -20,7 +20,7 @@ body {
     padding: 2rem;
 }
 
-.header {
+.home-header {
     font-size: 3em;
     margin-bottom: -1em;
 }
@@ -145,7 +145,7 @@ body {
 }
 
 .image {
-    margin-right: auto; /* Przesuwa obrazek na prawą stronę */
+    margin-right: 5vw; /* Przesuwa obrazek na prawą stronę */
     flex-shrink: 0; /* Zapobiega zmniejszaniu obrazka */
 }
 

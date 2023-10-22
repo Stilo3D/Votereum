@@ -3,31 +3,13 @@ import Logo from '../../Assets/Votereum.png';
 import Img from '../../Assets/img.png';
 import Button from '../../Components/Button/Button';
 import { PATHS, TITLE } from '../../utils/consts';
-import { Contract } from 'ethers';
-import { getContract } from '../../contract/contract';
-import { useEffect, useState } from 'react';
 
 const Home = () => {
-    const [contract, setContract] = useState<Contract>();
-
-    async function sendTx() {
-        console.log(await contract?.showCount(), ' - before vote');
-        const tx = await contract?.doTransaction();
-        const a = await tx.wait();
-        console.log(a);
-        console.log(await contract?.showCount(), ' - after vote');
-        return contract;
-    }
-
-    useEffect(() => {
-        setContract(getContract());
-    }, []);
-
     return (
         <div className="Home">
             <div className="container">
                 <div className="center-left">
-                    <div className="header">
+                    <div className="home-header">
                         <h1>{TITLE}</h1>
                     </div>
                     <div className="title">
@@ -38,14 +20,9 @@ const Home = () => {
                     </div>
                     <div className="button-container">
                         <Button
-                            text="Zarejestruj sie"
+                            text="Zarejestruj się"
                             link={PATHS.Register}
                             className="btn"
-                        />
-                        <Button
-                            text="Sprawdź"
-                            onClick={() => sendTx()}
-                            className="btn secondButton rightbutton"
                         />
                     </div>
                 </div>
@@ -110,7 +87,7 @@ const Home = () => {
                     publicznej sieci blockchain
                 </div>
                 <div className="functional-title">
-                    Oferowane funkcjonalnosci
+                    Oferowane funkcjonalności
                 </div>
                 <div className="functional1">
                     <h2>Wybory prezydenckie</h2>
@@ -129,7 +106,7 @@ const Home = () => {
                     </p>
                 </div>
                 <div className="functional2">
-                    <h2>Wybory sejmowe</h2>
+                    <h2>Głosowania sejmowe</h2>
                     <p>
                         Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                         Praesent consequat est vitae mauris placerat, eu tempor

@@ -1,9 +1,16 @@
-import Cookies from 'js-cookie';
-import { PATHS } from '../../utils/consts';
+//import { useNavigate } from 'react-router';
+import { LOCALSTORAGE } from '../../utils/consts';
+//import useUserStore from '../../Zustand/useStore';
 
+// const navigate = useNavigate();
+// const { logout } = useUserStore();
 const Logout = () => {
-    Cookies.remove('auth');
-    window.location.href = PATHS.Home;
+    localStorage.removeItem(LOCALSTORAGE.accessToken);
+    localStorage.removeItem(LOCALSTORAGE.expirationToken);
+
+    //window.location.href = PATHS.Login;
+    //logout();
+    //navigate(PATHS.Login);
     return <div></div>;
 };
 export default Logout;

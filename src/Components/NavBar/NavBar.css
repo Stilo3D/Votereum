@@ -27,7 +27,7 @@ img.Logo {
 }
 
 .Links :is(.OneLink) {
-    font-size: 30px;
+    font-size: 20px;
     font-weight: bold;
     color: white;
     text-decoration: none;
@@ -37,4 +37,10 @@ img.Logo {
 .Links :is(.Button) {
     height: 3.3em;
     padding-left: 2em;
+}
+
+.OneLink:hover {
+    font-size: 22px;
+    transition: font 0.3s ease-in-out;
+    text-decoration: underline gray;
 }

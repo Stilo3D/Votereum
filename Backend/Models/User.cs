@@ -12,6 +12,8 @@ namespace Votereum.Models
     public class User
     {
         [Key]
+        public int Id { get; set; }
+        [Required]
         public string Pesel { get; set; }
 
         [Required]
@@ -52,6 +54,15 @@ namespace Votereum.Models
             this.RoleId = RoleId;
             this.IDCardNumber = IDCardNumber;
             this.IsVerified = IsVerified;
+        }
+
+        public string HidePesel()
+        {
+            var pesel = this.Pesel;
+            string lastDigits = pesel.Substring(pesel.Length - 3);
+            string maskedPesel = new string('*', pesel.Length - 3) + lastDigits;
+
+            return maskedPesel;
         }
 
         public bool ValidatePesel()
