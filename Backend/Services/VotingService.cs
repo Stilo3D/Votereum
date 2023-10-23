@@ -162,7 +162,7 @@ namespace Votereum.Services
                 _context.Votes.Add(new Vote { Id = votingId, Name = Name, Description = Description, TypeID = TypeId, UserManageID = UserManageID, StartDate = StartDate, EndDate = EndDate });
                 _context.SaveChanges();
                 response.Message = "Głosowanie zostało dodane";
-                string[] can = new string[] { "HOŁOWNIA Szymon", "TUSK Donald", "KURZYNA Rafał", "KUCZYŃSKI Przemysław" };
+                string[] can = new string[] {"KAMIŃSKI Paweł", "KONOPKO Sylwia", "WIŚNIEWSKI Robert", "ZAWADZKA Magdalena" };
 
                 await AddCandidates(can, votingId);
                 await OpenVote();
