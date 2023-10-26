@@ -3,28 +3,16 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
-import Home from './Pages/Home/Home';
-import { PATHS } from './utils/consts';
-import { Route, BrowserRouter as Router, Routes } from 'react-router-dom';
-import NavBar from './Components/NavBar/NavBar';
-import Logout from './Pages/Logout/Logout';
-import Login from './Pages/Login/Login';
-import Register from './Pages/Register/Register';
+import { BrowserRouter as Router } from 'react-router-dom';
 
 const root = ReactDOM.createRoot(
     document.getElementById('root') as HTMLElement
 );
+
 root.render(
     <React.StrictMode>
         <Router>
-            <NavBar />
             <App />
-            <Routes>
-                <Route path={PATHS.Home} element={<Home />} />
-                <Route path={PATHS.Login} element={<Login />} />
-                <Route path={PATHS.Register} element={<Register />} />
-                <Route path={PATHS.Logout} element={<Logout />} />
-            </Routes>
         </Router>
     </React.StrictMode>
 );

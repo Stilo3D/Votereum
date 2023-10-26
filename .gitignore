@@ -799,3 +799,5 @@ Temporary Items
 
 # Ignoruj plik appsettings.json
 Backend/appsettings.json
+**/cert/cert.pem
+**/cert/key.pem

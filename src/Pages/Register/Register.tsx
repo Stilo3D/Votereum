@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import * as React from 'react';
 import Button from '../../Components/Button/Button';
 import useAuth from '../../Hooks/useAuth';
 import { RegisterState } from '../../Models/RegisterState';
@@ -33,7 +34,6 @@ const validationSchema = Yup.object().shape({
 
 export const Register = () => {
     const [errorMessage, setErrorMessage] = useState('');
-
     const { Register } = useAuth();
     const handleSubmit = async (values: RegisterState) => {
         const response = await Register(values);
@@ -44,97 +44,129 @@ export const Register = () => {
     };
 
     return (
-        <Formik
-            initialValues={{
-                Name: '',
-                Surname: '',
-                Pesel: '',
-                IDCardNumber: '',
-                Password: '',
-                RePassword: '',
-            }}
-            validationSchema={validationSchema}
-            onSubmit={(values: RegisterState) => handleSubmit(values)}
-        >
-            <Form>
-                <div className="register-container">
-                    <h1 className="register-header">Rejestracja</h1>
+        <>
+            <Formik
+                initialValues={{
+                    Name: '',
+                    Surname: '',
+                    Pesel: '',
+                    IDCardNumber: '',
+                    Password: '',
+                    RePassword: '',
+                }}
+                validationSchema={validationSchema}
+                onSubmit={(values: RegisterState) => handleSubmit(values)}
+            >
+                <Form>
+                    <div className="form-container">
+                        <h1 className="register-header">Rejestracja</h1>
 
-                    <div className="input-div">
-                        <div className="Name">
-                            <label htmlFor="Name">Imię:</label>
-                            <Field type="text" name="Name" />
-                            <ErrorMessage
-                                name="Name"
-                                component="div"
-                                className="error-message"
-                            />
-                        </div>
-                        <div className="Surname">
-                            <label htmlFor="Surname">Nazwisko:</label>
-                            <Field type="text" name="Surname" />
-                            <ErrorMessage
-                                name="Surname"
-                                component="div"
-                                className="error-message"
-                            />
-                        </div>
-                        <div className="Pesel">
-                            <label htmlFor="Pesel">PESEL:</label>
-                            <Field type="text" name="Pesel" />
-                            <ErrorMessage
-                                name="Pesel"
-                                component="div"
-                                className="error-message"
-                            />
-                        </div>
-                        <div className="IDCardNumber">
-                            <label htmlFor="IDCardNumber">Numer dowodu:</label>
-                            <Field type="text" name="IDCardNumber" />
-                            <ErrorMessage
-                                name="IDCardNumber"
-                                component="div"
-                                className="error-message"
-                            />
-                        </div>
-                        <div className="Password">
-                            <label htmlFor="Password">Hasło:</label>
-                            <Field type="password" name="Password" />
-                            <ErrorMessage
-                                name="Password"
-                                component="div"
-                                className="error-message"
-                            />
-                        </div>
-                        <div className="RePassword">
-                            <label htmlFor="RePassword">Powtórz hasło:</label>
-                            <Field type="password" name="RePassword" />
-                            <ErrorMessage
-                                name="RePassword"
-                                component="div"
-                                className="error-message"
-                            />
-                        </div>
-                        {errorMessage && (
-                            <div className="error-message">{errorMessage}</div>
-                        )}
-                        <div className="buttons-div">
-                            <Button
-                                text="Logowanie"
-                                fontWeight={100}
-                                className="btn1 loginButton"
-                                link={PATHS.Login}
-                            />
-                            <Button
-                                fontWeight={100}
-                                text="Zarejestruj się"
-                                className="btn1 submitButton"
-                            />
+                        <div className="input-div">
+                            <div className="Name">
+                                <label htmlFor="Name">Imię:</label>
+                                <Field
+                                    type="text"
+                                    name="Name"
+                                    className="input-text"
+                                />
+                                <ErrorMessage
+                                    name="Name"
+                                    component="div"
+                                    className="error-message"
+                                />
+                            </div>
+                            <div className="Surname">
+                                <label htmlFor="Surname">Nazwisko:</label>
+                                <Field
+                                    type="text"
+                                    name="Surname"
+                                    className="input-text"
+                                />
+                                <ErrorMessage
+                                    name="Surname"
+                                    component="div"
+                                    className="error-message"
+                                />
+                            </div>
+                            <div className="Pesel">
+                                <label htmlFor="Pesel">PESEL:</label>
+                                <Field
+                                    type="text"
+                                    name="Pesel"
+                                    className="input-text"
+                                />
+                                <ErrorMessage
+                                    name="Pesel"
+                                    component="div"
+                                    className="error-message"
+                                />
+                            </div>
+                            <div className="IDCardNumber">
+                                <label htmlFor="IDCardNumber">
+                                    Numer dowodu:
+                                </label>
+                                <Field
+                                    type="text"
+                                    name="IDCardNumber"
+                                    className="input-text"
+                                />
+                                <ErrorMessage
+                                    name="IDCardNumber"
+                                    component="div"
+                                    className="error-message"
+                                />
+                            </div>
+                            <div className="Password">
+                                <label htmlFor="Password">Hasło:</label>
+                                <Field
+                                    type="password"
+                                    name="Password"
+                                    className="input-text"
+                                />
+                                <ErrorMessage
+                                    name="Password"
+                                    component="div"
+                                    className="error-message"
+                                />
+                            </div>
+                            <div className="RePassword">
+                                <label htmlFor="RePassword">
+                                    Powtórz hasło:
+                                </label>
+                                <Field
+                                    type="password"
+                                    name="RePassword"
+                                    className="input-text"
+                                />
+                                <ErrorMessage
+                                    name="RePassword"
+                                    component="div"
+                                    className="error-message"
+                                />
+                            </div>
+                            {errorMessage && (
+                                <div className="error-message">
+                                    {errorMessage}
+                                </div>
+                            )}
+                            <div className="buttons-div">
+                                <Button
+                                    text="Logowanie"
+                                    fontWeight={100}
+                                    className="btn1 loginButton"
+                                    link={PATHS.Login}
+                                />
+                                <Button
+                                    fontWeight={100}
+                                    text="Zarejestruj się"
+                                    className="btn1 submitButton"
+                                />
+                            </div>
                         </div>
                     </div>
-                </div>
-            </Form>
-        </Formik>
+                </Form>
+            </Formik>
+        </>
     );
 };
 export default Register;

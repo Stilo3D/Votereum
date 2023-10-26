@@ -1,13 +1,15 @@
-const url = window.location;
-export const API_URL =
-    url.port !== ''
-        ? `${url.protocol}//${url.hostname}:5001/api`
-        : `${url.origin}/api`;
+//const url = window.location;
+// export const API_URL =
+//     url.port !== ''
+//         ? `${url.protocol}//${url.hostname}:44300/api`
+//         : `${url.origin}/api`;
+export const API_URL = 'https://localhost:44300/api';
 
 export const TITLE = 'Votereum';
 
 export const PATHS = {
     Home: '/',
+    UserHome: '/Home',
     About: '/About',
     General: '/General',
     Votes: '/Votes',
@@ -15,14 +17,31 @@ export const PATHS = {
     Register: '/Register',
     Logout: '/Logout',
     RecoveryPassword: '/RecoveryPassword',
+    CreateVoting: '/CreateVoting',
+    ChangeRoles: '/ChangeRoles',
+    Account: 'Account',
+    Vote: '/Vote/',
+    VoteDef: '/Vote/:voteId',
 };
 
 export const ENDPOINTS = {
     Login: '/Users/Login',
     Register: '/Users/Register',
+    GetUser: '/Users/GetUser',
+    GetUsers: '/Users/GetUsers',
+    GetFilteredUsers: '/Users/GetFilteredUsers',
+    GetRoles: '/Users/GetRoles',
+    GetManagePeople: '/Users/GetManagePeople',
+    GetUserVotes: 'Voting/GetUserVotes',
+    SetUserRole: '/Users/SetUserRole',
+    SendVote: 'Voting/Vote',
+    CreateVoting: '/Voting/InsertVote',
+    GetVoteResults: '/Voting/GetVoteResults',
+    GetVoteCandidates: 'Voting/GetVoteCandidates',
 };
 
-export const LOCAL_STORAGE = {
-    registered: 'registered',
-    loggedIn: 'loggedIn',
+export const LOCALSTORAGE = {
+    accessToken: 'accessToken',
+    expirationToken: 'expirationToken',
+    timeInterval: 5,
 };

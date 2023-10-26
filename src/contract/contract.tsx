@@ -1,9 +1,60 @@
 import { ethers } from 'ethers';
 const ABI = [
     {
-        inputs: [],
-        name: 'doTransaction',
+        inputs: [
+            {
+                internalType: 'string[]',
+                name: 'candidatesList',
+                type: 'string[]',
+            },
+        ],
+        name: 'addCandidates',
+        outputs: [
+            {
+                internalType: 'string',
+                name: '',
+                type: 'string',
+            },
+        ],
+        stateMutability: 'nonpayable',
+        type: 'function',
+    },
+    {
+        inputs: [
+            {
+                internalType: 'uint256',
+                name: 'id',
+                type: 'uint256',
+            },
+        ],
+        name: 'addVoting',
         outputs: [],
+        stateMutability: 'nonpayable',
+        type: 'function',
+    },
+    {
+        inputs: [],
+        name: 'closeVoting',
+        outputs: [
+            {
+                internalType: 'string',
+                name: '',
+                type: 'string',
+            },
+        ],
+        stateMutability: 'nonpayable',
+        type: 'function',
+    },
+    {
+        inputs: [],
+        name: 'openVoting',
+        outputs: [
+            {
+                internalType: 'string',
+                name: '',
+                type: 'string',
+            },
+        ],
         stateMutability: 'nonpayable',
         type: 'function',
     },
@@ -13,39 +64,37 @@ const ABI = [
         type: 'constructor',
     },
     {
-        inputs: [],
-        name: 'owner',
-        outputs: [
+        inputs: [
             {
-                internalType: 'address',
-                name: '',
-                type: 'address',
+                internalType: 'string',
+                name: 'name',
+                type: 'string',
             },
         ],
-        stateMutability: 'view',
+        name: 'vote',
+        outputs: [
+            {
+                internalType: 'string',
+                name: '',
+                type: 'string',
+            },
+        ],
+        stateMutability: 'nonpayable',
         type: 'function',
     },
     {
         inputs: [],
-        name: 'showCount',
+        name: 'getAllResults',
         outputs: [
             {
-                internalType: 'uint256',
+                internalType: 'string[]',
                 name: '',
-                type: 'uint256',
+                type: 'string[]',
             },
-        ],
-        stateMutability: 'view',
-        type: 'function',
-    },
-    {
-        inputs: [],
-        name: 'voteCount',
-        outputs: [
             {
-                internalType: 'uint256',
+                internalType: 'uint256[]',
                 name: '',
-                type: 'uint256',
+                type: 'uint256[]',
             },
         ],
         stateMutability: 'view',

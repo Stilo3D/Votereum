@@ -1,23 +1,3 @@
-.register-container {
-    background-color: #000;
-    color: #fff;
-    padding: 1vh;
-    border-radius: 10px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    font-weight: 600;
-    width: 30%;
-    position: absolute;
-    top: 75%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    animation-name: fade-in;
-    animation-duration: 1s;
-    animation-timing-function: ease-in-out;
-    border: 3px solid #444;
-    font-size: 2rem;
-    min-width: 500px;
-}
-
 .register-header {
     text-align: center;
     font-size: 3rem;
@@ -32,12 +12,6 @@
     background-color: #8445eb;
 }
 
-.input-div {
-    margin-left: 10%;
-    margin-right: 10%;
-    margin-top: 10%;
-}
-
 .buttons-div {
     display: flex;
     justify-content: flex-end;
@@ -48,15 +22,4 @@
 form {
     display: flex;
     flex-direction: column;
-}
-
-input {
-    margin-top: 1rem;
-    margin-bottom: 1rem;
-    padding: 1rem;
-    width: 100%;
-    font-size: 1.5rem;
-    box-sizing: border-box;
-    border-radius: 15px;
-    border: 1px solid #ccc;
 }
