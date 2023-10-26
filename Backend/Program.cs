@@ -105,7 +105,7 @@ using (var scope = app.Services.CreateScope())
         {
             List<Role> roles = new List<Role>{
                 new Role("Admin","Administrator"),
-                new Role("Manage", "Zarządzający"),
+                new Role("Manager", "Zarządzający"),
                 new Role("Envoy","Poseł"),
                 new Role("User","Obywatel")
             };
@@ -113,7 +113,7 @@ using (var scope = app.Services.CreateScope())
             {
                 new VoteTypes { Name = "Prezydenckie" },
                 new VoteTypes { Name = "Sejmowe - większość zwykła" },
-                new VoteTypes { Name = "Selmowe - większość absolutna" }
+                new VoteTypes { Name = "Sejmowe - większość absolutna" }
             };
             dbContext.Roles.AddRange(roles);
             dbContext.VoteTypes.AddRange(types);
@@ -125,8 +125,8 @@ using (var scope = app.Services.CreateScope())
             {
                 new User("01234567890", "Przemysław", "Kuczynski", "admin1@Votereum.com", "Admin123#", "ADM 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id: 4, true),
                 new User("01234567891", "Rafał", "Kurzyna", "admin2@Votereum.com", "Admin123#", "ADM 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id: 4, true),
-                new User("12345678901", "Przemysław", "Kuczyński", "manage1@Votereum.com", "Manage123#", "MAN 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manage")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manage").Id : 4, true),
-                new User("12345678902", "Rafał", "Kurzyna", "manage2@Votereum.com", "Manage123#", "MAN 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manage")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manage").Id : 4, true),
+                new User("12345678901", "Przemysław", "Kuczyński", "manage1@Votereum.com", "Manage123#", "MAN 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manager")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manager").Id : 4, true),
+                new User("12345678902", "Rafał", "Kurzyna", "manage2@Votereum.com", "Manage123#", "MAN 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manager")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manager").Id : 4, true),
                 new User("23456789012", "Przemysław", "Kuczyński", "envoy1@sejmRP.com", "Envoy123#", "ENV 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4,true),
                 new User("23456789013", "Rafał", "Kurzyna", "envoy2@sejmRP.com", "Envoy123#", "ENV 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4,true),
                 //Normal users to test

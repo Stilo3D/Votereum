@@ -8,6 +8,7 @@ import AuthService from '../Services/AuthService';
 import jwtDecode from 'jwt-decode';
 import { ISendVote } from '../Models/requests/ISendVote';
 import { IUsersData } from '../Models/responses/IUsersData';
+import { IPaginatedReq } from '../Models/requests/IPaginatedReq';
 
 const useData = () => {
     const { user } = useUserStore();
@@ -62,11 +63,50 @@ const useData = () => {
     };
 
     const getFilteredUsersData = async (
-        search: string
+        search: string,
+        req: IPaginatedReq
     ): Promise<IServerResponse> => {
         try {
             const response = await axiosAuth.get(
-                ENDPOINTS.GetFilteredUsers + '?search=' + search,
+                ENDPOINTS.GetFilteredUsers +
+                    '?search=' +
+                    search +
+                    '&pageNumber=' +
+                    req.pageNumber +
+                    '&pageSize=' +
+                    req.pageSize,
+                {
+                    headers: {
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
+
+    const getEnvoysData = async (
+        req: IPaginatedReq
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetEnvoys +
+                    '?pageNumber=' +
+                    req.pageNumber +
+                    '&pageSize=' +
+                    req.pageSize,
                 {
                     headers: {
                         authorization:
@@ -207,7 +247,7 @@ const useData = () => {
     };
     const getManagementPeople = async (): Promise<IServerResponse> => {
         try {
-            const response = await axiosAuth.get(ENDPOINTS.GetManagePeople, {
+            const response = await axiosAuth.get(ENDPOINTS.GetManagers, {
                 headers: {
                     authorization:
                         'Bearer ' +
@@ -285,6 +325,7 @@ const useData = () => {
         getUsersData,
         getUserData,
         getFilteredUsersData,
+        getEnvoysData,
         getRolesData,
         getVotesData,
         setUserRole,

@@ -97,7 +97,7 @@ namespace Votereum.Services
             return response;
         }
 
-        public VotesResponse GetManageUserVotes(int UserId)
+        public VotesResponse GetManagerUserVotes(int UserId)
         {
             VotesResponse response = new VotesResponse();
             response.votes = new List<VoteData>();

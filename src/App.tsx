@@ -10,7 +10,7 @@ import LogoutComponent from './Pages/Logout/Logout';
 import Register from './Pages/Register/Register';
 import Login from './Pages/Login/Login';
 import CreateVoting from './Pages/CreateVoting/CreateVoting';
-import ChangeRoles from './Pages/ChangeRoles/ChangeRoles';
+import ChangeRoles from './Pages/UsersList/UsersList';
 import useUserStore from './Zustand/useStore';
 import UserHome from './Pages/UserHome/UserHome';
 import AuthService from './Services/AuthService';

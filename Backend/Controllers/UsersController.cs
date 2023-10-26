@@ -65,15 +65,28 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        // GET: api/GetManagePeople
-        [HttpGet("GetManagePeople")]
+        // GET: api/GetManagers
+        [HttpGet("GetManagers")]
         [Authorize(Roles = "Admin")]
-        public async Task<ActionResult<UserPartData>> GetManagePeople()
+        public async Task<ActionResult<ManagersResponse>> GetManagers()
         {
-            var response = await _userService.GetManagePeople();
+            var response = await _userService.GetManagers();
             if (response.errorCode != 0)
             {
                 return _httpService.HttpResult(response.errorCode);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        // GET: api/GetManagers
+        [HttpGet("GetEnvoys")]
+        [Authorize(Roles = "Admin, Manager")]
+        public async Task<ActionResult<EnvoysResponse>> GetEnvoys(int pageNumber, int pageSize)
+        {
+            var response = await _userService.GetEnvoys(pageNumber,pageSize);
+            if (response.errorCode != 0)
+            {
+                return _httpService.HttpResult(response.errorCode,response.Message);
             }
             return _httpService.HttpOK(response);
         }
@@ -94,9 +107,9 @@ namespace Votereum.Controllers
         // GET: api/GetRoles
         [HttpGet("GetFilteredUsers")]
         [Authorize(Roles = "Admin")]
-        public async Task<ActionResult<List<UserData>>> GetFilteredUsers(string search)
+        public async Task<ActionResult<List<UserData>>> GetFilteredUsers(string search, int pageNumber, int pageSize)
         {
-            var response = await _userService.GetFilteredUsers(search);
+            var response = await _userService.GetFilteredUsers(search, pageNumber, pageSize);
             if (response.errorCode != 0)
             {
                 return _httpService.HttpResult(response.errorCode);
