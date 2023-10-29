@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import './ChangeRoles.css';
+import './UsersList.css';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -21,30 +21,25 @@ import { IUsersData } from '../../Models/responses/IUsersData';
 import { ISelectedValues } from '../../Models/ISelectedValues';
 import { IRolesData } from '../../Models/responses/IRolesData';
 import { ISetRole } from '../../Models/requests/ISetRole';
-import Snackbar from '@mui/material/Snackbar';
-import Stack from '@mui/material/Stack';
-import MuiAlert, { AlertProps } from '@mui/material/Alert';
 import { TextField } from '@mui/material';
+import { useSnackbar } from '../../Hooks/useSnackbar';
 
-// eslint-disable-next-line prefer-arrow-callback
-const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
-    props,
-    ref
-) {
-    return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
-});
-
-const ChangeRoles = () => {
-    const { getFilteredUsersData, getRolesData, setUserRole } = useData();
+const UsersList = () => {
+    const { getFilteredUsersData, getEnvoysData, getRolesData, setUserRole } =
+        useData();
     const [data, setData] = useState<IUsersData[]>([]);
     const [search, setSearch] = useState('');
     const [rolesData, setRolesData] = useState<IRolesData[]>([]);
     const [selectedValues, setSelectedValues] = useState<ISelectedValues>({});
-    const [responseMessage, setResponseMessage] = useState('');
-    const [open, setOpen] = useState(false);
+
+    const [isOnlyEnvoys, setIsOnlyEnvoys] = useState(false);
+    const [envoysNumber, setEnvoysNumber] = useState(0);
+
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
+    const [allUsersNumber, setAllUsersNumber] = useState(0);
     const darkTheme = createTheme({ palette: { mode: 'dark' } });
+    const showSnackbar = useSnackbar();
 
     useEffect(() => {
         const getRoles = async () => {
@@ -78,12 +73,18 @@ const ChangeRoles = () => {
     const handleButtonClick = async (id: number) => {
         const request: ISetRole = { userId: id, roleId: selectedValues[id] };
         const response = await setUserRole(request);
-        setResponseMessage(response.data as string);
-        setOpen(true);
+        if (response.succeed) {
+            showSnackbar(response.data as string, 'success');
+        } else {
+            showSnackbar('Wystąpił nieoczekiwany błąd', 'error');
+        }
     };
 
-    const handleSearchClick = async () => {
-        const response = await getFilteredUsersData(search);
+    const getUsers = async () => {
+        const response = await getFilteredUsersData(search, {
+            pageNumber: page + 1,
+            pageSize: rowsPerPage,
+        });
         if (response.succeed) {
             const data = JSON.stringify(response.data);
             const usersData = JSON.parse(data);
@@ -93,49 +94,61 @@ const ChangeRoles = () => {
             users.forEach((element) => {
                 newSelectedValues[element.id] = element.roleId;
             });
-
+            setIsOnlyEnvoys(false);
+            setAllUsersNumber(usersData.allUsersNumber);
             setSelectedValues(newSelectedValues);
             setData(users);
         }
+    };
+
+    const getEnvoys = async () => {
+        const response = await getEnvoysData({
+            pageNumber: page + 1,
+            pageSize: rowsPerPage,
+        });
+        if (response.succeed) {
+            const data = JSON.stringify(response.data);
+            const envoysData = JSON.parse(data);
+            const envoys: IUsersData[] = envoysData.envoys;
+
+            const newSelectedValues: Record<number, number> = {};
+            envoys.forEach((element) => {
+                newSelectedValues[element.id] = element.roleId;
+            });
+            setIsOnlyEnvoys(true);
+            setAllUsersNumber(envoysData.envoysNumber);
+            setEnvoysNumber(envoysData.envoysNumber);
+            setSelectedValues(newSelectedValues);
+            setData(envoys);
+        }
+    };
+
+    useEffect(() => {
+        if (isOnlyEnvoys) {
+            getEnvoys();
+        } else {
+            getUsers();
+        }
+    }, [page, rowsPerPage]);
+
+    useEffect(() => {
+        setPage(0);
+    }, [isOnlyEnvoys]);
+
+    const handleSearchClick = async () => {
+        getUsers();
+    };
+
+    const handleSearchEnvoysClick = async () => {
+        getEnvoys();
     };
 
     const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setSearch(event.target.value);
     };
 
-    const handleClose = (
-        event?: React.SyntheticEvent | Event,
-        reason?: string
-    ) => {
-        if (reason === 'clickaway') {
-            return;
-        }
-
-        setOpen(false);
-    };
-
-    const startIndex = page * rowsPerPage;
-    const endIndex = startIndex + rowsPerPage;
-
-    const paginatedData = data.slice(startIndex, endIndex);
     return (
         <div className="form-container table">
-            <Stack spacing={2} sx={{ width: '100%' }}>
-                <Snackbar
-                    anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-                    open={open}
-                    autoHideDuration={6000}
-                    onClose={handleClose}
-                >
-                    <Alert
-                        onClose={handleClose}
-                        severity="success"
-                        sx={{ width: '100%' }}
-                    >
-                        {responseMessage}
-                    </Alert>
-                </Snackbar>
-            </Stack>
             <ThemeProvider theme={darkTheme}>
                 <div className="search">
                     <TextField
@@ -146,24 +159,31 @@ const ChangeRoles = () => {
                         variant="filled"
                         onChange={handleSearchChange}
                     />
+                    <div className="searchButtonContainer">
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            size="small"
+                            onClick={() => handleSearchClick()}
+                            disabled={search === null || search === ''}
+                            className="searchButton"
+                        >
+                            <SearchIcon /> POBIERZ DANE
+                        </Button>
+                    </div>
+                </div>
+                <h1 className="header">Zarządzanie Użytkownikami</h1>
+                <div className="tableTitleContainer">
                     <Button
                         variant="contained"
                         color="primary"
                         size="small"
-                        onClick={() => handleSearchClick()}
-                        disabled={search === null || search === ''}
-                        style={{
-                            backgroundColor: '#06847c',
-                            borderRadius: '5vh',
-                            width: '100%',
-                            height: '5vh',
-                            marginTop: '1vh',
-                        }}
+                        onClick={() => handleSearchEnvoysClick()}
+                        className="searchEnvoysButton"
                     >
-                        <SearchIcon /> POBIERZ DANE
+                        WYŚWIETL POSŁÓW
                     </Button>
                 </div>
-                <h1 className="header">Zarządzanie rolami Użytkowników</h1>
                 <TableContainer component={Paper} elevation={0}>
                     <Table sx={{ minHeight: 100 }} aria-label="simple table">
                         <TableHead>
@@ -189,7 +209,7 @@ const ChangeRoles = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {paginatedData?.map((user) => (
+                            {data?.map((user) => (
                                 <TableRow key={user.id}>
                                     <TableCell
                                         style={{
@@ -294,14 +314,14 @@ const ChangeRoles = () => {
                 <TablePagination
                     rowsPerPageOptions={[1, 2, 5, 10, 25]}
                     component="div"
-                    count={data.length}
+                    count={allUsersNumber}
                     rowsPerPage={rowsPerPage}
                     page={page}
                     onPageChange={handleChangePage}
                     onRowsPerPageChange={handleChangeRowsPerPage}
                 />
 
-                <FormControl>
+                <FormControl id="page-select">
                     <Select
                         value={page}
                         onChange={(e) =>
@@ -309,7 +329,7 @@ const ChangeRoles = () => {
                         }
                     >
                         {Array.from(
-                            { length: Math.ceil(data.length / rowsPerPage) },
+                            { length: Math.ceil(allUsersNumber / rowsPerPage) },
                             (_, index) => (
                                 <MenuItem key={index} value={index}>
                                     {index + 1}
@@ -318,9 +338,21 @@ const ChangeRoles = () => {
                         )}
                     </Select>
                 </FormControl>
+
+                <span
+                    className={
+                        envoysNumber == 460
+                            ? 'envoysNumber'
+                            : 'envoysNumber red-text'
+                    }
+                >
+                    {isOnlyEnvoys == true
+                        ? 'Ilość posłów ' + envoysNumber + ' / 460'
+                        : null}
+                </span>
             </ThemeProvider>
         </div>
     );
 };
 
-export default ChangeRoles;
+export default UsersList;

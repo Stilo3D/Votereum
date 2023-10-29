@@ -19,6 +19,7 @@ using System.Globalization;
 using Votereum.Services.Interfaces;
 using Votereum.Models.Dtos;
 using Votereum.Models.Responses.Data;
+using System.Drawing.Printing;
 
 
 namespace Votereum.Services
@@ -63,11 +64,11 @@ namespace Votereum.Services
                 result.Message = "Nie znaleziono użytkownika";
                 return result;
             }
-            result.user = new UserData 
-            { 
-                Id = UserId, 
-                Name = user.Name, 
-                Surname = user.Surname, 
+            result.user = new UserData
+            {
+                Id = UserId,
+                Name = user.Name,
+                Surname = user.Surname,
                 Pesel = user.HidePesel(),
                 RoleId = user.RoleId,
                 RoleName = user.Role.RoleName,
@@ -75,26 +76,69 @@ namespace Votereum.Services
             return result;
         }
 
-        public async Task<ManagePeopleResponse> GetManagePeople()
+        public async Task<ManagersResponse> GetManagers()
         {
-            var users = await _context.Users.ToListAsync();
-            ManagePeopleResponse result = new ManagePeopleResponse();
-            result.users = new List<UserPartData>();
+            var users = await _context.Users.Where(u => u.RoleId == 2).ToListAsync();
+            ManagersResponse result = new ManagersResponse();
+            result.users = new List<UserData>();
+
+            if (users.Count < 1)
+            {
+                result.errorCode = 404;
+                result.Message = "Nie znaleziono żadnego użytkownika zarządzajacego";
+                return result;
+            }
 
             foreach (var user in users)
             {
-                if (user.RoleId == 2)
-                    result.users.Add(new UserPartData
-                    {
-                        Id = user.Id,
-                        Name = user.Name,
-                        Surname = user.Surname,
-                    });
+                result.users.Add(new UserData
+                {
+                    Id = user.Id,
+                    Name = user.Name,
+                    Surname = user.Surname,
+                });
             }
             return result;
         }
 
-        public async Task<UsersResponse> GetFilteredUsers(string searchQuery)
+        public async Task<EnvoysResponse> GetEnvoys(int pageNumber, int pageSize)
+        {
+            int startIndex = (pageNumber - 1) * pageSize;
+            var envoys = await _context.Users
+                .Include(r => r.Role)
+                .Where(u => u.RoleId == 3)
+                .ToListAsync();
+            EnvoysResponse result = new();
+            result.envoys = new List<UserData>();
+
+            var paginatedEnvoys = envoys
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize);
+
+            if (envoys.Count < 1)
+            {
+                result.errorCode = 404;
+                result.Message = "Nie znaleziono żadnego Posła";
+                return result;
+            }
+
+            foreach (var envoy in paginatedEnvoys)
+            {
+                result.envoys.Add(new UserData
+                {
+                    Id = envoy.Id,
+                    Name = envoy.Name,
+                    Surname = envoy.Surname,
+                    Pesel = envoy.HidePesel(),
+                    RoleId = envoy.RoleId,
+                    RoleName = envoy.Role.RoleName,
+                });
+            }
+            result.envoysNumber = envoys.Count;
+            return result;
+        }
+
+        public async Task<UsersResponse> GetFilteredUsers(string searchQuery, int pageNumber, int pageSize)
         {
             UsersResponse result = new UsersResponse();
             result.users = new List<UserData>();
@@ -111,7 +155,9 @@ namespace Votereum.Services
                         (term.Length == 11 && p.Pesel.Equals(term))
                 );
             }
-            var filtredUsers = users.ToList();
+
+            int startIndex = (pageNumber - 1) * pageSize;
+            var filtredUsers = users.Skip(startIndex).Take(pageSize).ToList();
             foreach (var user in filtredUsers)
             {
                 var pesel = user.Pesel;
@@ -127,6 +173,7 @@ namespace Votereum.Services
                     RoleId = user.RoleId
                 });
             }
+            result.allUsersNumber = users.Count();
             return result;
         }
 

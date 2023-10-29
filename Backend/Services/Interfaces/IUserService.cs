@@ -24,8 +24,9 @@ namespace Votereum.Services.Interfaces
     {
         Task<UsersResponse> GetUsers();
         Task<UserResponse> GetUser(int UserId);
-        Task<ManagePeopleResponse> GetManagePeople();
-        Task<UsersResponse> GetFilteredUsers(string search);
+        Task<ManagersResponse> GetManagers();
+        Task<EnvoysResponse> GetEnvoys(int pageNumber, int pageSize);
+        Task<UsersResponse> GetFilteredUsers(string searchQuery, int pageNumber, int pageSize);
         Task<RolesResponse> GetRoles();
         Task<AuthResponse> Login(UserLogin user);
         Task<UserResponse> Register(User user);
