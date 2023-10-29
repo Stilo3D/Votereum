@@ -23,7 +23,6 @@ import { IRolesData } from '../../Models/responses/IRolesData';
 import { ISetRole } from '../../Models/requests/ISetRole';
 import { TextField } from '@mui/material';
 import { useSnackbar } from '../../Hooks/useSnackbar';
-import { buttonStyle } from './butonStyles';
 
 const UsersList = () => {
     const { getFilteredUsersData, getEnvoysData, getRolesData, setUserRole } =
@@ -55,16 +54,12 @@ const UsersList = () => {
 
     const handleChangePage = (event: unknown, newPage: number) => {
         setPage(newPage);
-        // eslint-disable-next-line no-debugger
-        debugger;
-        //refreshData();
     };
 
     const handleChangeRowsPerPage = (
         event: React.ChangeEvent<{ value: unknown }>
     ) => {
         setRowsPerPage(parseInt(event.target.value as string, 10));
-        //refreshData();
         setPage(0);
     };
 
@@ -86,8 +81,6 @@ const UsersList = () => {
     };
 
     const getUsers = async () => {
-        // eslint-disable-next-line no-debugger
-        debugger;
         const response = await getFilteredUsersData(search, {
             pageNumber: page + 1,
             pageSize: rowsPerPage,
@@ -166,27 +159,31 @@ const UsersList = () => {
                         variant="filled"
                         onChange={handleSearchChange}
                     />
-                    <Button
-                        variant="contained"
-                        color="primary"
-                        size="small"
-                        onClick={() => handleSearchClick()}
-                        disabled={search === null || search === ''}
-                        style={buttonStyle}
-                    >
-                        <SearchIcon /> POBIERZ DANE
-                    </Button>
+                    <div className="searchButtonContainer">
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            size="small"
+                            onClick={() => handleSearchClick()}
+                            disabled={search === null || search === ''}
+                            className="searchButton"
+                        >
+                            <SearchIcon /> POBIERZ DANE
+                        </Button>
+                    </div>
+                </div>
+                <h1 className="header">Zarządzanie Użytkownikami</h1>
+                <div className="tableTitleContainer">
                     <Button
                         variant="contained"
                         color="primary"
                         size="small"
                         onClick={() => handleSearchEnvoysClick()}
-                        style={buttonStyle}
+                        className="searchEnvoysButton"
                     >
                         WYŚWIETL POSŁÓW
                     </Button>
                 </div>
-                <h1 className="header">Zarządzanie Użytkownikami</h1>
                 <TableContainer component={Paper} elevation={0}>
                     <Table sx={{ minHeight: 100 }} aria-label="simple table">
                         <TableHead>
