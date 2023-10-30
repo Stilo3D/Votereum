@@ -17,6 +17,7 @@ import AuthService from './Services/AuthService';
 import Vote from './Pages/Vote/Vote';
 import RightsVoteValidity from './Components/RightsVoteValidity/RightsVoteValidity';
 import { SnackbarProvider } from './Hooks/useSnackbar';
+import AddCandidates from './Pages/AddCandidates/AddCandidates';
 
 function App() {
     const { login, isLogged } = useUserStore();
@@ -63,6 +64,10 @@ function App() {
                         <Route
                             path={PATHS.CreateVoting}
                             element={<CreateVoting />}
+                        />
+                        <Route
+                            path={PATHS.AddCandidates}
+                            element={<AddCandidates />}
                         />
                         <Route
                             path={PATHS.ChangeRoles}

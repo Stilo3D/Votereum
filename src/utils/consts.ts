@@ -18,6 +18,7 @@ export const PATHS = {
     Logout: '/Logout',
     RecoveryPassword: '/RecoveryPassword',
     CreateVoting: '/CreateVoting',
+    AddCandidates: '/AddCandidates',
     ChangeRoles: '/ChangeRoles',
     Account: 'Account',
     Vote: '/Vote/',
