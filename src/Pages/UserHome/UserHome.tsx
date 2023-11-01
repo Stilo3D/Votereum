@@ -144,8 +144,9 @@ const UserHome = () => {
                                 <>
                                     <Button
                                         text="Zarządzaj"
-                                        link={PATHS.AddCandidates}
-                                        onClick={() => handleSubmit(5)}
+                                        link={
+                                            PATHS.DisplayPresidentialVotingsList
+                                        }
                                         className="btn changeVotingBtn"
                                     />
                                 </>

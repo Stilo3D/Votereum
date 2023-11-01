@@ -49,8 +49,8 @@ namespace Votereum.Services
             var checkActiveVoting = GetFunction("anyVotingActive");
 
             var detectActiveVoting = await checkActiveVoting.CallAsync<bool>(account.Address, null, null, new object[0]);
-            
-            if(!detectActiveVoting)
+
+            if (!detectActiveVoting)
             {
                 response.Message = "Brak aktywnego głosowania";
                 response.errorCode = 404;
@@ -108,7 +108,7 @@ namespace Votereum.Services
             return response;
         }
 
-        public VotesResponse GetManagerUserVotes(int UserId)
+        public VotesResponse GetManagerVotings(int UserId)
         {
             VotesResponse response = new VotesResponse();
             response.votes = new List<VoteData>();
@@ -128,9 +128,8 @@ namespace Votereum.Services
                     Name = vote.Name,
                     Description = vote.Description,
                     TypeID = vote.TypeID,
-                    TypeName = vote.Type.Name,
-                    StartDate = vote.StartDate,
                     EndDate = vote.EndDate,
+                    StatusNr = vote.CheckStatus()
                 });
             }
             return response;

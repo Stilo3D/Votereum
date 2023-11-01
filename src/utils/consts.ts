@@ -19,6 +19,7 @@ export const PATHS = {
     RecoveryPassword: '/RecoveryPassword',
     CreateVoting: '/CreateVoting',
     AddCandidates: '/AddCandidates',
+    DisplayPresidentialVotingsList: '/VotingsList-Presidential',
     ChangeRoles: '/ChangeRoles',
     Account: 'Account',
     Vote: '/Vote/',
@@ -38,6 +39,7 @@ export const ENDPOINTS = {
     SetUserRole: '/Users/SetUserRole',
     SendVote: 'Voting/Vote',
     CreateVoting: '/Voting/InsertVote',
+    GetManagerVotings: '/Voting/GetManagerVotings',
     GetVoteResults: '/Voting/GetVoteResults',
     GetVoteCandidates: 'Voting/GetVoteCandidates',
 };

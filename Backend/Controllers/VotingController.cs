@@ -47,14 +47,14 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpGet("GetManagerUserVotes")]
+        [HttpGet("GetManagerVotings")]
         [Authorize(Roles = "Manager")]
-        public ActionResult<VotesResponse> GetManagerUserVotes(int UserId)
+        public ActionResult<VotesResponse> GetManagerVotings(int UserId)
         {
             VotesResponse response;
             try
             {
-                response = _votingService.GetManagerUserVotes(UserId);                
+                response = _votingService.GetManagerVotings(UserId);                
             }
             catch (Exception ex)
             {
