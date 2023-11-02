@@ -795,6 +795,7 @@ Temporary Items
 # Ignoruj foldery bin i obj dla projektów C#
 **/bin/
 **/obj/
+**/.vs/
 
 # Ignoruj plik appsettings.json
 Backend/appsettings.json

@@ -24,15 +24,15 @@ button:hover {
 }
 
 button[disabled] {
-    background-color : #06847c5e;
+    background-color: #06847c5e;
     pointer-events: none;
     color: #666;
     border: none;
     cursor: not-allowed;
-  }
-  
-  button[disabled]:hover {
+}
+
+button[disabled]:hover {
     color: #000000;
-    border: none; 
-    cursor: not-allowed; 
-  }
+    border: none;
+    cursor: not-allowed;
+}

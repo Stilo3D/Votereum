@@ -43,14 +43,14 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpGet("GetManageUserVotes")]
-        [Authorize(Roles = "Manage")]
-        public ActionResult<VotesResponse> GetManageUserVotes(int UserId)
+        [HttpGet("GetManagerUserVotes")]
+        [Authorize(Roles = "Manager")]
+        public ActionResult<VotesResponse> GetManagerUserVotes(int UserId)
         {
             VotesResponse response;
             try
             {
-                response = _votingService.GetManageUserVotes(UserId);
+                response = _votingService.GetManagerUserVotes(UserId);
             }
             catch (Exception ex)
             {
@@ -92,7 +92,7 @@ namespace Votereum.Controllers
         }
 
         [HttpPost("UpdateVote")]
-        [Authorize(Roles = "Manage")]
+        [Authorize(Roles = "Manager")]
         public ActionResult<BasicResponse> UpdateVote([FromBody] VoteInsertReq req)
         {
             BasicResponse response;
