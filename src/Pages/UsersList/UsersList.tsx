@@ -75,6 +75,11 @@ const UsersList = () => {
         const response = await setUserRole(request);
         if (response.succeed) {
             showSnackbar(response.data as string, 'success');
+            if (isOnlyEnvoys) {
+                getEnvoys();
+            } else {
+                getUsers();
+            }
         } else {
             showSnackbar('Wystąpił nieoczekiwany błąd', 'error');
         }
@@ -165,7 +170,7 @@ const UsersList = () => {
                             color="primary"
                             size="small"
                             onClick={() => handleSearchClick()}
-                            disabled={search === null || search === ''}
+                            disabled={search === null || search === ' '}
                             className="searchButton"
                         >
                             <SearchIcon /> POBIERZ DANE

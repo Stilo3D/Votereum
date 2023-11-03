@@ -18,10 +18,11 @@ export const PATHS = {
     Logout: '/Logout',
     RecoveryPassword: '/RecoveryPassword',
     CreateVoting: '/CreateVoting',
-    ChangeRoles: '/ChangeRoles',
+    UsersList: '/UsersList',
     Account: 'Account',
     Vote: '/Vote/',
     VoteDef: '/Vote/:voteId',
+    Manage: '/Manage',
 };
 
 export const ENDPOINTS = {

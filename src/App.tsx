@@ -17,6 +17,8 @@ import AuthService from './Services/AuthService';
 import Vote from './Pages/Vote/Vote';
 import RightsVoteValidity from './Components/RightsVoteValidity/RightsVoteValidity';
 import { SnackbarProvider } from './Hooks/useSnackbar';
+import Manage from './Pages/Manage/Manage';
+import Votes from './Pages/Votes/Votes';
 
 function App() {
     const { login, isLogged } = useUserStore();
@@ -64,11 +66,10 @@ function App() {
                             path={PATHS.CreateVoting}
                             element={<CreateVoting />}
                         />
-                        <Route
-                            path={PATHS.ChangeRoles}
-                            element={<UserList />}
-                        />
+                        <Route path={PATHS.Manage} element={<Manage />}></Route>
+                        <Route path={PATHS.UsersList} element={<UserList />} />
                         <Route path={PATHS.UserHome} element={<UserHome />} />
+                        <Route path={PATHS.Votes} element={<Votes />} />
                     </Route>
                     <Route element={<RightsVoteValidity />}>
                         <Route path={PATHS.Vote} element={<Vote />} />

@@ -63,3 +63,17 @@ TextField {
     border: 1px solid #fdfdfd !important;
     margin-bottom: 1em !important;
 }
+
+/* .searchButton[disabled] {
+    background-color: #06847c5e;
+    pointer-events: none;
+    color: #666;
+    border: none;
+    cursor: not-allowed;
+}
+
+.searchButton[disabled]:hover {
+    color: #000000;
+    border: none;
+    cursor: not-allowed;
+} */
