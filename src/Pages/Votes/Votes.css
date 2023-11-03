@@ -57,7 +57,7 @@
     
 } */
 
-.vote-data-container{
+/* .vote-data-container{
     background-color: #111;
     border: 3px solid #fff;
     border-radius: 3rem;
@@ -68,7 +68,7 @@
     padding: 1vh;
     padding-left: 2vw;
     padding-right: 0;
-}
+} */
 
 .active-vote{
     min-height: 20vh;
@@ -80,4 +80,8 @@
 
 .votes-content {
     flex: 1;
+}
+
+.activeTile {
+    margin: 1vw;
 }

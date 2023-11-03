@@ -6,7 +6,6 @@ import Home from './Pages/Home/Home';
 import NavBar from './Components/NavBar/NavBar';
 import { Route, Routes } from 'react-router-dom';
 import ProtectedRoutes from './Components/ProtectedRoutes';
-import LogoutComponent from './Pages/Logout/Logout';
 import Register from './Pages/Register/Register';
 import Login from './Pages/Login/Login';
 import CreateVoting from './Pages/CreateVoting/CreateVoting';
@@ -19,11 +18,12 @@ import RightsVoteValidity from './Components/RightsVoteValidity/RightsVoteValidi
 import { SnackbarProvider } from './Hooks/useSnackbar';
 import Manage from './Pages/Manage/Manage';
 import Votes from './Pages/Votes/Votes';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
 
 function App() {
     const { login, isLogged } = useUserStore();
     const { startTokenValidityCheck } = AuthService();
-
+    const darkTheme = createTheme({ palette: { mode: 'dark' } });
     useEffect(() => {
         const token = localStorage.getItem(LOCALSTORAGE.accessToken);
         if (token) {
@@ -50,34 +50,44 @@ function App() {
     }, []);
 
     return (
-        <SnackbarProvider>
-            <div className="app">
-                <NavBar />
-                <Routes>
-                    <Route
-                        path={PATHS.Home}
-                        element={isLogged ? <UserHome /> : <Home />}
-                    />
-                    <Route path={PATHS.Login} element={<Login />} />
-                    <Route path={PATHS.Register} element={<Register />} />
-                    <Route path={PATHS.Logout} element={<LogoutComponent />} />
-                    <Route element={<ProtectedRoutes />}>
+        <ThemeProvider theme={darkTheme}>
+            <SnackbarProvider>
+                <div className="app">
+                    <NavBar />
+                    <Routes>
                         <Route
-                            path={PATHS.CreateVoting}
-                            element={<CreateVoting />}
+                            path={PATHS.Home}
+                            element={isLogged ? <UserHome /> : <Home />}
                         />
-                        <Route path={PATHS.Manage} element={<Manage />}></Route>
-                        <Route path={PATHS.UsersList} element={<UserList />} />
-                        <Route path={PATHS.UserHome} element={<UserHome />} />
-                        <Route path={PATHS.Votes} element={<Votes />} />
-                    </Route>
-                    <Route element={<RightsVoteValidity />}>
-                        <Route path={PATHS.Vote} element={<Vote />} />
-                        <Route path={PATHS.VoteDef} element={<Vote />} />
-                    </Route>
-                </Routes>
-            </div>
-        </SnackbarProvider>
+                        <Route path={PATHS.Login} element={<Login />} />
+                        <Route path={PATHS.Register} element={<Register />} />
+                        <Route element={<ProtectedRoutes />}>
+                            <Route
+                                path={PATHS.CreateVoting}
+                                element={<CreateVoting />}
+                            />
+                            <Route
+                                path={PATHS.Manage}
+                                element={<Manage />}
+                            ></Route>
+                            <Route
+                                path={PATHS.UsersList}
+                                element={<UserList />}
+                            />
+                            <Route
+                                path={PATHS.UserHome}
+                                element={<UserHome />}
+                            />
+                            <Route path={PATHS.Votes} element={<Votes />} />
+                        </Route>
+                        <Route element={<RightsVoteValidity />}>
+                            <Route path={PATHS.Vote} element={<Vote />} />
+                            <Route path={PATHS.VoteDef} element={<Vote />} />
+                        </Route>
+                    </Routes>
+                </div>
+            </SnackbarProvider>
+        </ThemeProvider>
     );
 }
 

@@ -4,9 +4,11 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Org.BouncyCastle.Ocsp;
 using Votereum.Data;
+using Votereum.Models;
 using Votereum.Models.Requests;
 using Votereum.Models.Responses;
 using Votereum.Services.Interfaces;
+using Votereum.Utils;
 
 namespace Votereum.Controllers
 {
@@ -27,14 +29,14 @@ namespace Votereum.Controllers
             _httpService = httpservice;
         }
 
-        [HttpGet("GetUserVotes")]
-        [Authorize]
-        public async Task<ActionResult<VotesResponse>> GetUserVotes(int UserId)
+        [HttpGet(EndpointsNames.GetUserVotings)]
+        [Authorize(Roles = RoleAccessRights.All)]
+        public async Task<ActionResult<VotingsResponse>> GetUserVotings(int UserId)
         {
-            VotesResponse response;
+            VotingsResponse response;
             try
             {
-                response = await _votingService.GetUserVotes(UserId);
+                response = await _votingService.GetUserVotings(UserId);
             }
             catch (Exception ex)
             {
@@ -43,14 +45,14 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpGet("GetManagerUserVotes")]
-        [Authorize(Roles = "Manager")]
-        public ActionResult<VotesResponse> GetManagerUserVotes(int UserId)
+        [HttpGet(EndpointsNames.GetManagerUserVotings)]
+        [Authorize(Roles = RoleAccessRights.OnlyManager)]
+        public ActionResult<VotingsResponse> GetManagerUserVotings(int UserId)
         {
-            VotesResponse response;
+            VotingsResponse response;
             try
             {
-                response = _votingService.GetManagerUserVotes(UserId);
+                response = _votingService.GetManagerUserVotings(UserId);
             }
             catch (Exception ex)
             {
@@ -59,8 +61,8 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpPost("Vote")]
-        [Authorize]
+        [HttpPost(EndpointsNames.Vote)]
+        [Authorize(Roles = RoleAccessRights.All)]
         public async Task<ActionResult<BasicResponse>> Vote([FromBody] VoteReq req)
         {
             BasicResponse response;
@@ -75,14 +77,14 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpPost("InsertVote")]
-        [Authorize(Roles = "Admin")]
-        public async Task<ActionResult<BasicResponse>> InsertVote([FromBody] VoteInsertReq req)
+        [HttpPost(EndpointsNames.InsertVoting)]
+        [Authorize(Roles = RoleAccessRights.OnlyAdmin)]
+        public async Task<ActionResult<BasicResponse>> InsertVoting([FromBody] VoteInsertReq req)
         {
             BasicResponse response;
             try
             {
-                response = await _votingService.InsertVotes(req.Name, req.Description, req.TypeID, req.UserManageID);
+                response = await _votingService.InsertVoting(req.Name, req.Description, req.TypeID, req.UserManageID);
             }
             catch (Exception ex)
             {
@@ -91,14 +93,14 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpPost("UpdateVote")]
-        [Authorize(Roles = "Manager")]
-        public ActionResult<BasicResponse> UpdateVote([FromBody] VoteInsertReq req)
+        [HttpPost(EndpointsNames.UpdateVoting)]
+        [Authorize(Roles = RoleAccessRights.OnlyManager)]
+        public ActionResult<BasicResponse> UpdateVoting([FromBody] VoteInsertReq req)
         {
             BasicResponse response;
             try
             {
-                response = _votingService.UpdateVotes(req.UpdateId, req.Name, req.Description, req.TypeID, req.UserManageID, req.StartDate, req.EndDate);
+                response = _votingService.UpdateVoting(req.UpdateId, req.Name, req.Description, req.TypeID, req.UserManageID, req.StartDate, req.EndDate);
             }
             catch (Exception ex)
             {
@@ -107,36 +109,36 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        //[HttpGet("GetVoteCandidates")]
-        //[Authorize]
-        //public async Task<ActionResult<CandidatesResponse>> GetVoteCandidates(int VoteId)
-        //{
-        //    CandidatesResponse response;
-        //    try
-        //    {
-        //        response = await _votingService.GetVoteCandidates(VoteId);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return _httpService.HttpResult(500, ex.Message);
-        //    }
-        //    return _httpService.HttpOK(response);
-        //}
+        [HttpGet(EndpointsNames.GetVotingsByType)]
+        [Authorize(Roles = RoleAccessRights.OnlyAdmin)]
+        public async  Task<ActionResult<VotingsResponse>> GetVotingsByType(int VotingType)
+        {
+            VotingsResponse response;
+            try
+            {
+                response = await _votingService.GetVotingsByType(VotingType);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
 
-        //[HttpGet("GetVoteResults")]
-        //[Authorize]
-        //public async Task<ActionResult<VoteResultsResponse>> GetVoteResults(int VoteId)
-        //{
-        //    VoteResultsResponse response;
-        //    try
-        //    {
-        //        response = await _votingService.GetVoteResults(VoteId);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return _httpService.HttpResult(500, ex.Message);
-        //    }
-        //    return _httpService.HttpOK(response);
-        //}
+        [HttpGet(EndpointsNames.GetSessions)]
+        [Authorize(Roles = RoleAccessRights.OnlyAdmin)]
+        public async Task<ActionResult<SessionsResponse>> GetSessions()
+        {
+            SessionsResponse response;
+            try
+            {
+                response = await _votingService.GetSessions();
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
     }
 }

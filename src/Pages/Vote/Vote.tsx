@@ -9,7 +9,6 @@ import { Radio } from '@mui/material';
 import useStore from '../../Zustand/useStore';
 import { PATHS } from '../../utils/consts';
 import { useState } from 'react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { useSnackbar } from '../../Hooks/useSnackbar';
 import Loader from '../../Hooks/Loader';
 
@@ -37,8 +36,6 @@ const Vote = () => {
             ? parseInt(params.voteId, 10)
             : params.voteId;
 
-    const darkTheme = createTheme({ palette: { mode: 'dark' } });
-
     const handleSubmit = async (values: ISendVote) => {
         setIsLoading(true);
         const res = await sendVote(values);
@@ -51,7 +48,7 @@ const Vote = () => {
         Navigate(PATHS.UserHome);
     };
     return (
-        <ThemeProvider theme={darkTheme}>
+        <div>
             {isLoading ? (
                 <Loader message="Proszę czekać, trwa przetwarzanie głosu" />
             ) : (
@@ -147,7 +144,7 @@ const Vote = () => {
                     )}
                 </Formik>
             )}
-        </ThemeProvider>
+        </div>
     );
 };
 

@@ -109,17 +109,32 @@ using (var scope = app.Services.CreateScope())
                 new Role("Envoy","Poseł"),
                 new Role("User","Obywatel")
             };
-            List<VoteTypes> types = new List<VoteTypes>
+            List<VotingTypes> types = new List<VotingTypes>
             {
-                new VoteTypes { Name = "Prezydenckie" },
-                new VoteTypes { Name = "Sejmowe - większość zwykła" },
-                new VoteTypes { Name = "Sejmowe - większość absolutna" }
+                new VotingTypes { Name = "Prezydenckie" },
+                new VotingTypes { Name = "Sejmowe - większość zwykła" },
+                new VotingTypes { Name = "Sejmowe - większość absolutna" }
+            };
+            List<VotingStatuses> votingStatuses = new List<VotingStatuses>
+            {
+                new VotingStatuses {Id=0, Name= "Nierozpoczęte"},
+                new VotingStatuses {Id=1, Name= "Aktywne"},
+                new VotingStatuses {Id=2, Name= "Zakończone"},
+            };
+            List<SessionStatuses> sesssionsStatuses = new List<SessionStatuses>
+            {
+                new SessionStatuses {Id=0, Name= "Nierozpoczęte"},
+                new SessionStatuses {Id=1, Name= "Sprawdzanie obecności"},
+                new SessionStatuses {Id=2, Name= "Otwarte"},
+                new SessionStatuses {Id=3, Name= "Zamknięte"},
             };
             dbContext.Roles.AddRange(roles);
-            dbContext.VoteTypes.AddRange(types);
+            dbContext.VotingTypes.AddRange(types);
+            dbContext.VotingStatuses.AddRange(votingStatuses);
+            dbContext.SessionStatuses.AddRange(sesssionsStatuses);
             dbContext.SaveChanges();
         }
-        if (!dbContext.Users.Any() && !dbContext.Votes.Any() && dbContext.Roles.Any() && dbContext.VoteTypes.Any())
+        if (!dbContext.Users.Any() && !dbContext.Votings.Any() && dbContext.Roles.Any() && dbContext.VotingTypes.Any())
         {
             List<User> users = new List<User>
             {
@@ -140,22 +155,30 @@ using (var scope = app.Services.CreateScope())
                 new User("04210333213", "Kamil", "Marciniak", "user7@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
             };
             DateTime data = DateTime.Now.Date;
-            //List<Vote> votes = new List<Vote>
-            //{
-            //    new Vote{Id=1, Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2025 r.",
-            //    Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
-            //    new Vote{Id=2 ,Name="Inne Wybory Przydenckie na które user zaglosował", Description="Na potrzby sprawdzenia statusów", TypeID=1, UserManageID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
-            //    new Vote{Id=3 ,Name="Inne Wybory Przydenckie w zakonczone", Description="Na potrzeby sprawdzenia statusów", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,10,0,0,0), EndDate=new DateTime(2023,10,10,23,59,59)},
-            //    new Vote{Id=4 ,Name="Inne Wybory Przydenckie niewystartowane", Description="Na potrzeby sprawdzenia statusów", TypeID=1, UserManageID=2, StartDate=new DateTime(2023,10,20,0,0,0), EndDate=new DateTime(2023,10,20,23,59,59)},
-            //    new Vote{Id=5 ,Name="Głosowanie nr 1 Posiedzenie nr 1", Description="Zatwierdzenie wyrzucenia czarnka", TypeID=2, UserManageID=3, StartDate=new DateTime(2023,10,25,15,0,0), EndDate=new DateTime(2023,10,25,15,5,0)},
-            //    new Vote{Id=6 ,Name="Głosowanie nr 2 Posiedzenie nr 1", Description="Zatwierdzenie nowego podatku od �ycia w Polsce", TypeID=3, UserManageID=3, StartDate=new DateTime(2023,10,25,15,30,0), EndDate=new DateTime(2023,10,25,15,35,0)}
-            //};
+            List<Voting> votes = new List<Voting>
+            {
+                new Voting{Id=1, Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2025 r.",
+                Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
+                new Voting{Id=2 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2020 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2020,10,10,7,0,0), EndDate=new DateTime(2020,10,10,21,00,00)},
+                new Voting{Id=3 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2015 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2015,10,10,7,0,0), EndDate=new DateTime(2015,10,10,21,00,00)},
+                new Voting{Id=4 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2010 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2010,10,20,7,0,0), EndDate=new DateTime(2010,10,20,21,00,00)},
+                new Voting{Id=5 ,Name="Głosowanie nr 1 Posiedzenie nr 1", Description="Zatwierdzenie wyrzucenia czarnka", TypeID=2, ManagerID=3, StartDate=new DateTime(2023,10,25,15,0,0), EndDate=new DateTime(2023,10,25,15,5,0), SessionId=1},
+                new Voting{Id=6 ,Name="Głosowanie nr 2 Posiedzenie nr 1", Description="Zatwierdzenie nowego podatku od �ycia w Polsce", TypeID=3, ManagerID=3, StartDate=new DateTime(2023,10,25,15,30,0), EndDate=new DateTime(2023,10,25,15,35,0), SessionId=1}
+            };
+            List<SessionsParliament> sessions = new List<SessionsParliament>
+            {
+                new SessionsParliament{ Name="1. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,13,15,0,0), Status=0},
+                new SessionsParliament{ Name="2. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,27,15,0,0), Status=0},
+                new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", DateTime=new DateTime(2023,12,11,15,0,0), Status=0},
+                new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", DateTime=new DateTime(2024,1,15,15,0,0), Status=0},
+            };
             foreach (var user in users)
             {
                 user.PasswordHash();
             }
             dbContext.Users.AddRange(users);
-            // dbContext.Votes.AddRange(votes);
+            dbContext.Votings.AddRange(votes);
+            dbContext.Sessions.AddRange(sessions);
             //dbContext.VoteUsers.Add(new VoteUser { UserID = 1, VoteID = 2 });
             dbContext.SaveChanges();
         }

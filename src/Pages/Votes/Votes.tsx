@@ -1,7 +1,49 @@
+/* eslint-disable no-unused-vars */
+import { Box } from '@mui/material';
+import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemText from '@mui/material/ListItemText';
+import { FixedSizeList } from 'react-window';
 import Button from '../../Components/Button/Button';
 import { PATHS } from '../../utils/consts';
 import './Votes.css';
+import { IVotingData } from '../../Models/responses/IVotingData';
+import { useEffect, useState } from 'react';
+import useVotings from '../../Hooks/useVotings';
+import { ISessionData } from '../../Models/responses/ISessionData';
+import Tile from '../../Components/Tile/Tile';
+
 const Votes = () => {
+    const { getSessions, getVotingsByType } = useVotings();
+    const [presidentialVotings, setPresidentalVotings] = useState<
+        IVotingData[]
+    >([]);
+    const [sessionsParliament, setSessionsParliament] = useState<
+        ISessionData[]
+    >([]);
+    useEffect(() => {
+        const getPresidential = async () => {
+            const response = await getVotingsByType(1);
+            if (response.succeed) {
+                const data = JSON.stringify(response.data);
+                const votingData = JSON.parse(data);
+                const votings: IVotingData[] = votingData.votings;
+                setPresidentalVotings(votings);
+                console.log(votings);
+            }
+        };
+        const getSessionsData = async () => {
+            const response = await getSessions();
+            if (response.succeed) {
+                const data = JSON.stringify(response.data);
+                const sessionsData = JSON.parse(data);
+                const sessions: ISessionData[] = sessionsData.sessions;
+                setSessionsParliament(sessions);
+            }
+        };
+        getPresidential();
+        getSessionsData();
+    }, []);
     return (
         <div className="votes-view-container">
             <div className="create-vote-container">
@@ -16,28 +58,51 @@ const Votes = () => {
                     <div className="votes-content">
                         <h2>Lista wybrów prezydenckich:</h2>
                         <div className="votes-data-container">
-                            <div className="vote-data-container active-vote">
-                                Aktywne Wybory prezydenckie
-                                <div className="vote-manage-buttons-container">
-                                    <Button
-                                        text="Zarządzaj"
-                                        // link={PATHS.UserHome}
-                                        className="btn list-button"
-                                    />
-                                </div>
-                            </div>
-                            <div className="vote-data-container">
-                                Wybory prezydenckie
-                            </div>
-                            <div className="vote-data-container">
-                                Wybory prezydenckie
-                            </div>
-                            <div className="vote-data-container">
-                                Wybory prezydenckie
-                            </div>
-                            <div className="vote-data-container">
-                                Wybory prezydenckie
-                            </div>
+                            <Box
+                                sx={{
+                                    width: '100%',
+                                    height: 400,
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    bgcolor: 'background.paper',
+                                }}
+                            >
+                                <FixedSizeList
+                                    height={400}
+                                    width={'100%'}
+                                    itemSize={70}
+                                    itemCount={presidentialVotings.length}
+                                    overscanCount={5}
+                                >
+                                    {({ index, style }) => (
+                                        <ListItem
+                                            style={style}
+                                            key={index}
+                                            component="div"
+                                            disablePadding
+                                        >
+                                            <ListItemButton>
+                                                <ListItemText
+                                                    primary={
+                                                        presidentialVotings[
+                                                            index
+                                                        ]?.name
+                                                    }
+                                                />
+                                                {presidentialVotings[index]
+                                                    ?.statusId == 1 ? (
+                                                    <Tile
+                                                        // className="activeTile"
+                                                        text="Aktywne"
+                                                        color="Green"
+                                                        fontSize="0.7em"
+                                                    />
+                                                ) : null}
+                                            </ListItemButton>
+                                        </ListItem>
+                                    )}
+                                </FixedSizeList>
+                            </Box>
                         </div>
                     </div>
                     <div className="lists-buttons-container">
@@ -52,24 +117,51 @@ const Votes = () => {
                     <div className="votes-content">
                         <h2>Lista posiedzeń w Sejmie:</h2>
                         <div className="votes-data-container">
-                            <div className="vote-data-container">
-                                Posiedzenie Sejmu
-                            </div>
-                            <div className="vote-data-container">
-                                Posiedzenie Sejmu
-                            </div>
-                            <div className="vote-data-container">
-                                Posiedzenie Sejmu
-                            </div>
-                            <div className="vote-data-container">
-                                Posiedzenie Sejmu
-                            </div>
-                            <div className="vote-data-container">
-                                Posiedzenie Sejmu
-                            </div>
-                            <div className="vote-data-container">
-                                Posiedzenie Sejmu
-                            </div>
+                            <Box
+                                sx={{
+                                    width: '100%',
+                                    height: 400,
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    bgcolor: 'background.paper',
+                                }}
+                            >
+                                <FixedSizeList
+                                    height={400}
+                                    width={'100%'}
+                                    itemSize={70}
+                                    itemCount={sessionsParliament.length}
+                                    overscanCount={5}
+                                >
+                                    {({ index, style }) => (
+                                        <ListItem
+                                            style={style}
+                                            key={index}
+                                            component="div"
+                                            disablePadding
+                                        >
+                                            <ListItemButton>
+                                                <ListItemText
+                                                    primary={
+                                                        sessionsParliament[
+                                                            index
+                                                        ]?.name
+                                                    }
+                                                />
+                                                {sessionsParliament[index]
+                                                    ?.status == 1 ? (
+                                                    <Tile
+                                                        // className="activeTile"
+                                                        text="Aktywne"
+                                                        color="Green"
+                                                        fontSize="1em"
+                                                    />
+                                                ) : null}
+                                            </ListItemButton>
+                                        </ListItem>
+                                    )}
+                                </FixedSizeList>
+                            </Box>
                         </div>
                     </div>
                     <div className="lists-buttons-container">

@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.Xml;
 using Votereum.Models;
 
 namespace Votereum.Data
@@ -13,9 +14,12 @@ namespace Votereum.Data
         }
         public DbSet<User> Users { get; set; }
         public DbSet<Role> Roles { get; set; }
-        public DbSet<Vote> Votes { get; set; }
-        public DbSet<VoteTypes> VoteTypes { get; set; }
+        public DbSet<Voting> Votings { get; set; }
+        public DbSet<VotingStatuses> VotingStatuses { get; set; }
+        public DbSet<VotingTypes> VotingTypes { get; set; }
         public DbSet<VoteUser> VoteUsers { get; set; }
+        public DbSet<SessionsParliament> Sessions { get; set; }
+        public DbSet<SessionStatuses> SessionStatuses { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -28,11 +32,6 @@ namespace Votereum.Data
             modelBuilder.Entity<VoteUser>()
                 .HasKey(vu => new { vu.VoteID, vu.UserID });
 
-
-            //modelBuilder.Entity<Role>()
-            //   .HasAlternateKey(r => r.Id);
-            //modelBuilder.Entity<Role>()
-            //    .HasAlternateKey(r => r.RoleName); // Użyj HasAlternateKey do ustawienia unikalności RoleName
         }
 
     }

@@ -11,7 +11,6 @@ import FormControl from '@mui/material/FormControl';
 import Select, { SelectChangeEvent } from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
 import InputLabel from '@mui/material/InputLabel';
 import Button from '@mui/material/Button';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -38,7 +37,6 @@ const UsersList = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
     const [allUsersNumber, setAllUsersNumber] = useState(0);
-    const darkTheme = createTheme({ palette: { mode: 'dark' } });
     const showSnackbar = useSnackbar();
 
     useEffect(() => {
@@ -154,208 +152,202 @@ const UsersList = () => {
 
     return (
         <div className="form-container table">
-            <ThemeProvider theme={darkTheme}>
-                <div className="search">
-                    <TextField
-                        type="text"
-                        name="Search"
-                        className="input-text"
-                        label="Wyszukiwanie"
-                        variant="filled"
-                        onChange={handleSearchChange}
-                    />
-                    <div className="searchButtonContainer">
-                        <Button
-                            variant="contained"
-                            color="primary"
-                            size="small"
-                            onClick={() => handleSearchClick()}
-                            disabled={search === null || search === ' '}
-                            className="searchButton"
-                        >
-                            <SearchIcon /> POBIERZ DANE
-                        </Button>
-                    </div>
-                </div>
-                <h1 className="header">Zarządzanie Użytkownikami</h1>
-                <div className="tableTitleContainer">
+            <div className="search">
+                <TextField
+                    type="text"
+                    name="Search"
+                    className="input-text"
+                    label="Wyszukiwanie"
+                    variant="filled"
+                    onChange={handleSearchChange}
+                />
+                <div className="searchButtonContainer">
                     <Button
                         variant="contained"
                         color="primary"
                         size="small"
-                        onClick={() => handleSearchEnvoysClick()}
-                        className="searchEnvoysButton"
+                        onClick={() => handleSearchClick()}
+                        disabled={search === null || search === ' '}
+                        className="searchButton"
                     >
-                        WYŚWIETL POSŁÓW
+                        <SearchIcon /> POBIERZ DANE
                     </Button>
                 </div>
-                <TableContainer component={Paper} elevation={0}>
-                    <Table sx={{ minHeight: 100 }} aria-label="simple table">
-                        <TableHead>
-                            <TableRow>
-                                <TableCell style={{ textAlign: 'center' }}>
-                                    ID
+            </div>
+            <h1 className="header">Zarządzanie Użytkownikami</h1>
+            <div className="tableTitleContainer">
+                <Button
+                    variant="contained"
+                    color="primary"
+                    size="small"
+                    onClick={() => handleSearchEnvoysClick()}
+                    className="searchEnvoysButton"
+                >
+                    WYŚWIETL POSŁÓW
+                </Button>
+            </div>
+            <TableContainer component={Paper} elevation={0}>
+                <Table sx={{ minHeight: 100 }} aria-label="simple table">
+                    <TableHead>
+                        <TableRow>
+                            <TableCell style={{ textAlign: 'center' }}>
+                                ID
+                            </TableCell>
+                            <TableCell style={{ textAlign: 'center' }}>
+                                Imie
+                            </TableCell>
+                            <TableCell style={{ textAlign: 'center' }}>
+                                Nazwisko
+                            </TableCell>
+                            <TableCell style={{ textAlign: 'center' }}>
+                                PESEL
+                            </TableCell>
+                            <TableCell style={{ textAlign: 'center' }}>
+                                Rola
+                            </TableCell>
+                            <TableCell style={{ textAlign: 'center' }}>
+                                Zatwierdź
+                            </TableCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {data?.map((user) => (
+                            <TableRow key={user.id}>
+                                <TableCell
+                                    style={{
+                                        width: '5%',
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    {user.id}
                                 </TableCell>
-                                <TableCell style={{ textAlign: 'center' }}>
-                                    Imie
+                                <TableCell
+                                    style={{
+                                        width: '25%',
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    {user.name}
                                 </TableCell>
-                                <TableCell style={{ textAlign: 'center' }}>
-                                    Nazwisko
+                                <TableCell
+                                    style={{
+                                        width: '25%',
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    {user.surname}
                                 </TableCell>
-                                <TableCell style={{ textAlign: 'center' }}>
-                                    PESEL
+                                <TableCell
+                                    style={{
+                                        width: '20%',
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    {user.pesel}
                                 </TableCell>
-                                <TableCell style={{ textAlign: 'center' }}>
-                                    Rola
+                                <TableCell
+                                    style={{
+                                        width: '15%',
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    {/* ComboBox */}
+                                    <FormControl style={{ minWidth: '100%' }}>
+                                        <InputLabel id="combo-label">
+                                            Wybierz opcję
+                                        </InputLabel>
+                                        <Select
+                                            labelId="combo-label"
+                                            id="combo"
+                                            value={selectedValues[
+                                                user.id
+                                            ].toString()}
+                                            disabled={user.roleId === 1}
+                                            onChange={(
+                                                event: SelectChangeEvent<string>
+                                            ) => handleChange(event, user.id)}
+                                        >
+                                            {rolesData?.map((role) =>
+                                                user.roleId !== 1 &&
+                                                role.roleId === 1 ? null : (
+                                                    <MenuItem
+                                                        key={role.roleId}
+                                                        value={role.roleId}
+                                                    >
+                                                        {role.polishName}
+                                                    </MenuItem>
+                                                )
+                                            )}
+                                        </Select>
+                                    </FormControl>
                                 </TableCell>
-                                <TableCell style={{ textAlign: 'center' }}>
-                                    Zatwierdź
+                                <TableCell
+                                    style={{
+                                        width: '10%',
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    <Button
+                                        variant="contained"
+                                        color="primary"
+                                        size="small"
+                                        onClick={() =>
+                                            handleButtonClick(user.id)
+                                        }
+                                        style={{
+                                            backgroundColor: 'green',
+                                            borderRadius: '5vh',
+                                            width: '1vw',
+                                        }}
+                                    >
+                                        <CheckCircleIcon />
+                                    </Button>
                                 </TableCell>
                             </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {data?.map((user) => (
-                                <TableRow key={user.id}>
-                                    <TableCell
-                                        style={{
-                                            width: '5%',
-                                            textAlign: 'center',
-                                        }}
-                                    >
-                                        {user.id}
-                                    </TableCell>
-                                    <TableCell
-                                        style={{
-                                            width: '25%',
-                                            textAlign: 'center',
-                                        }}
-                                    >
-                                        {user.name}
-                                    </TableCell>
-                                    <TableCell
-                                        style={{
-                                            width: '25%',
-                                            textAlign: 'center',
-                                        }}
-                                    >
-                                        {user.surname}
-                                    </TableCell>
-                                    <TableCell
-                                        style={{
-                                            width: '20%',
-                                            textAlign: 'center',
-                                        }}
-                                    >
-                                        {user.pesel}
-                                    </TableCell>
-                                    <TableCell
-                                        style={{
-                                            width: '15%',
-                                            textAlign: 'center',
-                                        }}
-                                    >
-                                        {/* ComboBox */}
-                                        <FormControl
-                                            style={{ minWidth: '100%' }}
-                                        >
-                                            <InputLabel id="combo-label">
-                                                Wybierz opcję
-                                            </InputLabel>
-                                            <Select
-                                                labelId="combo-label"
-                                                id="combo"
-                                                value={selectedValues[
-                                                    user.id
-                                                ].toString()}
-                                                disabled={user.roleId === 1}
-                                                onChange={(
-                                                    event: SelectChangeEvent<string>
-                                                ) =>
-                                                    handleChange(event, user.id)
-                                                }
-                                            >
-                                                {rolesData?.map((role) =>
-                                                    user.roleId !== 1 &&
-                                                    role.roleId === 1 ? null : (
-                                                        <MenuItem
-                                                            key={role.roleId}
-                                                            value={role.roleId}
-                                                        >
-                                                            {role.polishName}
-                                                        </MenuItem>
-                                                    )
-                                                )}
-                                            </Select>
-                                        </FormControl>
-                                    </TableCell>
-                                    <TableCell
-                                        style={{
-                                            width: '10%',
-                                            textAlign: 'center',
-                                        }}
-                                    >
-                                        <Button
-                                            variant="contained"
-                                            color="primary"
-                                            size="small"
-                                            onClick={() =>
-                                                handleButtonClick(user.id)
-                                            }
-                                            style={{
-                                                backgroundColor: 'green',
-                                                borderRadius: '5vh',
-                                                width: '1vw',
-                                            }}
-                                        >
-                                            <CheckCircleIcon />
-                                        </Button>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
+                        ))}
+                    </TableBody>
+                </Table>
+            </TableContainer>
 
-                <TablePagination
-                    rowsPerPageOptions={[1, 2, 5, 10, 25]}
-                    component="div"
-                    count={allUsersNumber}
-                    rowsPerPage={rowsPerPage}
-                    page={page}
-                    onPageChange={handleChangePage}
-                    onRowsPerPageChange={handleChangeRowsPerPage}
-                />
+            <TablePagination
+                rowsPerPageOptions={[1, 2, 5, 10, 25]}
+                component="div"
+                count={allUsersNumber}
+                rowsPerPage={rowsPerPage}
+                page={page}
+                onPageChange={handleChangePage}
+                onRowsPerPageChange={handleChangeRowsPerPage}
+            />
 
-                <FormControl id="page-select">
-                    <Select
-                        value={page}
-                        onChange={(e) =>
-                            handleChangePage(e, e.target.value as number)
-                        }
-                    >
-                        {Array.from(
-                            { length: Math.ceil(allUsersNumber / rowsPerPage) },
-                            (_, index) => (
-                                <MenuItem key={index} value={index}>
-                                    {index + 1}
-                                </MenuItem>
-                            )
-                        )}
-                    </Select>
-                </FormControl>
-
-                <span
-                    className={
-                        envoysNumber == 460
-                            ? 'envoysNumber'
-                            : 'envoysNumber red-text'
+            <FormControl id="page-select">
+                <Select
+                    value={page}
+                    onChange={(e) =>
+                        handleChangePage(e, e.target.value as number)
                     }
                 >
-                    {isOnlyEnvoys == true
-                        ? 'Ilość posłów ' + envoysNumber + ' / 460'
-                        : null}
-                </span>
-            </ThemeProvider>
+                    {Array.from(
+                        { length: Math.ceil(allUsersNumber / rowsPerPage) },
+                        (_, index) => (
+                            <MenuItem key={index} value={index}>
+                                {index + 1}
+                            </MenuItem>
+                        )
+                    )}
+                </Select>
+            </FormControl>
+
+            <span
+                className={
+                    envoysNumber == 460
+                        ? 'envoysNumber'
+                        : 'envoysNumber red-text'
+                }
+            >
+                {isOnlyEnvoys == true
+                    ? 'Ilość posłów ' + envoysNumber + ' / 460'
+                    : null}
+            </span>
         </div>
     );
 };

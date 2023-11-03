@@ -30,16 +30,18 @@ export const ENDPOINTS = {
     Register: '/Users/Register',
     GetUser: '/Users/GetUser',
     GetUsers: '/Users/GetUsers',
-    GetFilteredUsers: '/Users/GetFilteredUsers',
+    GetSearchedPaginatedUsers: '/Users/GetSearchedPaginatedUsers',
     GetEnvoys: '/Users/GetEnvoys',
     GetRoles: '/Users/GetRoles',
     GetManagers: '/Users/GetManagers',
-    GetUserVotes: 'Voting/GetUserVotes',
+    GetUserVotings: 'Voting/GetUserVotings',
     SetUserRole: '/Users/SetUserRole',
     SendVote: 'Voting/Vote',
-    CreateVoting: '/Voting/InsertVote',
-    GetVoteResults: '/Voting/GetVoteResults',
-    GetVoteCandidates: 'Voting/GetVoteCandidates',
+    CreateVoting: '/Voting/InsertVoting',
+    UpdateVoting: '/Voting/UpdateVoting',
+    GetVotingResults: '/Voting/GetVoteResults',
+    GetVotingsByType: '/Voting/GetVotingsByType',
+    GetSessionsParliament: '/Voting/GetSessions',
 };
 
 export const LOCALSTORAGE = {

@@ -1,4 +1,4 @@
-import { IVotesData } from '../Models/responses/IVotesData';
+import { IVotingData } from '../Models/responses/IVotingData';
 
 /* eslint-disable no-unused-vars */
 export interface IStore {
@@ -21,6 +21,6 @@ export interface IStore {
         roleName: string;
     }) => void;
     logout: () => void;
-    vote: null | IVotesData;
-    setVote: (value: IVotesData) => void;
+    vote: null | IVotingData;
+    setVote: (value: IVotingData) => void;
 }
