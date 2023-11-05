@@ -74,7 +74,7 @@ namespace Votereum.Services
                     IsVoted = _context.VoteUsers.Any(vu => vu.UserID == UserId && vu.VoteID == vote.Id),
                     StartDate = vote.StartDate,
                     EndDate = vote.EndDate,
-                    StatusNr = vote.CheckStatus()
+                    StatusId = vote.CheckStatus()
                     //IsStarted = vote.StartDate < DateTime.Now,
                     //IsExpire = vote.EndDate < DateTime.Now,
                 };
@@ -271,7 +271,7 @@ namespace Votereum.Services
                     TypeID = vote.TypeID,
                     TypeName = vote.Type.Name,
                     StartDate = vote.StartDate,
-                    StatusNr = vote.CheckStatus(),
+                    StatusId = vote.CheckStatus(),
                     EndDate = vote.EndDate,
                 });
             }
