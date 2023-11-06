@@ -6,10 +6,35 @@ import useUserStore from '../Zustand/useStore';
 import AuthService from '../Services/AuthService';
 import jwtDecode from 'jwt-decode';
 
-const useVotes = () => {
+const useVotings = () => {
     const { user } = useUserStore();
     const { userToState } = AuthService();
 
+    const getVoting = async (id: number): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetVoting + '?VotingId=' + id,
+                {
+                    headers: {
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
     const getVotings = async (): Promise<IServerResponse> => {
         try {
             userToState();
@@ -99,9 +124,10 @@ const useVotes = () => {
     };
 
     return {
+        getVoting,
         getVotings,
         getSessions,
         getVotingsByType,
     };
 };
-export default useVotes;
+export default useVotings;

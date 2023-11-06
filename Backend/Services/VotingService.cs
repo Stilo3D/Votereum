@@ -39,6 +39,28 @@ namespace Votereum.Services
             _context = context;
             _configuration = configuration;
         }
+        public VotingData GetVoting(int VotingId)
+        {
+            VotingData response;
+            var vote = _context.Votings.Include(v => v.Type).FirstOrDefault(vote => vote.Id == VotingId);
+            if (vote != null)
+            {
+                response = new VotingData
+                {
+                    Id = vote.Id,
+                    Name = vote.Name,
+                    Description = vote.Description,
+                    TypeID = vote.TypeID,
+                    TypeName = vote.Type.Name,
+                    StartDate = vote.StartDate,
+                    StatusId = vote.CheckStatus(),
+                    ManagerId = vote.ManagerID,
+                    EndDate = vote.EndDate,
+                };
+            }
+            else return null;
+            return response;
+        }
 
         public async Task<VotingsResponse> GetUserVotings(int UserId)
         {
@@ -75,8 +97,6 @@ namespace Votereum.Services
                     StartDate = vote.StartDate,
                     EndDate = vote.EndDate,
                     StatusId = vote.CheckStatus()
-                    //IsStarted = vote.StartDate < DateTime.Now,
-                    //IsExpire = vote.EndDate < DateTime.Now,
                 };
                 foreach ((int candidateId, string name, int Votings) in results.candidatesIds
                     .Zip(results.CandidatesNames, (e1, e2) => (e1, e2))
@@ -157,6 +177,7 @@ namespace Votereum.Services
                 object[] _input = new object[0];
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
 
+                //_context.Votings.Add(new Voting { Id = _context.Votings.Count()+1, Name = Name, Description = Description, TypeID = TypeId, ManagerID = UserManageID, StartDate = StartDate, EndDate = EndDate });
                 _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeID = TypeId, ManagerID = UserManageID, StartDate = StartDate, EndDate = EndDate });
                 _context.SaveChanges();
                 response.Message = "Głosowanie zostało dodane";
@@ -172,22 +193,21 @@ namespace Votereum.Services
             return response;
 
         }
-        public BasicResponse UpdateVoting(int UpdateVoteID, string Name, string Description, int TypeID, int UserManageID, DateTime StartDate, DateTime EndDate)
+        public BasicResponse UpdateVoting(int UpdateVoteID, string Name, string Description, int UserManageID)
         {
             BasicResponse response = new BasicResponse();
             var Vote = _context.Votings.FirstOrDefault(v => v.Id == UpdateVoteID);
-            if (StartDate > EndDate)
-            {
-                response.Message = "Data rozpoczęcia nie może być późniejsza niż zakończenia";
-                response.errorCode = 400;
-                return response;
-            }
+            //if (StartDate > EndDate)
+            //{
+            //    response.Message = "Data rozpoczęcia nie może być późniejsza niż zakończenia";
+            //    response.errorCode = 400;
+            //    return response;
+            //}
             Vote.Name = Name;
             Vote.Description = Description;
-            Vote.TypeID = TypeID;
             Vote.ManagerID = UserManageID;
-            Vote.StartDate = StartDate;
-            Vote.EndDate = EndDate;
+            //Vote.StartDate = StartDate;
+            //Vote.EndDate = EndDate;
             _context.SaveChanges();
             response.Message = "Głosowanie zostało zmodyfikowane";
             return response;
@@ -272,6 +292,7 @@ namespace Votereum.Services
                     TypeName = vote.Type.Name,
                     StartDate = vote.StartDate,
                     StatusId = vote.CheckStatus(),
+                    ManagerId = vote.ManagerID,
                     EndDate = vote.EndDate,
                 });
             }
@@ -283,11 +304,11 @@ namespace Votereum.Services
             SessionsResponse response = new SessionsResponse();
             response.sessions = new List<SessionData>();
             var Sessions = _context.Sessions.ToList();
-            foreach(var session in Sessions)
+            foreach (var session in Sessions)
             {
                 response.sessions.Add(new SessionData
                 {
-                    Id=session.Id,
+                    Id = session.Id,
                     Name = session.Name,
                     Description = session.Description,
                     Status = session.Status,

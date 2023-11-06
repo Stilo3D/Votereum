@@ -340,7 +340,7 @@ const UsersList = () => {
             <span
                 className={
                     envoysNumber == 460
-                        ? 'envoysNumber'
+                        ? 'envoysNumber green-text'
                         : 'envoysNumber red-text'
                 }
             >

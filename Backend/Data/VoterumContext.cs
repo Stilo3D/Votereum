@@ -28,6 +28,9 @@ namespace Votereum.Data
                  .WithOne(u => u.Role)
                  .HasForeignKey(u => u.RoleId)
                  .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<User>()
+                .HasIndex(e => e.Pesel)
+                .IsUnique();
 
             modelBuilder.Entity<VoteUser>()
                 .HasKey(vu => new { vu.VoteID, vu.UserID });

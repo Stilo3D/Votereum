@@ -21,7 +21,8 @@ import Votes from './Pages/Votes/Votes';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 
 function App() {
-    const { login, isLogged } = useUserStore();
+    const { login, setAddress, isLogged, currentAddress, setCurrent } =
+        useUserStore();
     const { startTokenValidityCheck } = AuthService();
     const darkTheme = createTheme({ palette: { mode: 'dark' } });
     useEffect(() => {
@@ -49,6 +50,14 @@ function App() {
         };
     }, []);
 
+    useEffect(() => {
+        if (currentAddress != '') {
+            setAddress(location.pathname);
+        } else {
+            setCurrent(location.pathname);
+        }
+    }, [location.pathname]);
+
     return (
         <ThemeProvider theme={darkTheme}>
             <SnackbarProvider>
@@ -64,6 +73,10 @@ function App() {
                         <Route element={<ProtectedRoutes />}>
                             <Route
                                 path={PATHS.CreateVoting}
+                                element={<CreateVoting />}
+                            />
+                            <Route
+                                path={PATHS.UpdateVoting + ':votingId'}
                                 element={<CreateVoting />}
                             />
                             <Route

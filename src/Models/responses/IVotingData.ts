@@ -10,5 +10,6 @@ export interface IVotingData {
     startDate: Date;
     endDate: Date;
     statusId: number;
+    managerId?: number;
     results: IVoteResult[];
 }

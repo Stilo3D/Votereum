@@ -18,14 +18,16 @@ export const PATHS = {
     Logout: '/Logout',
     RecoveryPassword: '/RecoveryPassword',
     CreateVoting: '/CreateVoting',
+    UpdateVoting: '/UpdateVoting/',
     UsersList: '/UsersList',
     Account: 'Account',
     Vote: '/Vote/',
-    VoteDef: '/Vote/:voteId',
+    VoteDef: '/Vote/:votingId',
     Manage: '/Manage',
 };
 
 export const ENDPOINTS = {
+    //User
     Login: '/Users/Login',
     Register: '/Users/Register',
     GetUser: '/Users/GetUser',
@@ -34,6 +36,8 @@ export const ENDPOINTS = {
     GetEnvoys: '/Users/GetEnvoys',
     GetRoles: '/Users/GetRoles',
     GetManagers: '/Users/GetManagers',
+    ///Voting
+    GetVoting: '/Voting/GetVoting',
     GetUserVotings: 'Voting/GetUserVotings',
     SetUserRole: '/Users/SetUserRole',
     SendVote: 'Voting/Vote',

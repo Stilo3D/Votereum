@@ -2,16 +2,11 @@ using Votereum.Models;
 using Votereum.Data;
 using Microsoft.OpenApi.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.SqlServer;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using System.Collections.Generic;
 using System.Text;
 using Votereum.Services;
 using Votereum.Services.Interfaces;
-using NBitcoin.Secp256k1;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options =>
@@ -153,10 +148,9 @@ using (var scope = app.Services.CreateScope())
                 new User("04210333213", "Kamil", "Marciniak", "user7@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
             };
             DateTime data = DateTime.Now.Date;
+            var votingService = services.GetRequiredService<IVotingService>();
             List<Voting> votes = new List<Voting>
             {
-                new Voting{Id=1, Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2025 r.",
-                Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=data, EndDate=data.AddHours(23).AddMinutes(59).AddSeconds(59)},
                 new Voting{Id=2 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2020 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2020,10,10,7,0,0), EndDate=new DateTime(2020,10,10,21,00,00)},
                 new Voting{Id=3 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2015 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2015,10,10,7,0,0), EndDate=new DateTime(2015,10,10,21,00,00)},
                 new Voting{Id=4 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2010 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2010,10,20,7,0,0), EndDate=new DateTime(2010,10,20,21,00,00)},
@@ -177,7 +171,7 @@ using (var scope = app.Services.CreateScope())
             dbContext.Users.AddRange(users);
             dbContext.Votings.AddRange(votes);
             dbContext.Sessions.AddRange(sessions);
-            //dbContext.VoteUsers.Add(new VoteUser { UserID = 1, VoteID = 2 });
+            dbContext.Users.AddRange(Generator.GenerateEnvoys());
             dbContext.SaveChanges();
         }
     }

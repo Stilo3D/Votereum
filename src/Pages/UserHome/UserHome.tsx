@@ -62,7 +62,7 @@ const UserHome = () => {
                         <div className="results-container">
                             {vote.results?.map((result) => (
                                 <Progress
-                                    key={vote.id}
+                                    key={result.candidateNr}
                                     nameValue={result.name}
                                     value={result.votesPercetage}
                                 />

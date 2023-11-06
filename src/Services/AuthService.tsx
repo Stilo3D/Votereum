@@ -5,7 +5,7 @@ import useUserStore from '../Zustand/useStore';
 import useAuth from '../Hooks/useAuth';
 
 const AuthService = () => {
-    const { login, isLogged } = useUserStore();
+    const { login } = useUserStore();
     const { Logout } = useAuth();
     const checkTokenValidity = () => {
         const token = localStorage.getItem(LOCALSTORAGE.accessToken);
@@ -19,7 +19,7 @@ const AuthService = () => {
             if (currentTime >= expirationTime) {
                 console.log('Token wygasł.');
                 console.log(currentTime, expirationTime);
-                if (isLogged) Logout();
+                Logout();
                 //window.location.href = PATHS.Home;
                 return false;
             } else {
@@ -28,7 +28,7 @@ const AuthService = () => {
             }
         } else {
             console.log('Brak tokenu lub czasu wygaśnięcia w Local Storage.');
-            if (isLogged) Logout();
+            Logout();
             return false;
         }
     };

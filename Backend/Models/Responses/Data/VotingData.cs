@@ -10,7 +10,8 @@ namespace Votereum.Models.Responses.Data
         public int TypeID { get; set; }
         public string? TypeName { get; set; }
         public bool? IsVoted { get; set; }
-        public int StatusId { get; set; } //0 - nierozpoczete 1 - trwające - 2 zakoczone 
+        public int StatusId { get; set; } 
+        public int? ManagerId { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
         public List<VoteResultsData> Results { get; set; }

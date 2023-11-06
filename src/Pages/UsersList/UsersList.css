@@ -27,6 +27,10 @@ TextField {
     color: red;
 }
 
+.green-text {
+    color: green;
+}
+
 .searchButton {
     color: black !important;
     border-radius: 5vh !important;

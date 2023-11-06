@@ -7,8 +7,10 @@ using Votereum.Data;
 using Votereum.Models;
 using Votereum.Models.Requests;
 using Votereum.Models.Responses;
+using Votereum.Models.Responses.Data;
 using Votereum.Services.Interfaces;
 using Votereum.Utils;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Votereum.Controllers
 {
@@ -27,6 +29,22 @@ namespace Votereum.Controllers
             _configuration = configuration;
             _votingService = votingservice;
             _httpService = httpservice;
+        }
+
+        [HttpGet(EndpointsNames.GetVoting)]
+        [Authorize(Roles = RoleAccessRights.OnlyAdmin)]
+        public async Task<ActionResult<VotingData>> GetVoting(int VotingId)
+        {
+            VotingData response;
+            try
+            {
+                response =  _votingService.GetVoting(VotingId);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
         }
 
         [HttpGet(EndpointsNames.GetUserVotings)]
@@ -68,7 +86,7 @@ namespace Votereum.Controllers
             BasicResponse response;
             try
             {
-                response = await  _votingService.Vote(req.VoteId, req.UserId, req.CandidateNumber);
+                response = await  _votingService.Vote(req.VotingId, req.UserId, req.CandidateNumber);
             }
             catch (Exception ex)
             {
@@ -94,13 +112,13 @@ namespace Votereum.Controllers
         }
 
         [HttpPost(EndpointsNames.UpdateVoting)]
-        [Authorize(Roles = RoleAccessRights.OnlyManager)]
+        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
         public ActionResult<BasicResponse> UpdateVoting([FromBody] VoteInsertReq req)
         {
             BasicResponse response;
             try
             {
-                response = _votingService.UpdateVoting(req.UpdateId, req.Name, req.Description, req.TypeID, req.UserManageID, req.StartDate, req.EndDate);
+                response = _votingService.UpdateVoting(req.UpdateId, req.Name, req.Description, req.UserManageID);
             }
             catch (Exception ex)
             {

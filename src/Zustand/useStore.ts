@@ -9,11 +9,19 @@ const useStore = create<IStore>()(
         isLoading: false,
         user: null,
         vote: null,
+        currentAddress: '',
+        previousAddress: '',
         setIsLogged: (value) => set({ isLogged: value }),
         setIsLoading: (value) => set({ isLoading: value }),
         login: (userData) => set({ user: userData, isLogged: true }),
         logout: () => set({ user: null, isLogged: false }),
         setVote: (value: IVotingData) => set({ vote: value }),
+        setAddress: (value: string) =>
+            set((state) => ({
+                currentAddress: value,
+                previousAddress: state.currentAddress,
+            })),
+        setCurrent: (value: string) => set({ currentAddress: value }),
     }))
 );
 

@@ -12,15 +12,19 @@ import { useEffect, useState } from 'react';
 import useVotings from '../../Hooks/useVotings';
 import { ISessionData } from '../../Models/responses/ISessionData';
 import Tile from '../../Components/Tile/Tile';
+import { useNavigate } from 'react-router-dom';
+import useStore from '../../Zustand/useStore';
 
 const Votes = () => {
     const { getSessions, getVotingsByType } = useVotings();
+    const { setVote } = useStore();
     const [presidentialVotings, setPresidentalVotings] = useState<
         IVotingData[]
     >([]);
     const [sessionsParliament, setSessionsParliament] = useState<
         ISessionData[]
     >([]);
+    const navigate = useNavigate();
     useEffect(() => {
         const getPresidential = async () => {
             const response = await getVotingsByType(1);
@@ -29,7 +33,6 @@ const Votes = () => {
                 const votingData = JSON.parse(data);
                 const votings: IVotingData[] = votingData.votings;
                 setPresidentalVotings(votings);
-                console.log(votings);
             }
         };
         const getSessionsData = async () => {
@@ -44,6 +47,15 @@ const Votes = () => {
         getPresidential();
         getSessionsData();
     }, []);
+
+    const selectVoting = async (id: number) => {
+        const vote = presidentialVotings.find((element) => element.id === id);
+        if (vote != undefined) {
+            setVote(vote);
+        }
+        navigate(PATHS.UpdateVoting + id);
+    };
+
     return (
         <div className="votes-view-container">
             <div className="create-vote-container">
@@ -78,6 +90,12 @@ const Votes = () => {
                                         <ListItem
                                             style={style}
                                             key={index}
+                                            onClick={() =>
+                                                selectVoting(
+                                                    presidentialVotings[index]
+                                                        ?.id
+                                                )
+                                            }
                                             component="div"
                                             disablePadding
                                         >

@@ -1,5 +1,5 @@
 export interface ISendVote {
-    VoteId: number;
+    VotingId: number;
     UserId: number;
     CandidateNr: number;
 }

@@ -11,6 +11,8 @@ export interface IStore {
         role: string;
         roleName: string;
     };
+    currentAddress: string;
+    previousAddress: string;
     setIsLogged: (value: boolean) => void;
     setIsLoading: (value: boolean) => void;
     login: (userData: {
@@ -23,4 +25,6 @@ export interface IStore {
     logout: () => void;
     vote: null | IVotingData;
     setVote: (value: IVotingData) => void;
+    setAddress: (value: string) => void;
+    setCurrent: (value: string) => void;
 }
