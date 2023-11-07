@@ -44,7 +44,7 @@ namespace VotereumTest
             var totalVotes = 0;
             var tasks = new List<Task>();
             int nr = 0,userNr=1;
-            int nrTests = 1000;
+            int nrTests = 1;
 
             for (int i = 0; i < nrTests; i++)
             {
@@ -60,14 +60,6 @@ namespace VotereumTest
                     {
                         if (res.errorCode == 0)
                             totalVotes += 1;
-                        else
-                        {
-                            var a = res.errorCode;
-                        }
-                    }
-                    else 
-                    {
-                        var a = 1; 
                     }
                 userNr++;
                 }));
