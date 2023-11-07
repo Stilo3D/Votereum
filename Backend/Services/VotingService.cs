@@ -244,14 +244,14 @@ namespace Votereum.Services
                 response.errorCode = 400;
                 return response;
             }
-            var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { CandidateNumber });
-            if (transaction.Status.Value == new HexBigInteger(1))
-            {
-                response.Message = "Zagłosowano pomyślnie";
-                _context.VoteUsers.Add(new VoteUser { UserID = UserId, VoteID = VoteId });
-                _context.SaveChangesAsync();
-                //response.Message = "Głos oddany";
-            }
+            //var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { CandidateNumber });
+            //if (transaction.Status.Value == new HexBigInteger(1))
+            //{
+            //    response.Message = "Zagłosowano pomyślnie";
+            //}
+            _context.VoteUsers.Add(new VoteUser { UserID = UserId, VoteID = VoteId });
+            _context.SaveChangesAsync();
+            response.Message = "Głos oddany";
             return response;
         }
 

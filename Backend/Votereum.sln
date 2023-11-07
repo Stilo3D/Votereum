@@ -5,7 +5,7 @@ VisualStudioVersion = 17.3.32825.248
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Votereum", "Votereum.csproj", "{3818DA69-D9BE-4C9E-AD64-2F319AF7583F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VotereumTest", "..\VotereumTest\VotereumTest.csproj", "{175AE673-E2E5-4959-BA47-0A9299CFFA49}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VotereumTest", "..\VotereumTest\VotereumTest.csproj", "{B8A635D0-59F5-46BE-8DD9-8BF78AF70DFC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -17,10 +17,10 @@ Global
 		{3818DA69-D9BE-4C9E-AD64-2F319AF7583F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3818DA69-D9BE-4C9E-AD64-2F319AF7583F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3818DA69-D9BE-4C9E-AD64-2F319AF7583F}.Release|Any CPU.Build.0 = Release|Any CPU
-		{175AE673-E2E5-4959-BA47-0A9299CFFA49}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{175AE673-E2E5-4959-BA47-0A9299CFFA49}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{175AE673-E2E5-4959-BA47-0A9299CFFA49}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{175AE673-E2E5-4959-BA47-0A9299CFFA49}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B8A635D0-59F5-46BE-8DD9-8BF78AF70DFC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B8A635D0-59F5-46BE-8DD9-8BF78AF70DFC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B8A635D0-59F5-46BE-8DD9-8BF78AF70DFC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B8A635D0-59F5-46BE-8DD9-8BF78AF70DFC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
