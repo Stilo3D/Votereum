@@ -8,7 +8,7 @@
         public const string GetManagers = "GetManagers";
         public const string GetEnvoys = "GetEnvoys";
         public const string GetRoles = "GetRoles";
-        public const string GetGetSearchedPaginatedUsers = "GetSearchedPaginatedUsers";
+        public const string GetSearchedPaginatedUsers = "GetSearchedPaginatedUsers";
         public const string SetUserRole = "SetUserRole";
         public const string Login = "Login";
         public const string Register = "Register";

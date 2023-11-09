@@ -32,7 +32,7 @@ namespace Votereum.Controllers
         }
 
         [HttpGet(EndpointsNames.GetVoting)]
-        [Authorize(Roles = RoleAccessRights.OnlyAdmin)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
         public async Task<ActionResult<VotingData>> GetVoting(int VotingId)
         {
             VotingData response;
@@ -64,7 +64,7 @@ namespace Votereum.Controllers
         }
 
         [HttpGet(EndpointsNames.GetManagerUserVotings)]
-        [Authorize(Roles = RoleAccessRights.OnlyManager)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
         public ActionResult<VotingsResponse> GetManagerUserVotings(int UserId)
         {
             VotingsResponse response;
@@ -96,7 +96,7 @@ namespace Votereum.Controllers
         }
 
         [HttpPost(EndpointsNames.InsertVoting)]
-        [Authorize(Roles = RoleAccessRights.OnlyAdmin)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
         public async Task<ActionResult<BasicResponse>> InsertVoting([FromBody] VoteInsertReq req)
         {
             BasicResponse response;
@@ -128,7 +128,7 @@ namespace Votereum.Controllers
         }
 
         [HttpGet(EndpointsNames.GetVotingsByType)]
-        [Authorize(Roles = RoleAccessRights.OnlyAdmin)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
         public async  Task<ActionResult<VotingsResponse>> GetVotingsByType(int VotingType)
         {
             VotingsResponse response;
@@ -144,7 +144,7 @@ namespace Votereum.Controllers
         }
 
         [HttpGet(EndpointsNames.GetSessions)]
-        [Authorize(Roles = RoleAccessRights.OnlyAdmin)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
         public async Task<ActionResult<SessionsResponse>> GetSessions()
         {
             SessionsResponse response;

@@ -17,7 +17,7 @@ import Vote from './Pages/Vote/Vote';
 import RightsVoteValidity from './Components/RightsVoteValidity/RightsVoteValidity';
 import { SnackbarProvider } from './Hooks/useSnackbar';
 import Manage from './Pages/Manage/Manage';
-import Votes from './Pages/Votes/Votes';
+import Votes from './Pages/VotingsList/VotingsList';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 
 function App() {

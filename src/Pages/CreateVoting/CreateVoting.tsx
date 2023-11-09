@@ -34,7 +34,7 @@ const CreateVoting = () => {
     const { createVoting, updateVoting } = putData();
     const { getManagementPeople } = useData();
     const { getVoting } = useVotings();
-    const { isLoading, setIsLoading, previousAddress, setVote } = useStore();
+    const { isLoading, setIsLoading, setVote } = useStore();
     const [managePeople, setManagePeople] = useState<IUsersPartData[]>([]);
     const [errorMessage, setErrorMessage] = useState('');
     const [idUpdate, setIdUpdate] = useState(0);
@@ -257,11 +257,7 @@ const CreateVoting = () => {
                                             <Button
                                                 text="Wstecz"
                                                 className="btn1 registerButton"
-                                                link={
-                                                    previousAddress != ''
-                                                        ? previousAddress
-                                                        : PATHS.Votes
-                                                }
+                                                onClick={() => Navigate(-1)}
                                                 fontWeight={100}
                                             />
                                             <Button

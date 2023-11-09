@@ -20,7 +20,7 @@ const validationSchema = Yup.object().shape({
 const Vote = () => {
     const [errorMessage] = useState('');
     const { sendVote } = useData();
-    const { user, vote, isLoading, setIsLoading, previousAddress } = useStore();
+    const { user, vote, isLoading, setIsLoading } = useStore();
     const Navigate = useNavigate();
     const params = useParams<{ votingId: string }>();
 
@@ -127,7 +127,7 @@ const Vote = () => {
                                     <Button
                                         text="Wstecz"
                                         className="btn1 registerButton"
-                                        link={previousAddress}
+                                        onClick={() => Navigate(-1)}
                                         color="Purple"
                                         fontWeight={100}
                                     />

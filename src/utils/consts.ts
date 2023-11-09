@@ -51,5 +51,5 @@ export const ENDPOINTS = {
 export const LOCALSTORAGE = {
     accessToken: 'accessToken',
     expirationToken: 'expirationToken',
-    timeInterval: 5,
+    timeInterval: 1,
 };

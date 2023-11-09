@@ -8,10 +8,14 @@ const RightsVoteValidity = () => {
     const { vote } = useStore();
     const navigate = useNavigate();
 
-    const a = vote as IVotingData;
+    const voteCopy = vote as IVotingData;
     if (vote == null && vote == undefined) {
         navigate(PATHS.UserHome);
-    } else if (a?.statusId == 2 || a?.isVoted || a?.statusId == 0) {
+    } else if (
+        voteCopy?.statusId == 2 ||
+        voteCopy?.isVoted ||
+        voteCopy?.statusId == 0
+    ) {
         navigate(PATHS.UserHome);
     }
     const { checkTokenValidity } = AuthService();

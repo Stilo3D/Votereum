@@ -6,7 +6,7 @@ import ListItemText from '@mui/material/ListItemText';
 import { FixedSizeList } from 'react-window';
 import Button from '../../Components/Button/Button';
 import { PATHS } from '../../utils/consts';
-import './Votes.css';
+import './VotingsList.css';
 import { IVotingData } from '../../Models/responses/IVotingData';
 import { useEffect, useState } from 'react';
 import useVotings from '../../Hooks/useVotings';

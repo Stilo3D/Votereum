@@ -15,7 +15,7 @@ const useAuth = () => {
     const navigate = useNavigate();
     const formData = new FormData();
     const { login, logout, isLogged } = useUserStore();
-
+    //const { showSnackbar } = useSnackbar();
     const Login = async (data: ILogin): Promise<IServerResponse> => {
         try {
             for (const prop in data) {
@@ -80,12 +80,16 @@ const useAuth = () => {
         }
     };
 
-    const Logout = () => {
+    const Logout = (onLogin?: boolean) => {
         localStorage.removeItem(LOCALSTORAGE.accessToken);
         localStorage.removeItem(LOCALSTORAGE.expirationToken);
-
         logout();
-        if (isLogged) navigate(PATHS.Login);
+        // /showSnackbar('Zostałeś wylogowany', 'error');
+        if (onLogin) {
+            navigate(PATHS.Login);
+        } else {
+            navigate(PATHS.Home);
+        }
     };
 
     return {

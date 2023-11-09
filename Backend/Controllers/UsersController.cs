@@ -65,7 +65,7 @@ namespace Votereum.Controllers
 
         // GET: api/GetUsers
         [HttpGet(EndpointsNames.GetUsers)]
-        [Authorize(Roles = RoleAccessRights.OnlyAdmin)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
         public async Task<ActionResult<UsersResponse>> GetUsers()
         {
             var response = await _userService.GetUsers();
@@ -78,7 +78,7 @@ namespace Votereum.Controllers
         
         // GET: api/GetUsers
         [HttpGet(EndpointsNames.GetUser)]
-        [Authorize(Roles = RoleAccessRights.OnlyAdmin)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
         public async Task<ActionResult<UsersResponse>> GetUser(int UserId)
         {
             var response = await _userService.GetUser(UserId);
@@ -91,7 +91,7 @@ namespace Votereum.Controllers
 
         // GET: api/GetManagers
         [HttpGet(EndpointsNames.GetManagers)]
-        [Authorize(Roles = RoleAccessRights.OnlyAdmin)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
         public async Task<ActionResult<ManagersResponse>> GetManagers()
         {
             var response = await _userService.GetManagers();
@@ -117,7 +117,7 @@ namespace Votereum.Controllers
 
         // GET: api/GetRoles
         [HttpGet(EndpointsNames.GetRoles)]
-        [Authorize(Roles = RoleAccessRights.OnlyAdmin)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
         public async Task<ActionResult<UsersResponse>> GetRoles()
         {
             var response = await _userService.GetRoles();
@@ -129,8 +129,8 @@ namespace Votereum.Controllers
         }
 
         // GET: api/GetRoles
-        [HttpGet(EndpointsNames.GetGetSearchedPaginatedUsers)]
-        [Authorize(Roles = RoleAccessRights.OnlyAdmin)]
+        [HttpGet(EndpointsNames.GetSearchedPaginatedUsers)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
         public async Task<ActionResult<List<UserData>>> GetSearchedPaginatedUsers(string search, int pageNumber, int pageSize)
         {
             var response = await _userService.GetSearchedPaginatedUsers(search, pageNumber, pageSize);
@@ -142,7 +142,7 @@ namespace Votereum.Controllers
         }
 
         [HttpPost("SetUserRole")]
-        [Authorize(Roles = RoleAccessRights.OnlyAdmin)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
         public ActionResult<BasicResponse> SeUserRole([FromBody] UserRoleReq userRole)
         {
             BasicResponse result = _userService.SetUserRole(userRole.UserId,userRole.RoleId);

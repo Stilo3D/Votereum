@@ -50,7 +50,7 @@ const NavBar = () => {
                         <Button text="Zaloguj się" link={PATHS.Login} />
                     </div>
                 ) : (
-                    <span className="OneLink" onClick={Logout}>
+                    <span className="OneLink" onClick={() => Logout(false)}>
                         Wyloguj
                     </span>
                 )}
