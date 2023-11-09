@@ -12,6 +12,7 @@ type ButtonProps = {
     fontWeight?: string | number;
     color?: string;
     disabled?: boolean;
+    type?: 'button' | 'submit';
 };
 
 const Button: React.FC<ButtonProps> = ({
@@ -23,6 +24,7 @@ const Button: React.FC<ButtonProps> = ({
     fontWeight,
     color,
     disabled,
+    type,
 }) => {
     const navigate = useNavigate();
     if (!onClick) {
@@ -38,7 +40,7 @@ const Button: React.FC<ButtonProps> = ({
 
     return (
         <button
-            type="submit"
+            type={type || 'button'}
             className={className}
             form={form}
             onClick={onClick}

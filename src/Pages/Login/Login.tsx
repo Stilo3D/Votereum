@@ -80,6 +80,7 @@ const Login = () => {
                                     fontWeight={100}
                                 />
                                 <Button
+                                    type="submit"
                                     text="Zaloguj się"
                                     className="btn1 submitButton"
                                     fontWeight={100}

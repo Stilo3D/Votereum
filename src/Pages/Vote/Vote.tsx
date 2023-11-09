@@ -132,6 +132,7 @@ const Vote = () => {
                                         fontWeight={100}
                                     />
                                     <Button
+                                        type="submit"
                                         text="Oddaj Głos"
                                         className="btn1 submitButton"
                                         disabled={!isValid || !dirty}

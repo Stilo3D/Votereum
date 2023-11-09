@@ -2,20 +2,20 @@ import { IServerResponse } from '../Models/IServerResponse';
 import { AxiosError } from 'axios';
 import axiosAuth from '../Setup/axios/AuthInstance';
 import { ENDPOINTS, LOCALSTORAGE } from '../utils/consts';
-import { ICreateVoting } from '../Models/requests/ICreateVoting';
+import { ICreateVotingProcedure } from '../Models/requests/ICreateVotingProcedure';
 
 const putData = () => {
-    const createVoting = async (
-        data: ICreateVoting
+    const createVotingProcedure = async (
+        data: ICreateVotingProcedure
     ): Promise<IServerResponse> => {
         try {
             const response = await axiosAuth.post(
                 ENDPOINTS.CreateVoting,
                 {
-                    name: data.VotingTitle,
-                    description: data.VotingDescription,
-                    typeId: data.VotingType,
-                    UserManageId: data.VotingMgmtPerson,
+                    TypeID: data.VotingProcedureType,
+                    Name: data.VotingProcedureTitle,
+                    Description: data.VotingProcedureDescription,
+                    ManagerId: data.VotingProcedureMgmtPerson,
                 },
                 {
                     headers: {
@@ -26,8 +26,8 @@ const putData = () => {
                     },
                 }
             );
-            const rawData = await response.data.message;
-            return { succeed: true, data: rawData };
+            const message = await response.data.message;
+            return { succeed: true, message: message };
         } catch (error) {
             const axiosError = error as AxiosError;
             return {
@@ -39,16 +39,17 @@ const putData = () => {
             };
         }
     };
-    const updateVoting = async (
-        data: ICreateVoting
+    const updateVotingProcedure = async (
+        data: ICreateVotingProcedure
     ): Promise<IServerResponse> => {
         try {
             const response = await axiosAuth.post(
                 ENDPOINTS.UpdateVoting,
                 {
-                    name: data.VotingTitle,
-                    description: data.VotingDescription,
-                    UserManageId: data.VotingMgmtPerson,
+                    TypeID: data.VotingProcedureType,
+                    Name: data.VotingProcedureTitle,
+                    Description: data.VotingProcedureDescription,
+                    ManagerId: data.VotingProcedureMgmtPerson,
                     UpdateId: data.IdUpdate,
                 },
                 {
@@ -60,8 +61,8 @@ const putData = () => {
                     },
                 }
             );
-            const rawData = await response.data.message;
-            return { succeed: true, data: rawData };
+            const message = await response.data.message;
+            return { succeed: true, message: message };
         } catch (error) {
             const axiosError = error as AxiosError;
             return {
@@ -74,8 +75,8 @@ const putData = () => {
         }
     };
     return {
-        createVoting,
-        updateVoting,
+        createVotingProcedure,
+        updateVotingProcedure,
     };
 };
 export default putData;

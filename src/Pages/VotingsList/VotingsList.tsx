@@ -48,20 +48,24 @@ const Votes = () => {
         getSessionsData();
     }, []);
 
-    const selectVoting = async (id: number) => {
+    const selectVoting = async (id: number, type: number) => {
         const vote = presidentialVotings.find((element) => element.id === id);
         if (vote != undefined) {
             setVote(vote);
         }
-        navigate(PATHS.UpdateVoting + id);
+        if (type == 1) {
+            navigate(PATHS.UpdateVoting + id);
+        } else {
+            navigate(PATHS.UpdateSession + id);
+        }
     };
 
     return (
         <div className="votes-view-container">
             <div className="create-vote-container">
                 <Button
-                    text="Stwórz głosowanie"
-                    link={PATHS.CreateVoting}
+                    text="Stwórz"
+                    link={PATHS.CreateVotingProcedure}
                     className="btn"
                 />
             </div>
@@ -93,7 +97,8 @@ const Votes = () => {
                                             onClick={() =>
                                                 selectVoting(
                                                     presidentialVotings[index]
-                                                        ?.id
+                                                        ?.id,
+                                                    1
                                                 )
                                             }
                                             component="div"
@@ -126,7 +131,7 @@ const Votes = () => {
                     <div className="lists-buttons-container">
                         <Button
                             text="Przejdź do pełnej listy"
-                            link={PATHS.UserHome}
+                            // link={PATHS.UserHome}
                             className="btn list-button"
                         />
                     </div>
@@ -155,6 +160,13 @@ const Votes = () => {
                                         <ListItem
                                             style={style}
                                             key={index}
+                                            onClick={() =>
+                                                selectVoting(
+                                                    presidentialVotings[index]
+                                                        ?.id,
+                                                    2
+                                                )
+                                            }
                                             component="div"
                                             disablePadding
                                         >
@@ -185,7 +197,7 @@ const Votes = () => {
                     <div className="lists-buttons-container">
                         <Button
                             text="Przejdź do pełnej listy"
-                            link={PATHS.UsersList}
+                            // link={PATHS.UsersList}
                             className="btn list-button"
                         />
                     </div>

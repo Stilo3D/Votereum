@@ -39,23 +39,19 @@ namespace Votereum.Services
             _context = context;
             _configuration = configuration;
         }
-        public VotingData GetVoting(int VotingId)
+        public VotingProcedureResponse GetVoting(int VotingId)
         {
-            VotingData response;
+            VotingProcedureResponse response;
             var vote = _context.Votings.Include(v => v.Type).FirstOrDefault(vote => vote.Id == VotingId);
             if (vote != null)
             {
-                response = new VotingData
+                response = new VotingProcedureResponse
                 {
                     Id = vote.Id,
                     Name = vote.Name,
                     Description = vote.Description,
                     TypeID = vote.TypeID,
-                    TypeName = vote.Type.Name,
-                    StartDate = vote.StartDate,
-                    StatusId = vote.CheckStatus(),
                     ManagerId = vote.ManagerID,
-                    EndDate = vote.EndDate,
                 };
             }
             else return null;
@@ -154,7 +150,7 @@ namespace Votereum.Services
             var account = new Account(_configuration["Contract:privateKey"]);
             return account;
         }
-        public async Task<BasicResponse> InsertVoting(string Name, string Description, int TypeId, int UserManageID)
+        public async Task<BasicResponse> InsertVoting(string Name, string Description, int TypeId, int ManagerID)
         {
             BasicResponse response = new BasicResponse();
             var createVoting = GetFunction("addVoting");
@@ -178,9 +174,9 @@ namespace Votereum.Services
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
 
                 //_context.Votings.Add(new Voting { Id = _context.Votings.Count()+1, Name = Name, Description = Description, TypeID = TypeId, ManagerID = UserManageID, StartDate = StartDate, EndDate = EndDate });
-                _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeID = TypeId, ManagerID = UserManageID, StartDate = StartDate, EndDate = EndDate });
+                _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeID = TypeId, ManagerID = ManagerID, StartDate = StartDate, EndDate = EndDate });
                 _context.SaveChanges();
-                response.Message = "Głosowanie zostało dodane";
+                response.Message = "Głosowanie utworzone pomyślnie!";
                 string[] can = new string[] { "KAMIŃSKI Paweł", "KONOPKO Sylwia", "WIŚNIEWSKI Robert", "ZAWADZKA Magdalena" };
 
                 await AddCandidates(can, votingId);
@@ -193,7 +189,7 @@ namespace Votereum.Services
             return response;
 
         }
-        public BasicResponse UpdateVoting(int UpdateVoteID, string Name, string Description, int UserManageID)
+        public BasicResponse UpdateVoting(int UpdateVoteID, string Name, string Description, int ManagerID)
         {
             BasicResponse response = new BasicResponse();
             var Vote = _context.Votings.FirstOrDefault(v => v.Id == UpdateVoteID);
@@ -203,13 +199,19 @@ namespace Votereum.Services
             //    response.errorCode = 400;
             //    return response;
             //}
+            if (Vote == null)
+            {
+                response.Message = "Nie znaleziono głosowania";
+                response.errorCode = 404;
+                return response;
+            }
             Vote.Name = Name;
             Vote.Description = Description;
-            Vote.ManagerID = UserManageID;
+            Vote.ManagerID = ManagerID;
             //Vote.StartDate = StartDate;
             //Vote.EndDate = EndDate;
             _context.SaveChanges();
-            response.Message = "Głosowanie zostało zmodyfikowane";
+            response.Message = "Głosowanie zapisane pomyślnie!";
             return response;
 
         }
@@ -244,14 +246,13 @@ namespace Votereum.Services
                 response.errorCode = 400;
                 return response;
             }
-            //var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { CandidateNumber });
-            //if (transaction.Status.Value == new HexBigInteger(1))
-            //{
-            //    response.Message = "Zagłosowano pomyślnie";
-            //}
-            _context.VoteUsers.Add(new VoteUser { UserID = UserId, VoteID = VoteId });
-            _context.SaveChangesAsync();
-            response.Message = "Głos oddany";
+            var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { CandidateNumber });
+            if (transaction.Status.Value == new HexBigInteger(1))
+            {
+                response.Message = "Zagłosowano pomyślnie";
+                _context.VoteUsers.Add(new VoteUser { UserID = UserId, VoteID = VoteId });
+                _context.SaveChangesAsync();
+            }
             return response;
         }
 
@@ -294,25 +295,6 @@ namespace Votereum.Services
                     StatusId = vote.CheckStatus(),
                     ManagerId = vote.ManagerID,
                     EndDate = vote.EndDate,
-                });
-            }
-            return response;
-        }
-
-        public async Task<SessionsResponse> GetSessions()
-        {
-            SessionsResponse response = new SessionsResponse();
-            response.sessions = new List<SessionData>();
-            var Sessions = _context.Sessions.ToList();
-            foreach (var session in Sessions)
-            {
-                response.sessions.Add(new SessionData
-                {
-                    Id = session.Id,
-                    Name = session.Name,
-                    Description = session.Description,
-                    Status = session.Status,
-                    DateTime = session.DateTime,
                 });
             }
             return response;

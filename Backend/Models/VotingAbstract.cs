@@ -1,29 +1,32 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Org.BouncyCastle.Asn1.X509;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Votereum.Models
 {
-    public class Voting
+    public abstract class VotingAbstract
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.None)]
+        [Column(Order = 0)]
         public int Id { get; set; }
         [Required]
         [StringLength(500)]
+        [Column(Order = 1)]
         public string Name { get; set; }
         [Required]
         [StringLength(1000)]
+        [Column(Order = 2)]
         public string Description { get; set; }
         [Required]
+        [Column(Order = 3)]
         public int TypeID { get; set; }
-        [Required]
-        public int ManagerID { get; set; }
-        public DateTime StartDate { get; set; }
-        public DateTime EndDate { get; set; }
+        [Column(Order = 4)]
+        public DateTime? StartDate { get; set; }
+        [Column(Order = 5)]
+        public DateTime? EndDate { get; set; }
         public VotingTypes? Type { get; set; }
-        public int? SessionId { get; set; }
-        public SessionsParliament? Session { get; set; }
 
         public int CheckStatus()
         {

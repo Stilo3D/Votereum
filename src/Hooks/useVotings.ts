@@ -10,10 +10,13 @@ const useVotings = () => {
     const { user } = useUserStore();
     const { userToState } = AuthService();
 
-    const getVoting = async (id: number): Promise<IServerResponse> => {
+    const getVoting = async (
+        type: number,
+        id: number
+    ): Promise<IServerResponse> => {
         try {
             const response = await axiosAuth.get(
-                ENDPOINTS.GetVoting + '?VotingId=' + id,
+                ENDPOINTS.GetVoting + '?TypeId=' + type + '&VotingId=' + id,
                 {
                     headers: {
                         authorization:
