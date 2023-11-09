@@ -6,6 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.EntityFrameworkCore;
 
 namespace Votereum.Models
 {
@@ -13,6 +14,7 @@ namespace Votereum.Models
     {
         [Key]
         public int Id { get; set; }
+
         [Required]
         public string Pesel { get; set; }
 

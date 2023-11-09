@@ -18,31 +18,38 @@ export const PATHS = {
     Logout: '/Logout',
     RecoveryPassword: '/RecoveryPassword',
     CreateVoting: '/CreateVoting',
-    ChangeRoles: '/ChangeRoles',
+    UpdateVoting: '/UpdateVoting/',
+    UsersList: '/UsersList',
     Account: 'Account',
     Vote: '/Vote/',
-    VoteDef: '/Vote/:voteId',
+    VoteDef: '/Vote/:votingId',
+    Manage: '/Manage',
 };
 
 export const ENDPOINTS = {
+    //User
     Login: '/Users/Login',
     Register: '/Users/Register',
     GetUser: '/Users/GetUser',
     GetUsers: '/Users/GetUsers',
-    GetFilteredUsers: '/Users/GetFilteredUsers',
+    GetSearchedPaginatedUsers: '/Users/GetSearchedPaginatedUsers',
     GetEnvoys: '/Users/GetEnvoys',
     GetRoles: '/Users/GetRoles',
     GetManagers: '/Users/GetManagers',
-    GetUserVotes: 'Voting/GetUserVotes',
+    ///Voting
+    GetVoting: '/Voting/GetVoting',
+    GetUserVotings: 'Voting/GetUserVotings',
     SetUserRole: '/Users/SetUserRole',
     SendVote: 'Voting/Vote',
-    CreateVoting: '/Voting/InsertVote',
-    GetVoteResults: '/Voting/GetVoteResults',
-    GetVoteCandidates: 'Voting/GetVoteCandidates',
+    CreateVoting: '/Voting/InsertVoting',
+    UpdateVoting: '/Voting/UpdateVoting',
+    GetVotingResults: '/Voting/GetVoteResults',
+    GetVotingsByType: '/Voting/GetVotingsByType',
+    GetSessionsParliament: '/Voting/GetSessions',
 };
 
 export const LOCALSTORAGE = {
     accessToken: 'accessToken',
     expirationToken: 'expirationToken',
-    timeInterval: 5,
+    timeInterval: 1,
 };

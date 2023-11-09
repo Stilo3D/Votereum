@@ -12,15 +12,10 @@ import jwtDecode from 'jwt-decode';
 import useUserStore from '../Zustand/useStore';
 
 const useAuth = () => {
-    // const {
-    //   login: loginContext,
-    //   logout: logoutContext,
-    //   setRole,
-    // } = useContext(UserContext);
     const navigate = useNavigate();
     const formData = new FormData();
-    const { login, logout } = useUserStore();
-
+    const { login, logout, isLogged } = useUserStore();
+    //const { showSnackbar } = useSnackbar();
     const Login = async (data: ILogin): Promise<IServerResponse> => {
         try {
             for (const prop in data) {
@@ -28,12 +23,12 @@ const useAuth = () => {
             }
 
             const response = await axiosAuth.post(ENDPOINTS.Login, formData);
-            console.log(response);
+            //console.log(response);
             const accessToken = response.data.accessToken;
             const decodedToken: any = jwtDecode(accessToken);
-            console.log(decodedToken);
+            //console.log(decodedToken);
             const expiresInUnixTimestamp = decodedToken.exp;
-            const expires = new Date(expiresInUnixTimestamp * 1000); // Przeliczamy na milisekundy
+            const expires = new Date(expiresInUnixTimestamp * 1000);
 
             localStorage.setItem(LOCALSTORAGE.accessToken, accessToken);
             localStorage.setItem(
@@ -41,9 +36,6 @@ const useAuth = () => {
                 expires.toString()
             );
 
-            //loginContext();
-            //debugger;
-            //login({ id: decodedToken.sub, role: decodedToken.roleName });
             login({
                 id: decodedToken.sub,
                 name: decodedToken.name,
@@ -52,7 +44,6 @@ const useAuth = () => {
                 roleName: decodedToken.rolePolishName,
             });
             navigate(PATHS.UserHome);
-            // window.location.reload();
 
             return { succeed: true };
         } catch (error) {
@@ -89,14 +80,16 @@ const useAuth = () => {
         }
     };
 
-    const Logout = () => {
+    const Logout = (onLogin?: boolean) => {
         localStorage.removeItem(LOCALSTORAGE.accessToken);
         localStorage.removeItem(LOCALSTORAGE.expirationToken);
-
-        //logoutContext();
         logout();
-        navigate(PATHS.Login);
-        //navigate(PATHS.Login);
+        // /showSnackbar('Zostałeś wylogowany', 'error');
+        if (onLogin) {
+            navigate(PATHS.Login);
+        } else {
+            navigate(PATHS.Home);
+        }
     };
 
     return {

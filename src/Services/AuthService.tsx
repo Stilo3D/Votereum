@@ -3,10 +3,12 @@ import { LOCALSTORAGE } from '../utils/consts';
 import jwtDecode from 'jwt-decode';
 import useUserStore from '../Zustand/useStore';
 import useAuth from '../Hooks/useAuth';
+// import { useSnackbar, useSnackbarHook } from '../Hooks/useSnackbar';
 
 const AuthService = () => {
     const { login } = useUserStore();
     const { Logout } = useAuth();
+    // const { showSnackbar } = useSnackbar();
     const checkTokenValidity = () => {
         const token = localStorage.getItem(LOCALSTORAGE.accessToken);
         const tokenExpiration = localStorage.getItem(
@@ -19,7 +21,8 @@ const AuthService = () => {
             if (currentTime >= expirationTime) {
                 console.log('Token wygasł.');
                 console.log(currentTime, expirationTime);
-                Logout();
+                // showSnackbar('Zostałeś wylogowany', 'error');
+                Logout(true);
                 //window.location.href = PATHS.Home;
                 return false;
             } else {
@@ -28,7 +31,7 @@ const AuthService = () => {
             }
         } else {
             console.log('Brak tokenu lub czasu wygaśnięcia w Local Storage.');
-            Logout();
+            Logout(false);
             return false;
         }
     };
