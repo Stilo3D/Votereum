@@ -31,7 +31,7 @@ const PresidentialVotingsList = () => {
             const response = await getManagerVotings();
             const data = JSON.stringify(response.data);
             const allData = JSON.parse(data);
-            const votingsData: IPresidentialVotingsList[] = allData.votes;
+            const votingsData: IPresidentialVotingsList[] = allData.votings;
             setData(sortByDate(votingsData));
         };
         getManagerVotingsList();
