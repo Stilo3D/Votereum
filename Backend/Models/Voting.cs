@@ -1,9 +1,10 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Votereum.Models
 {
-    public class Vote
+    public class Voting
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.None)]
@@ -17,10 +18,12 @@ namespace Votereum.Models
         [Required]
         public int TypeID { get; set; }
         [Required]
-        public int UserManageID { get; set; }
+        public int ManagerID { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
-        public VoteTypes? Type { get; set; }
+        public VotingTypes? Type { get; set; }
+        public int? SessionId { get; set; }
+        public SessionsParliament? Session { get; set; }
 
         public int CheckStatus()
         {
@@ -34,5 +37,6 @@ namespace Votereum.Models
             }
             else return 1;
         }
+
     }
 }

@@ -3,4 +3,5 @@ export interface CreateVotingState {
     VotingTitle: string;
     VotingDescription: string;
     VotingMgmtPerson: number;
+    IdUpdate?: number;
 }

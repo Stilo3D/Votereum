@@ -138,7 +138,7 @@ namespace Votereum.Services
             return result;
         }
 
-        public async Task<UsersResponse> GetFilteredUsers(string searchQuery, int pageNumber, int pageSize)
+        public async Task<UsersResponse> GetSearchedPaginatedUsers(string searchQuery, int pageNumber, int pageSize)
         {
             UsersResponse result = new UsersResponse();
             result.users = new List<UserData>();

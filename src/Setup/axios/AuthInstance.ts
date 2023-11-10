@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { API_URL, LOCALSTORAGE } from '../../utils/consts';
-import Logout from '../../Pages/Logout/Logout';
+import useStore from '../../Zustand/useStore';
 
 const axiosAuth = axios.create({
     baseURL: API_URL,
@@ -11,10 +11,11 @@ axiosAuth.interceptors.response.use(
         return response;
     },
     (error) => {
+        const { logout } = useStore();
         if (error.response) {
             if (error.response.status === 401) {
                 if (localStorage.getItem(LOCALSTORAGE.accessToken) != null) {
-                    Logout();
+                    logout();
                 }
             } else {
                 console.error('Błąd HTTP:', error.response.status);

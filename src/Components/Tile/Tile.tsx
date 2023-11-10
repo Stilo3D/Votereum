@@ -5,21 +5,26 @@ type TileProps = {
     className?: string;
     color?: string;
     fontWeight?: string | number;
+    fontSize?: number | string;
 };
 
-const Button: React.FC<TileProps> = ({
+const Tile: React.FC<TileProps> = ({
     text,
     color,
     className,
     fontWeight,
+    fontSize,
 }) => {
     const Style = {
         fontWeight: fontWeight || 'bold',
+        fontSize: fontSize || '2em',
         backgroundColor: color || '#06847c',
     };
 
     if (className == null) {
         className = 'tile';
+    } else {
+        className = 'tile ' + className;
     }
 
     return (
@@ -29,4 +34,4 @@ const Button: React.FC<TileProps> = ({
     );
 };
 
-export default Button;
+export default Tile;

@@ -3,7 +3,7 @@
 namespace Votereum.Models.Dtos
 {
     [FunctionOutput]
-    public class VoteResultsDto
+    public class VotingResultsDto
     {
         [Parameter("uint[]", "candidatesId", 1)]
         public List<int> candidatesIds { get; set; }

@@ -3,4 +3,5 @@ export interface ICreateVoting {
     VotingTitle: string;
     VotingDescription: string;
     VotingMgmtPerson: number;
+    IdUpdate?: number;
 }

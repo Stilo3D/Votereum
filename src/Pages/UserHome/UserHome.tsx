@@ -2,31 +2,31 @@
 import Button from '../../Components/Button/Button';
 import { PATHS } from '../../utils/consts';
 import './UserHome.css';
-import useData from '../../Hooks/useData';
 import { useEffect, useState } from 'react';
-import { IVotesData } from '../../Models/responses/IVotesData';
+import { IVotingData } from '../../Models/responses/IVotingData';
 import Tile from '../../Components/Tile/Tile';
 import Progress from '../../Components/Progress/Progress';
 import { useNavigate } from 'react-router';
 import useStore from '../../Zustand/useStore';
 import UserAvatar from '../../Components/Avatar/Avatar';
+import useVotings from '../../Hooks/useVotings';
 import EmptyList from '../../Assets/EmptyList.png';
 
 const UserHome = () => {
-    const { getVotesData } = useData();
+    const { getVotings } = useVotings();
     const navigate = useNavigate();
     // eslint-disable-next-line no-unused-vars
     const { setVote, user } = useStore();
-    const [data, setData] = useState<IVotesData[]>([]);
+    const [data, setData] = useState<IVotingData[]>([]);
     const [activeVotingExists, setActiveVotingExists] = useState(false);
     useEffect(() => {
         const getVotes = async () => {
-            const response = await getVotesData();
+            const response = await getVotings();
             if (response.succeed) {
                 setActiveVotingExists(true);
                 const data = JSON.stringify(response.data);
                 const votesData = JSON.parse(data);
-                const votes: IVotesData[] = votesData.votes;
+                const votes: IVotingData[] = votesData.votings;
                 setData(votes);
             } else {
                 setActiveVotingExists(false);
@@ -56,8 +56,8 @@ const UserHome = () => {
                                 <div className="tile-container">
                                     <Tile
                                         text={
-                                            vote.statusNr == 0 ||
-                                            vote.statusNr == 2
+                                            vote.statusId == 0 ||
+                                            vote.statusId == 2
                                                 ? 'Zamknięte'
                                                 : 'Otwarte'
                                         }
@@ -68,7 +68,7 @@ const UserHome = () => {
                             <div className="results-container">
                                 {vote.results?.map((result) => (
                                     <Progress
-                                        key={vote.id}
+                                        key={result.candidateNr}
                                         nameValue={result.name}
                                         value={result.votesPercetage}
                                     />
@@ -76,21 +76,21 @@ const UserHome = () => {
                             </div>
                             <div className="voting-button">
                                 {vote.isVoted ||
-                                vote.statusNr == 0 ||
-                                vote.statusNr == 2 ? (
+                                vote.statusId == 0 ||
+                                vote.statusId == 2 ? (
                                     <Tile
                                         text={
                                             vote.isVoted
                                                 ? 'Głos Oddany'
-                                                : vote.statusNr == 2
+                                                : vote.statusId == 2
                                                 ? 'Głosowanie zakończone'
-                                                : vote.statusNr == 0
+                                                : vote.statusId == 0
                                                 ? 'Głosowanie nierozpoczęte'
                                                 : ''
                                         }
                                         color={
-                                            vote.statusNr == 0 ||
-                                            vote.statusNr == 2
+                                            vote.statusId == 0 ||
+                                            vote.statusId == 2
                                                 ? 'Red'
                                                 : vote.isVoted
                                                 ? 'Green'
