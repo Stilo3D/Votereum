@@ -146,8 +146,9 @@ namespace Votereum.Services
                     Name = vote.Name,
                     Description = vote.Description,
                     TypeID = vote.TypeID,
+                    TypeName = vote.Type.Name,
+                    StartDate = vote.StartDate,
                     EndDate = vote.EndDate,
-                    StatusNr = vote.CheckStatus()
                 });
             }
             return response;
@@ -191,9 +192,9 @@ namespace Votereum.Services
                 _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeID = TypeId, ManagerID = UserManageID, StartDate = StartDate, EndDate = EndDate });
                 _context.SaveChanges();
                 response.Message = "Głosowanie zostało dodane";
-                string[] can = new string[] { "KAMIŃSKI Paweł", "KONOPKO Sylwia", "WIŚNIEWSKI Robert", "ZAWADZKA Magdalena" };
+                List<string> can = new List<string> { "KAMIŃSKI Paweł", "KONOPKO Sylwia", "WIŚNIEWSKI Robert", "ZAWADZKA Magdalena" };
 
-                await AddCandidates(can, votingId);
+                await AddCandidates(can);
                 await OpenVote();
 
             }
@@ -268,7 +269,6 @@ namespace Votereum.Services
         public async Task<BasicResponse> AddCandidates(List<string> candidates)
         {
             BasicResponse response = new BasicResponse();
-            var vote = _context.Votings.FirstOrDefault(v => v.Id == VoteId);
             var addCandidates = GetFunction("addCandidates");
             var account = GetAccount();
             var addCandidatesToState = await addCandidates.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { candidates });
