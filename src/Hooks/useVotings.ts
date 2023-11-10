@@ -58,6 +58,7 @@ const useVotings = () => {
                 }
             );
             const rawData = response.data;
+
             return { succeed: true, data: rawData };
         } catch (error) {
             const axiosError = error as AxiosError;

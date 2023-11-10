@@ -121,6 +121,11 @@ namespace Votereum.Services
                     }); ;
                 };
                 response.votings.Add(newVote);
+            }else
+            {
+                response.Message = "Brak głosowań w bazie danych";
+                response.errorCode = 404;
+                return response;
             }
             //}
             return response;
