@@ -66,11 +66,22 @@ namespace Votereum.Services
         {
             VotingsResponse response = new VotingsResponse();
             response.votings = new List<VotingData>();
-            var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
+            var account = GetAccount();
             //var VotingsData = _context.Votings.Include(v => v.Type).Where(u => (u.TypeID == 1) || (u.TypeID != 1 && user.RoleId == 3)).ToList(); //RoleID=3 dla posła
+            var checkActiveVoting = GetFunction("anyVotingActive");
+
+            var detectActiveVoting = await checkActiveVoting.CallAsync<bool>(account.Address, null, null, new object[0]);
+
+            if (!detectActiveVoting)
+            {
+                response.Message = "Brak aktywnego głosowania";
+                response.errorCode = 404;
+                return response;
+            }
+
+            var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             var activeVoting = GetFunction("getLatestVotingId");
             var getAllResults = GetFunction("getAllResults");
-            var account = GetAccount();
             var votingId = await activeVoting.CallAsync<int>(account.Address, null, null, new object[0]);
             var vote = await _context.Votings.FirstOrDefaultAsync(v => v.Id == votingId);
 
@@ -135,9 +146,8 @@ namespace Votereum.Services
                     Name = vote.Name,
                     Description = vote.Description,
                     TypeID = vote.TypeID,
-                    TypeName = vote.Type.Name,
-                    StartDate = vote.StartDate,
                     EndDate = vote.EndDate,
+                    StatusNr = vote.CheckStatus()
                 });
             }
             return response;
@@ -255,13 +265,18 @@ namespace Votereum.Services
             return response;
         }
 
-        public async Task<BasicResponse> AddCandidates(string[] candidates, int VoteId)
+        public async Task<BasicResponse> AddCandidates(List<string> candidates)
         {
             BasicResponse response = new BasicResponse();
             var vote = _context.Votings.FirstOrDefault(v => v.Id == VoteId);
             var addCandidates = GetFunction("addCandidates");
             var account = GetAccount();
-            var transaction = await addCandidates.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { candidates });
+            var addCandidatesToState = await addCandidates.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { candidates });
+
+            if (addCandidatesToState.Status.Value == new HexBigInteger(1))
+                response.Message = "Kandydaci dodani pomyślnie";
+            else
+                response.Message = "Wystąpił błąd podczas dodawania kandydatów";
 
             return response;
         }

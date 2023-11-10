@@ -146,7 +146,7 @@ const Home = () => {
                     </div>
                 </div>
                 <div className="image">
-                    <img src={Img} alt="Logo" width="550" height="550" />
+                    <img src={Img} alt="Logo" width="550" height="600" />
                 </div>
             </div>
         </div>

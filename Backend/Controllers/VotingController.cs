@@ -55,6 +55,10 @@ namespace Votereum.Controllers
             try
             {
                 response = await _votingService.GetUserVotings(UserId);
+                if (response.errorCode != 0)
+                {
+                    return _httpService.HttpResult(response.errorCode );
+                }
             }
             catch (Exception ex)
             {
@@ -113,7 +117,7 @@ namespace Votereum.Controllers
 
         [HttpPost(EndpointsNames.UpdateVoting)]
         [Authorize(Roles = RoleAccessRights.AdminAndManager)]
-        public ActionResult<BasicResponse> UpdateVoting([FromBody] VoteInsertReq req)
+        public ActionResult<BasicResponse> UpdateVoting([FromBody] VoteInsertReq req)        
         {
             BasicResponse response;
             try
@@ -124,6 +128,39 @@ namespace Votereum.Controllers
             {
                 return _httpService.HttpResult(500, ex.Message);
             }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost("UpdateVote")]
+        [Authorize(Roles = "Manager")]
+        public ActionResult<BasicResponse> UpdateVote([FromBody] VoteInsertReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                response = _votingService.UpdateVoting(req.UpdateId, req.Name, req.Description, req.UserManageID);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost("AddCandidates")]
+        [Authorize(Roles = "Manager")]
+        public async Task<ActionResult<AddCandidatesReq>> AddCandidates(List<string> candidates)
+        {
+            BasicResponse response;
+            try
+            {
+                response = await _votingService.AddCandidates(candidates);                
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            
             return _httpService.HttpOK(response);
         }
 

@@ -201,3 +201,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+//0xB86814B2Dbd7eDc73236841EA0CDD3E6A6De1d77 - new contract address
