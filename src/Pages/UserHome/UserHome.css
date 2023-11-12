@@ -92,7 +92,7 @@ Progress {
 }
 
 .voting-button {
-    margin-top: 6vh;
+    margin-top: 2vh;
     display: flex;
     justify-content: flex-end;
 }
@@ -112,4 +112,21 @@ img.Profile {
     margin: 0 auto;
     margin-top: 5vh;
     margin-bottom: 5vh;
+}
+
+.changeVotingBtn {
+    margin-right: 0.1em;
+    background-color: #8445eb;
+}
+
+.votingDescription {
+    width: 80%;
+}
+
+.emptyListLogo {
+    width: 15em;
+}
+
+.emptyList {
+    text-align: center;
 }

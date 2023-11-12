@@ -6,8 +6,11 @@ import { ISetRole } from '../Models/requests/ISetRole';
 import { ISendVote } from '../Models/requests/ISendVote';
 import { IUsersData } from '../Models/responses/IUsersData';
 import { IPaginatedReq } from '../Models/requests/IPaginatedReq';
+import useUserStore from '../Zustand/useStore';
+import jwtDecode from 'jwt-decode';
 
 const useData = () => {
+    const { user } = useUserStore();
     const getUsersData = async (): Promise<IServerResponse> => {
         try {
             const response = await axiosAuth.get(ENDPOINTS.GetUsers, {
@@ -228,6 +231,40 @@ const useData = () => {
             };
         }
     };
+    const getManagerVotings = async (): Promise<IServerResponse> => {
+        try {
+            let userId = user?.id;
+            if (userId == undefined || userId == null) {
+                const token = localStorage.getItem(LOCALSTORAGE.accessToken);
+
+                if (token) {
+                    const decodedToken: any = jwtDecode(token);
+                    userId = decodedToken.sub;
+                }
+            }
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetManagerVotings + '?UserId=' + userId,
+                {
+                    headers: {
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
     return {
         getUsersData,
         getUserData,
@@ -237,6 +274,7 @@ const useData = () => {
         // getVotesData,
         setUserRole,
         getManagementPeople,
+        getManagerVotings,
         sendVote,
     };
 };
