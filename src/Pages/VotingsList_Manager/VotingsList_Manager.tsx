@@ -1,6 +1,8 @@
+/* eslint-disable no-unused-vars */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useEffect, useState } from 'react';
 import * as React from 'react';
-import './PresidentialVotingsList.css';
+import './VotingsList_Manager.css';
 import useData from '../../Hooks/useData';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -10,28 +12,36 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
-import { IPresidentialVotingsList } from '../../Models/responses/IPresidentialVotingsList';
+import { PATHS } from '../../utils/consts';
+import { useNavigate } from 'react-router-dom';
+import IVotingsList_Manager from '../../Models/responses/IVotingsList_Manager';
 
-const PresidentialVotingsList = () => {
+const VotingsList_Manager = () => {
     const { getManagerVotings } = useData();
     const darkTheme = createTheme({ palette: { mode: 'dark' } });
-    const [data, setData] = useState<IPresidentialVotingsList[]>([]);
+    const [data, setData] = useState<IVotingsList_Manager[]>([]);
+    const navigate = useNavigate();
 
-    function sortByDate(votings: IPresidentialVotingsList[]) {
-        votings.sort(
-            (a: IPresidentialVotingsList, b: IPresidentialVotingsList) => {
-                return +new Date(a.endDate) - +new Date(b.endDate); //+ changes date to number
-            }
-        );
+    function sortByDate(votings: IVotingsList_Manager[]) {
+        votings.sort((a: IVotingsList_Manager, b: IVotingsList_Manager) => {
+            return +new Date(a.endDate) - +new Date(b.endDate); //+ changes date to number
+        });
         return votings;
     }
+
+    const openVoting = (votingId: number) => {
+        const selectedVoting = data.find((item) => item.id == votingId);
+        selectedVoting?.statusId == 0
+            ? navigate(PATHS.AddCandidates + votingId)
+            : navigate(PATHS.UpdateVoting + votingId);
+    };
 
     useEffect(() => {
         const getManagerVotingsList = async () => {
             const response = await getManagerVotings();
             const data = JSON.stringify(response.data);
             const allData = JSON.parse(data);
-            const votingsData: IPresidentialVotingsList[] = allData.votings;
+            const votingsData: IVotingsList_Manager[] = allData.votings;
             setData(sortByDate(votingsData));
         };
         getManagerVotingsList();
@@ -40,7 +50,7 @@ const PresidentialVotingsList = () => {
     return (
         <div className="form-container table">
             <ThemeProvider theme={darkTheme}>
-                <h1 className="header">Lista wyborów prezydenckich</h1>
+                <h1 className="header">Lista Twoich głosowań</h1>
 
                 <TableContainer component={Paper} elevation={0}>
                     <Table sx={{ minHeight: 50 }} aria-label="simple table">
@@ -63,7 +73,11 @@ const PresidentialVotingsList = () => {
                         </TableHead>
                         <TableBody>
                             {data?.map((voting) => (
-                                <TableRow key={voting.id} className="singleRow">
+                                <TableRow
+                                    key={voting.id}
+                                    className="singleRow"
+                                    onClick={() => openVoting(voting.id)}
+                                >
                                     <TableCell
                                         style={{
                                             width: '20%',
@@ -83,9 +97,9 @@ const PresidentialVotingsList = () => {
                                             width: '5%',
                                         }}
                                     >
-                                        {voting.statusNr == 2
+                                        {voting.statusId == 2
                                             ? 'Zakończone'
-                                            : voting.statusNr == 1
+                                            : voting.statusId == 1
                                             ? 'Aktywne'
                                             : 'Do aktywacji'}
                                     </TableCell>
@@ -94,9 +108,10 @@ const PresidentialVotingsList = () => {
                                             width: '10%',
                                         }}
                                     >
-                                        {voting.endDate
-                                            .toString()
-                                            .replace('T', ' ')}
+                                        {/* {voting.EndDate.toString().replace(
+                                            'T',
+                                            ' '
+                                        )} */}
                                     </TableCell>
                                 </TableRow>
                             ))}
@@ -108,4 +123,4 @@ const PresidentialVotingsList = () => {
     );
 };
 
-export default PresidentialVotingsList;
+export default VotingsList_Manager;

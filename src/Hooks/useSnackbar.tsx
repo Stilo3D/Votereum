@@ -2,6 +2,7 @@
 import React, { ReactNode, createContext, useContext, useState } from 'react';
 import Snackbar from '@mui/material/Snackbar';
 import MuiAlert from '@mui/material/Alert';
+import { FormatColorText } from '@mui/icons-material';
 
 type SnackbarContextType = (message: string, type: 'success' | 'error') => void;
 
@@ -54,6 +55,7 @@ export const SnackbarProvider: React.FC<SnackbarProviderProps> = ({
                     variant="filled"
                     onClose={hideSnackbar}
                     severity={snackbarType}
+                    sx={{ color: 'white' }}
                 >
                     {snackbarMessage}
                 </MuiAlert>

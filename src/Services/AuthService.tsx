@@ -19,18 +19,14 @@ const AuthService = () => {
             const expirationTime = new Date(tokenExpiration).getTime();
 
             if (currentTime >= expirationTime) {
-                console.log('Token wygasł.');
-                console.log(currentTime, expirationTime);
                 // showSnackbar('Zostałeś wylogowany', 'error');
                 Logout(true);
                 //window.location.href = PATHS.Home;
                 return false;
             } else {
-                console.log('Token ważny do', new Date(tokenExpiration));
                 return true;
             }
         } else {
-            console.log('Brak tokenu lub czasu wygaśnięcia w Local Storage.');
             Logout(false);
             return false;
         }

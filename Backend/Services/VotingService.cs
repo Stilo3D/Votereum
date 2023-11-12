@@ -152,8 +152,8 @@ namespace Votereum.Services
                     Description = vote.Description,
                     TypeID = vote.TypeID,
                     TypeName = vote.Type.Name,
-                    StartDate = vote.StartDate,
                     EndDate = vote.EndDate,
+                    StatusId = vote.CheckStatus(),
                 });
             }
             return response;
@@ -178,8 +178,8 @@ namespace Votereum.Services
             var account = GetAccount();
             var CLEARSMARTCONTRACTSTATE = await GetFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
             DateTime Date = DateTime.Now.Date;
-            DateTime StartDate = Date;
-            DateTime EndDate = Date.AddHours(23).AddMinutes(59).AddSeconds(59);
+            DateTime StartDate = Date.AddMonths(3);
+            DateTime EndDate = Date.AddMonths(3).AddHours(23).AddMinutes(59).AddSeconds(59);
             if (StartDate > EndDate)
             {
                 response.Message = "Data rozpoczęcia nie może być poźniejsza niż zakończenia";
@@ -199,8 +199,8 @@ namespace Votereum.Services
                 response.Message = "Głosowanie zostało dodane";
                 List<string> can = new List<string> { "KAMIŃSKI Paweł", "KONOPKO Sylwia", "WIŚNIEWSKI Robert", "ZAWADZKA Magdalena" };
 
-                await AddCandidates(can);
-                await OpenVote();
+                //await AddCandidates(can);
+                //await OpenVote();
 
             }
             else response.Message = "Dodawanie głosowania zakończone błędem";
