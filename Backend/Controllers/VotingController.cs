@@ -35,7 +35,7 @@ namespace Votereum.Controllers
 
         [HttpGet(EndpointsNames.GetVotingProcedure)]
         [Authorize(Roles = RoleAccessRights.Admin)]
-        public async Task<ActionResult<VotingProcedureResponse>> GetVotingProcedure(int TypeId, int VotingId)
+        public ActionResult<VotingProcedureResponse> GetVotingProcedure(int TypeId, int VotingId)
         {
             VotingProcedureResponse response;
             try
@@ -154,8 +154,8 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpPost("AddCandidates")]
-        [Authorize(Roles = "Manager")]
+        [HttpPost(EndpointsNames.AddCandidates)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
         public async Task<ActionResult<AddCandidatesReq>> AddCandidates(List<string> candidates)
         {
             BasicResponse response;
@@ -170,22 +170,7 @@ namespace Votereum.Controllers
             
             return _httpService.HttpOK(response);
         }
-[HttpPost("AddCandidates")]
-        [Authorize(Roles = "Manager")]
-        public async Task<ActionResult<AddCandidatesReq>> AddCandidates(List<string> candidates)
-        {
-            BasicResponse response;
-            try
-            {
-                response = await _votingService.AddCandidates(candidates);                
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            
-            return _httpService.HttpOK(response);
-        }
+
         [HttpGet(EndpointsNames.GetVotingsByType)]
         [Authorize(Roles = RoleAccessRights.Admin)]
         public async Task<ActionResult<VotingsResponse>> GetVotingsByType(int VotingType)

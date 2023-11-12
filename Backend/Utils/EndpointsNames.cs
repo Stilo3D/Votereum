@@ -22,6 +22,7 @@
         public const string UpdateVotingProcedure = "UpdateVotingProcedure";
         public const string GetVotingsByType = "GetVotingsByType";
         public const string GetSessions = "GetSessions";
+        public const string AddCandidates = "AddCandidates";
         
     }
 }
