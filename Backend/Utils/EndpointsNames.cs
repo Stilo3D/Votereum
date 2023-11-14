@@ -14,14 +14,15 @@
         public const string Register = "Register";
 
         ///VotingsController
-        public const string GetVoting = "GetVoting";
+        public const string GetVotingProcedure = "GetVotingProcedure";
         public const string GetUserVotings = "GetUserVotings";
         public const string GetManagerUserVotings = "GetManagerUserVotings";
         public const string Vote = "Vote";
-        public const string InsertVoting = "InsertVoting";
-        public const string UpdateVoting = "UpdateVoting";
+        public const string InsertVotingProcedure = "InsertVotingProcedure";
+        public const string UpdateVotingProcedure = "UpdateVotingProcedure";
         public const string GetVotingsByType = "GetVotingsByType";
         public const string GetSessions = "GetSessions";
+        public const string AddCandidates = "AddCandidates";
         
     }
 }

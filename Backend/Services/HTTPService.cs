@@ -31,8 +31,12 @@ namespace Votereum.Services
             return new NotFoundResult();
         }
 
-        public ActionResult HttpResult(int HTTPCode, string message)
+        public ActionResult HttpResult(int HTTPCode, string? message)
         {
+            if(message == null)
+            {
+                message = "Coś poszło nie tak";
+            }
             switch (HTTPCode)
             {
                 case 200:

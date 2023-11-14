@@ -1,14 +1,13 @@
+/* eslint-disable no-console */
 /* eslint-disable no-unused-vars */
 import { LOCALSTORAGE } from '../utils/consts';
 import jwtDecode from 'jwt-decode';
 import useUserStore from '../Zustand/useStore';
 import useAuth from '../Hooks/useAuth';
-// import { useSnackbar, useSnackbarHook } from '../Hooks/useSnackbar';
 
 const AuthService = () => {
     const { login } = useUserStore();
     const { Logout } = useAuth();
-    // const { showSnackbar } = useSnackbar();
     const checkTokenValidity = () => {
         const token = localStorage.getItem(LOCALSTORAGE.accessToken);
         const tokenExpiration = localStorage.getItem(

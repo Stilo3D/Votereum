@@ -10,7 +10,12 @@ namespace Votereum.Models
         public string Name { get; set; }
         [Required]
         public string Description { get; set; }
-        public int Status { get; set; }
+        [Required]
+        public int StatusId { get; set; }
+        [Required]
+        public int ManagerId { get; set; }
+        public SessionStatuses Status { get; set; }
+        public User Manager { get; set; }
         public DateTime DateTime { get; set; }
     }
 }

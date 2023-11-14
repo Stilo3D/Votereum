@@ -10,10 +10,13 @@ const useVotings = () => {
     const { user } = useUserStore();
     const { userToState } = AuthService();
 
-    const getVoting = async (id: number): Promise<IServerResponse> => {
+    const getVoting = async (
+        type: number,
+        id: number
+    ): Promise<IServerResponse> => {
         try {
             const response = await axiosAuth.get(
-                ENDPOINTS.GetVoting + '?VotingId=' + id,
+                ENDPOINTS.GetVoting + '?TypeId=' + type + '&VotingId=' + id,
                 {
                     headers: {
                         authorization:
@@ -43,6 +46,7 @@ const useVotings = () => {
                 const token = localStorage.getItem(LOCALSTORAGE.accessToken);
 
                 if (token) {
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     const decodedToken: any = jwtDecode(token);
                     userId = decodedToken.sub;
                 }

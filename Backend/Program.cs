@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using System.Text;
 using Votereum.Services;
 using Votereum.Services.Interfaces;
+using Votereum.Models.Responses;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options =>
@@ -32,6 +33,8 @@ builder.Services.AddDbContext<VotereumContext>(options =>
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IHTTPService, HTTPService>();
 builder.Services.AddScoped<IVotingService, VotingService>();
+builder.Services.AddScoped<ISessionService, SessionService>();
+builder.Services.AddScoped<IErrorService, ErrorService>();
 
 builder.Services.AddAuthentication(options =>
     {
@@ -147,31 +150,37 @@ using (var scope = app.Services.CreateScope())
                 new User("85092695152", "Łukasz", "Kowal", "user6@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
                 new User("04210333213", "Kamil", "Marciniak", "user7@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
             };
-            DateTime data = DateTime.Now.Date;
-            var votingService = services.GetRequiredService<IVotingService>();
-            List<Voting> votes = new List<Voting>
-            {
-                new Voting{Id=2 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2020 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2020,10,10,7,0,0), EndDate=new DateTime(2020,10,10,21,00,00)},
-                new Voting{Id=3 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2015 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2015,10,10,7,0,0), EndDate=new DateTime(2015,10,10,21,00,00)},
-                new Voting{Id=4 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2010 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2010,10,20,7,0,0), EndDate=new DateTime(2010,10,20,21,00,00)},
-                new Voting{Id=5 ,Name="Głosowanie nr 1 Posiedzenie nr 1", Description="Zatwierdzenie wyrzucenia czarnka", TypeID=2, ManagerID=3, StartDate=new DateTime(2023,10,25,15,0,0), EndDate=new DateTime(2023,10,25,15,5,0), SessionId=1},
-                new Voting{Id=6 ,Name="Głosowanie nr 2 Posiedzenie nr 1", Description="Zatwierdzenie nowego podatku od �ycia w Polsce", TypeID=3, ManagerID=3, StartDate=new DateTime(2023,10,25,15,30,0), EndDate=new DateTime(2023,10,25,15,35,0), SessionId=1}
-            };
-            List<SessionsParliament> sessions = new List<SessionsParliament>
-            {
-                new SessionsParliament{ Name="1. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,13,15,0,0), Status=0},
-                new SessionsParliament{ Name="2. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,27,15,0,0), Status=0},
-                new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", DateTime=new DateTime(2023,12,11,15,0,0), Status=0},
-                new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", DateTime=new DateTime(2024,1,15,15,0,0), Status=0},
-            };
+            //users.AddRange(Generator.GenerateEnvoys());
             foreach (var user in users)
             {
                 user.PasswordHash();
             }
             dbContext.Users.AddRange(users);
-            dbContext.Votings.AddRange(votes);
-            dbContext.Sessions.AddRange(sessions);
+            dbContext.SaveChanges();
+            DateTime data = DateTime.Now.Date;
+            List<Voting> votes = new List<Voting>
+            {
+                new Voting{Id=2 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2020 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2020,10,10,7,0,0), EndDate=new DateTime(2020,10,10,21,00,00)},
+                new Voting{Id=3 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2015 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2015,10,10,7,0,0), EndDate=new DateTime(2015,10,10,21,00,00)},
+                new Voting{Id=4 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2010 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2010,10,20,7,0,0), EndDate=new DateTime(2010,10,20,21,00,00)},
+            };
+            List<ParliamentVoting> ParVotings = new List<ParliamentVoting>
+            {
+                new ParliamentVoting{Id = 5,Name="Głosowanie nr 1 Posiedzenie nr 1", Description="Zatwierdzenie wyrzucenia czarnka", TypeID=2, EndDate=new DateTime(2023,10,25,15,5,0), SessionId=1},
+                new ParliamentVoting{Id = 6,Name="Głosowanie nr 2 Posiedzenie nr 1", Description="Zatwierdzenie nowego podatku od �ycia w Polsce", TypeID=3, EndDate=new DateTime(2023,10,25,15,35,0), SessionId=1}
+            };
+            List<SessionsParliament> sessions = new List<SessionsParliament>
+            {
+                new SessionsParliament{ Name="1. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,13,15,0,0), StatusId=0, ManagerId=2},
+                new SessionsParliament{ Name="2. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,27,15,0,0), StatusId=0, ManagerId=2},
+                new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", DateTime=new DateTime(2023,12,11,15,0,0), StatusId=0, ManagerId=2},
+                new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", DateTime=new DateTime(2024,1,15,15,0,0), StatusId=0, ManagerId=2},
+            };
             dbContext.Users.AddRange(Generator.GenerateEnvoys());
+            dbContext.Sessions.AddRange(sessions);
+            dbContext.SaveChanges();
+            dbContext.Votings.AddRange(votes);
+            dbContext.ParlamentVotings.AddRange(ParVotings);
             dbContext.SaveChanges();
         }
     }

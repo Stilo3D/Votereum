@@ -17,10 +17,11 @@ export const PATHS = {
     Register: '/Register',
     Logout: '/Logout',
     RecoveryPassword: '/RecoveryPassword',
-    CreateVoting: '/CreateVoting',
+    CreateVotingProcedure: '/CreateVoting',
     AddCandidates: '/AddCandidates',
     DisplayPresidentialVotingsList: '/VotingsList-Presidential',
     UpdateVoting: '/UpdateVoting/',
+    UpdateSession: '/UpdateSession/',
     UsersList: '/UsersList',
     Account: 'Account',
     Vote: '/Vote/',
@@ -39,16 +40,17 @@ export const ENDPOINTS = {
     GetRoles: '/Users/GetRoles',
     GetManagers: '/Users/GetManagers',
     ///Voting
-    GetVoting: '/Voting/GetVoting',
+    GetVoting: '/Voting/GetVotingProcedure',
     GetUserVotings: 'Voting/GetUserVotings',
     SetUserRole: '/Users/SetUserRole',
     SendVote: 'Voting/Vote',
-    CreateVoting: '/Voting/InsertVoting',
-    UpdateVoting: '/Voting/UpdateVoting',
+    CreateVoting: '/Voting/InsertVotingProcedure',
+    UpdateVoting: '/Voting/UpdateVotingProcedure',
     GetManagerVotings: '/Voting/GetManagerUserVotings',
     GetVotingResults: '/Voting/GetVoteResults',
     GetVotingsByType: '/Voting/GetVotingsByType',
-    GetSessionsParliament: '/Voting/GetSessions',
+    //Sessions
+    GetSessionsParliament: '/Sessions/GetSessions',
 };
 
 export const LOCALSTORAGE = {

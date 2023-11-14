@@ -5,7 +5,7 @@ import { ErrorMessage, Field, Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import { PATHS } from '../../utils/consts';
 import './AddCandidates.css';
-import { CreateVotingState } from '../../Models/CreateVotingState';
+import { CreateVotingProcedureState } from '../../Models/CreateVotingProcedureState';
 import putData from '../../Hooks/putData';
 import useData from '../../Hooks/useData';
 import { IUsersPartData } from '../../Models/responses/IUsersPartData';
@@ -27,7 +27,7 @@ const validationSchema = Yup.object().shape({
 });
 
 const AddCandidates = () => {
-    const { createVoting } = putData();
+    const { createVotingProcedure } = putData();
     const Navigate = useNavigate();
     const { getManagementPeople } = useData();
     const [managePeople, setManagePeople] = useState<IUsersPartData[]>([]);
@@ -35,9 +35,9 @@ const AddCandidates = () => {
     const showSnackbar = useSnackbar();
     const { isLoading, setIsLoading } = useStore();
 
-    const handleSubmit = async (values: CreateVotingState) => {
+    const handleSubmit = async (values: CreateVotingProcedureState) => {
         setIsLoading(true);
-        const response = await createVoting(values);
+        const response = await createVotingProcedure(values);
         if (response.succeed) {
             Navigate(PATHS.UserHome);
             showSnackbar('Głosowanie zostało utworzone', 'success');
@@ -67,13 +67,13 @@ const AddCandidates = () => {
             ) : (
                 <Formik
                     initialValues={{
-                        VotingTitle: '',
-                        VotingType: 0,
-                        VotingDescription: '',
-                        VotingMgmtPerson: 0,
+                        Title: '',
+                        Type: 0,
+                        Description: '',
+                        MgmtPerson: 0,
                     }}
                     validationSchema={validationSchema}
-                    onSubmit={(values: CreateVotingState) =>
+                    onSubmit={(values: CreateVotingProcedureState) =>
                         handleSubmit(values)
                     }
                 >
@@ -113,11 +113,11 @@ const AddCandidates = () => {
                                     <label htmlFor="VotingTitle">Tytuł:</label>
                                     <Field
                                         type="text"
-                                        name="VotingTitle"
+                                        name="Title"
                                         className="input-text"
                                     />
                                     <ErrorMessage
-                                        name="VotingTitle"
+                                        name="Title"
                                         component="div"
                                         className="error-message"
                                     />
@@ -127,12 +127,12 @@ const AddCandidates = () => {
                                         Opis:
                                     </label>
                                     <Field
-                                        name="VotingDescription"
+                                        name="Description"
                                         className="input-text textarea"
                                         as="textarea"
                                     />
                                     <ErrorMessage
-                                        name="VotingDescription"
+                                        name="Description"
                                         component="div"
                                         className="error-message"
                                     />
@@ -143,7 +143,7 @@ const AddCandidates = () => {
                                     </label>
                                     <Field
                                         type="text"
-                                        name="VotingMgmtPerson"
+                                        name="MgmtPerson"
                                         className="input-text"
                                         as="select"
                                     >
@@ -162,7 +162,7 @@ const AddCandidates = () => {
                                             : null}
                                     </Field>
                                     <ErrorMessage
-                                        name="VotingMgmtPerson"
+                                        name="MgmtPerson"
                                         component="div"
                                         className="error-message"
                                     />

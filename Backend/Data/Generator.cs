@@ -8,17 +8,18 @@ namespace Votereum.Data
 
         public static List<string> MaleFirstNames = new List<string>
         {
-            "Adam", "Bartosz", "Cezary", "Daniel", "Filip", "Grzegorz", "Henryk", "Jan", "Jacek", "Krzysztof",
+            "Adam", "Piotr", "Kamil", "Daniel", "Filip", "Grzegorz", "Przemysław", "Jan", "Jacek", "Krzysztof",
             "Łukasz", "Marcin", "Michał", "Paweł", "Robert", "Tomasz", "Wojciech", "Andrzej", "Maciej", "Mateusz",
             "Rafał"
         };
 
         public static List<string> FemaleFirstNames = new List<string>
         {
-            "Alicja", "Anna", "Barbara", "Beata", "Dorota", "Elżbieta", "Grażyna", "Hanna", "Iwona", "Joanna",
-            "Katarzyna", "Lucja", "Magdalena", "Monika", "Renata", "Teresa", "Urszula", "Zofia", "Żaneta",
-            "Ewa", "Kinga", "Natalia", "Olga", "Karolina"
+            "Alicja", "Anna", "Dagmara", "Beata", "Dorota", "Elżbieta", "Emilia", "Hanna", "Iwona", "Joanna",
+            "Katarzyna", "Łucja", "Magdalena", "Monika", "Renata", "Teresa", "Urszula", "Martyna", "Żaneta",
+            "Ewa", "Kinga", "Natalia", "Kamila", "Karolina"
         };
+
         public static List<string> LastNamesFemale = new List<string>
         {
             "Nowak", "Kowalska", "Wiśniewska", "Dąbrowska", "Lewandowska", "Kowalczyk", "Zielińska", "Szymańska", "Wójcik",
@@ -88,8 +89,7 @@ namespace Votereum.Data
                     pesel = GenerateRandomPesel();
                 }
                 while (users.Exists(user => user.Pesel == pesel));
-
-                users.Add(new User
+                var newUser = new User
                 {
                     Name = firstName,
                     Surname = lastName,
@@ -98,7 +98,9 @@ namespace Votereum.Data
                     IDCardNumber = "USR 12345",
                     RoleId = 3,
                     IsVerified = true,
-                });
+                };
+                newUser.PasswordHash();
+                users.Add(newUser);
             }
 
             return users;

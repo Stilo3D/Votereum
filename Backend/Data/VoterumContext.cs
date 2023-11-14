@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System.Xml;
 using Votereum.Models;
+using Votereum.Models.Responses;
 
 namespace Votereum.Data
 {
@@ -15,11 +16,18 @@ namespace Votereum.Data
         public DbSet<User> Users { get; set; }
         public DbSet<Role> Roles { get; set; }
         public DbSet<Voting> Votings { get; set; }
+        public DbSet<ParliamentVoting> ParlamentVotings { get; set; }
         public DbSet<VotingStatuses> VotingStatuses { get; set; }
         public DbSet<VotingTypes> VotingTypes { get; set; }
         public DbSet<VoteUser> VoteUsers { get; set; }
         public DbSet<SessionsParliament> Sessions { get; set; }
         public DbSet<SessionStatuses> SessionStatuses { get; set; }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            // Włącz logowanie danych wrażliwych
+            optionsBuilder.EnableSensitiveDataLogging();
+        }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
