@@ -89,8 +89,7 @@ namespace Votereum.Data
                     pesel = GenerateRandomPesel();
                 }
                 while (users.Exists(user => user.Pesel == pesel));
-
-                users.Add(new User
+                var newUser = new User
                 {
                     Name = firstName,
                     Surname = lastName,
@@ -99,7 +98,9 @@ namespace Votereum.Data
                     IDCardNumber = "USR 12345",
                     RoleId = 3,
                     IsVerified = true,
-                });
+                };
+                newUser.PasswordHash();
+                users.Add(newUser);
             }
 
             return users;

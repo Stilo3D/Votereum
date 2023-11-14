@@ -45,18 +45,24 @@ namespace Votereum.Services
         {
             VotingProcedureResponse response;
             var vote = _context.Votings.Include(v => v.Type).FirstOrDefault(vote => vote.Id == VotingId);
-            if (vote != null)
+            if (vote == null)
             {
-                response = new VotingProcedureResponse
-                {
-                    Id = vote.Id,
-                    Name = vote.Name,
-                    Description = vote.Description,
-                    TypeID = vote.TypeID,
-                    ManagerId = vote.ManagerID,
-                };
+                return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono głosowania", 404);
             }
-            else return null;
+            if(vote.Type== null)
+            {
+                return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono typu głosowania", 404);
+            }
+
+            response = new VotingProcedureResponse
+            {
+                Id = vote.Id,
+                Name = vote.Name,
+                Description = vote.Description,
+                TypeID = vote.TypeID,
+                ManagerId = vote.ManagerID,
+            };
+
             return response;
         }
 
@@ -286,11 +292,11 @@ namespace Votereum.Services
             response.votings = new List<VotingData>();
 
             var Votings = _context.Votings.Include(v => v.Type).Where(u => u.TypeID == VotingType).ToList();
-            if(Votings.Count == 0)
+            if (Votings.Count == 0)
             {
                 return _errorService.GetErrorResponse<VotingsResponse>("Nie znaleziono głosowania", 404);
             }
-            
+
             foreach (var vote in Votings)
             {
                 response.votings.Add(new VotingData
