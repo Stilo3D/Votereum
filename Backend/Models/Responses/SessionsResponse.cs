@@ -2,7 +2,7 @@
 
 namespace Votereum.Models.Responses
 {
-    public class SessionsResponse
+    public class SessionsResponse : BasicResponse
     {
         public List<SessionData> sessions { get; set; }
     }

@@ -34,6 +34,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IHTTPService, HTTPService>();
 builder.Services.AddScoped<IVotingService, VotingService>();
 builder.Services.AddScoped<ISessionService, SessionService>();
+builder.Services.AddScoped<IErrorService, ErrorService>();
 
 builder.Services.AddAuthentication(options =>
     {

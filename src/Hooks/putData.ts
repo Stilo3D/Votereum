@@ -12,10 +12,10 @@ const putData = () => {
             const response = await axiosAuth.post(
                 ENDPOINTS.CreateVoting,
                 {
-                    TypeID: data.VotingProcedureType,
-                    Name: data.VotingProcedureTitle,
-                    Description: data.VotingProcedureDescription,
-                    ManagerId: data.VotingProcedureMgmtPerson,
+                    TypeID: data.Type,
+                    Name: data.Title,
+                    Description: data.Description,
+                    ManagerId: data.MgmtPerson,
                 },
                 {
                     headers: {
@@ -46,10 +46,10 @@ const putData = () => {
             const response = await axiosAuth.post(
                 ENDPOINTS.UpdateVoting,
                 {
-                    TypeID: data.VotingProcedureType,
-                    Name: data.VotingProcedureTitle,
-                    Description: data.VotingProcedureDescription,
-                    ManagerId: data.VotingProcedureMgmtPerson,
+                    TypeID: data.Type,
+                    Name: data.Title,
+                    Description: data.Description,
+                    ManagerId: data.MgmtPerson,
                     UpdateId: data.IdUpdate,
                 },
                 {

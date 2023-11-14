@@ -1,6 +1,6 @@
 ﻿namespace Votereum.Models.Responses
 {
-    public class VotingProcedureResponse
+    public class VotingProcedureResponse:BasicResponse
     {
         public int Id { get; set; }
         public string Name { get; set; }

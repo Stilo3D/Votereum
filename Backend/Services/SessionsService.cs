@@ -11,29 +11,40 @@ namespace Votereum.Services
     {
         private readonly VotereumContext _context;
         private readonly IConfiguration _configuration;
+        private readonly IErrorService _errorService;
 
-        public SessionService(VotereumContext context, IConfiguration configuration)
+        public SessionService(VotereumContext context, IConfiguration configuration, IErrorService errorService)
         {
             _context = context;
             _configuration = configuration;
+            _errorService = errorService;
         }
 
         public VotingProcedureResponse GetSession(int SessionId)
         {
             VotingProcedureResponse response;
-            var session = _context.Sessions.FirstOrDefault(session => session.Id == SessionId);
-            if (session != null)
+            var session = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).FirstOrDefault(session => session.Id == SessionId);
+            if (session == null)
             {
-                response = new VotingProcedureResponse
-                {
-                    Id = session.Id,
-                    Name = session.Name,
-                    Description = session.Description,
-                    TypeID = 2,
-                    ManagerId = session.ManagerId,
-                };
+                return _errorService.SetErrorResponse<VotingProcedureResponse>("Nie znaleziono posiedzenia", 404);
             }
-            else return null;
+            if (session.Status == null)
+            {
+                return _errorService.SetErrorResponse<VotingProcedureResponse>("Status jest nieprawidłowy", 404);
+            }
+            if (session.Manager == null)
+            {
+                return _errorService.SetErrorResponse<VotingProcedureResponse>("Manager o danym ID nie istnieje", 404);
+            }
+
+            response = new VotingProcedureResponse
+            {
+                Id = session.Id,
+                Name = session.Name,
+                Description = session.Description,
+                TypeID = 2,
+                ManagerId = session.ManagerId,
+            };
             return response;
         }
 
@@ -41,9 +52,25 @@ namespace Votereum.Services
         {
             SessionsResponse response = new SessionsResponse();
             response.sessions = new List<SessionData>();
-            var Sessions = _context.Sessions.ToList();
+            var Sessions = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).ToList();
+            if (Sessions.Count() == 0)
+            {
+                return _errorService.SetErrorResponse<SessionsResponse>("Nie znaleziono żadnych posiedzeń", 404);
+            }
+            if (Sessions == null)
+            {
+                return _errorService.SetErrorResponse<SessionsResponse>("Nie znaleziono żadnych posiedzeń", 404);
+            }
             foreach (var session in Sessions)
             {
+                if (session.Status == null)
+                {
+                    return _errorService.SetErrorResponse<SessionsResponse>("Status jest nieprawidłowy", 404);
+                }
+                if (session.Manager == null)
+                {
+                    return _errorService.SetErrorResponse<SessionsResponse>("Manager o danym ID nie istnieje", 404);
+                }
                 response.sessions.Add(new SessionData
                 {
                     Id = session.Id,
@@ -64,8 +91,7 @@ namespace Votereum.Services
                 var manager = await _context.Users.FirstOrDefaultAsync(u => u.Id == ManagerID);
                 if (manager == null)
                 {
-                    response.Message = "Manager nie istnieje";
-                    response.errorCode = 404;
+                    return _errorService.SetErrorResponse<BasicResponse>("Manager o danym ID nie istnieje", 404);
                 }
                 var newSession = new SessionsParliament
                 {
@@ -83,10 +109,7 @@ namespace Votereum.Services
             }
             catch (Exception ex)
             {
-                response.Message = "Wystąpił błąd";
-                response.ErrorMessage = "Wystąpił błąd";
-                response.errorCode = 500;
-                return response;
+                return _errorService.SetErrorResponse<BasicResponse>("Wystąpił błąd", 500);
             }
         }
 
@@ -98,16 +121,12 @@ namespace Votereum.Services
                 var manager = _context.Users.FirstOrDefault(u => u.Id == ManagerID);
                 if (manager == null)
                 {
-                    response.Message = "Manager nie istnieje";
-                    response.errorCode = 404;
-                    return response;
+                    return _errorService.SetErrorResponse<BasicResponse>("Manager o danym ID nie istnieje", 404);
                 }
                 var session = _context.Sessions.FirstOrDefault(u => u.Id == UpdateVoteID);
                 if (session == null)
                 {
-                    response.Message = "Nie znaleziono posiedzenia";
-                    response.errorCode = 404;
-                    return response;
+                    return _errorService.SetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
                 }
                 session.Name = Name;
                 session.Description = Description;
@@ -119,10 +138,7 @@ namespace Votereum.Services
             }
             catch (Exception ex)
             {
-                response.Message = "Wystąpił błąd";
-                response.ErrorMessage = "Wystąpił błąd";
-                response.errorCode = 500;
-                return response;
+                return _errorService.SetErrorResponse<BasicResponse>("Wystąpił błąd", 500);
             }
         }
     }

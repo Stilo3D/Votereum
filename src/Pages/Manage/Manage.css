@@ -4,21 +4,22 @@
     justify-content: space-between;
 }
 
-.votes-title, .user-title{
+.votes-title,
+.user-title {
     background-color: #000000;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0);
     border-radius: 10px;
     border: 3px solid #444;
     width: 50%;
     min-height: 50vh;
-    padding: 5vh; 
+    padding: 5vh;
     display: flex;
     flex-direction: column;
-    position: relative; 
+    position: relative;
     font-size: 1.5rem;
 }
 
-.votes-title{
+.votes-title {
     margin-left: 10vw;
     margin-right: 2.5vw;
 }
@@ -46,7 +47,7 @@
     right: 0;
 }
 
-.list-button{
+.list-button {
     font-size: 2rem;
 }
 

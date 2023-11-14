@@ -17,13 +17,13 @@ import useVotings from '../../Hooks/useVotings';
 import { IVotingData } from '../../Models/responses/IVotingData';
 
 const validationSchema = Yup.object().shape({
-    VotingProcedureType: Yup.string()
+    Type: Yup.string()
         .required('Pole wymagane')
         .oneOf(['2', '3', '1'], 'Typ wyborów musi zostać wybrany'),
-    VotingProcedureTitle: Yup.string()
+    Title: Yup.string()
         .min(3, 'Tytuł powinien zawierać przynajmniej trzy litery')
         .required('Pole wymagane'),
-    VotingProcedureDescription: Yup.string()
+    Description: Yup.string()
         .min(10, 'Opis powinien być dłuższy')
         .required('Pole wymagane'),
 });
@@ -42,10 +42,10 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
     const [idUpdate, setIdUpdate] = useState(0);
     const params = useParams<{ votingProcedureId: string }>();
     const [initialValues, setInitialValues] = useState({
-        VotingProcedureTitle: '',
-        VotingProcedureType: typeId,
-        VotingProcedureDescription: '',
-        VotingProcedureMgmtPerson: 0,
+        Title: '',
+        Type: typeId,
+        Description: '',
+        MgmtPerson: 0,
     });
     useEffect(() => {
         const getOneVotingProcedure = async () => {
@@ -63,10 +63,10 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                     const vote: IVotingData = votesData;
                     if (vote && vote.managerId) {
                         setInitialValues({
-                            VotingProcedureTitle: vote?.name,
-                            VotingProcedureType: vote?.typeID,
-                            VotingProcedureDescription: vote?.description,
-                            VotingProcedureMgmtPerson: vote?.managerId,
+                            Title: vote?.name,
+                            Type: vote?.typeID,
+                            Description: vote?.description,
+                            MgmtPerson: vote?.managerId,
                         });
                     }
                     setVote(vote);
@@ -155,7 +155,7 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                                             </label>
                                             <Field
                                                 type="text"
-                                                name="VotingProcedureType"
+                                                name="Type"
                                                 className="input-text"
                                                 as="select"
                                                 disabled={idUpdate != 0}
@@ -175,7 +175,7 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                                                 </option>
                                             </Field>
                                             <ErrorMessage
-                                                name="VotingProcedureType"
+                                                name="Type"
                                                 component="div"
                                                 className="error-message"
                                             />
@@ -186,11 +186,11 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                                             </label>
                                             <Field
                                                 type="text"
-                                                name="VotingProcedureTitle"
+                                                name="Title"
                                                 className="input-text"
                                             />
                                             <ErrorMessage
-                                                name="VotingProcedureTitle"
+                                                name="Title"
                                                 component="div"
                                                 className="error-message"
                                             />
@@ -200,12 +200,12 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                                                 Opis:
                                             </label>
                                             <Field
-                                                name="VotingProcedureDescription"
+                                                name="Description"
                                                 className="input-text textarea"
                                                 as="textarea"
                                             />
                                             <ErrorMessage
-                                                name="VotingProcedureDescription"
+                                                name="Description"
                                                 component="div"
                                                 className="error-message"
                                             />
@@ -216,7 +216,7 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                                             </label>
                                             <Field
                                                 type="text"
-                                                name="VotingProcedureMgmtPerson"
+                                                name="MgmtPerson"
                                                 className="input-text"
                                                 as="select"
                                             >
@@ -245,7 +245,7 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                                                     : null}
                                             </Field>
                                             <ErrorMessage
-                                                name="VotingProcedureMgmtPerson"
+                                                name="MgmtPerson"
                                                 component="div"
                                                 className="error-message"
                                             />

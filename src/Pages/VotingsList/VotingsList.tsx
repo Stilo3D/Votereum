@@ -53,11 +53,9 @@ const Votes = () => {
         if (vote != undefined) {
             setVote(vote);
         }
-        if (type == 1) {
-            navigate(PATHS.UpdateVoting + id);
-        } else {
-            navigate(PATHS.UpdateSession + id);
-        }
+        type == 1
+            ? navigate(PATHS.UpdateVoting + id)
+            : navigate(PATHS.UpdateSession + id);
     };
 
     return (

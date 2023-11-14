@@ -1,7 +1,7 @@
 export interface CreateParliamentVotingState {
-    ParliamentVotingType: number;
-    ParliamentVotingTitle: string;
-    ParliamentVotingDescription: string;
-    ParliamentVotingMgmtPerson: number;
+    Type: number;
+    Title: string;
+    Description: string;
+    MgmtPerson: number;
     IdUpdate?: number;
 }

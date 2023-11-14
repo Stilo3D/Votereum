@@ -1,7 +1,7 @@
 export interface ICreateVotingProcedure {
-    VotingProcedureType: number;
-    VotingProcedureTitle: string;
-    VotingProcedureDescription: string;
-    VotingProcedureMgmtPerson: number;
+    Type: number;
+    Title: string;
+    Description: string;
+    MgmtPerson: number;
     IdUpdate?: number;
 }

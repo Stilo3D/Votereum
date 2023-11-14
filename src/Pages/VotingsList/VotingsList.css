@@ -1,7 +1,6 @@
-.votes-view-container{
-
+.votes-view-container {
 }
-.create-vote-container{
+.create-vote-container {
     display: flex;
     justify-content: flex-end;
     align-items: flex-end;
@@ -14,17 +13,18 @@
     justify-content: space-between;
 }
 
-.presidential-votes-tile, .parliamentary-votes-tile{
+.presidential-votes-tile,
+.parliamentary-votes-tile {
     background-color: #000000;
     width: 40%;
-    min-height: 70vh; 
+    min-height: 70vh;
     display: flex;
     flex-direction: column;
-    position: relative; 
+    position: relative;
     font-size: 1.5rem;
 }
 
-.presidential-votes-tile{
+.presidential-votes-tile {
     margin-left: 5vw;
     margin-right: 2.5vw;
 }
@@ -42,7 +42,7 @@
     bottom: 0;
 }
 
-.vote-manage-buttons-container{
+.vote-manage-buttons-container {
     display: flex;
     justify-content: flex-end;
     align-items: flex-end;
@@ -70,11 +70,11 @@
     padding-right: 0;
 } */
 
-.active-vote{
+.active-vote {
     min-height: 20vh;
 }
 
-.list-button{
+.list-button {
     font-size: 2rem;
 }
 
