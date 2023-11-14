@@ -48,6 +48,10 @@ namespace Votereum.Controllers
                 {
                     response = _sessionService.GetSession(VotingId);
                 }
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
             }
             catch (Exception ex)
             {
@@ -64,9 +68,9 @@ namespace Votereum.Controllers
             try
             {
                 response = await _votingService.GetUserVotings(UserId);
-                if (response.errorCode != 0)
+                if (response.ErrorCode != 0)
                 {
-                    return _httpService.HttpResult(response.errorCode );
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
                 }
             }
             catch (Exception ex)
@@ -84,6 +88,10 @@ namespace Votereum.Controllers
             try
             {
                 response = _votingService.GetManagerUserVotings(UserId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
             }
             catch (Exception ex)
             {
@@ -100,6 +108,10 @@ namespace Votereum.Controllers
             try
             {
                 response = await _votingService.Vote(req.VotingId, req.UserId, req.CandidateNumber);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
             }
             catch (Exception ex)
             {
@@ -122,6 +134,10 @@ namespace Votereum.Controllers
                 else
                 {
                     response = await _sessionService.InsertSession(req.Name, req.Description, req.ManagerID);
+                }
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
                 }
             }
             catch (Exception ex)
@@ -146,6 +162,10 @@ namespace Votereum.Controllers
                 {
                     response = _sessionService.UpdateSession(req.UpdateId, req.Name, req.Description, req.ManagerID);
                 }
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
             }
             catch (Exception ex)
             {
@@ -161,13 +181,17 @@ namespace Votereum.Controllers
             BasicResponse response;
             try
             {
-                response = await _votingService.AddCandidates(candidates);                
+                response = await _votingService.AddCandidates(candidates);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
             }
             catch (Exception ex)
             {
                 return _httpService.HttpResult(500, ex.Message);
             }
-            
+
             return _httpService.HttpOK(response);
         }
 
@@ -179,6 +203,10 @@ namespace Votereum.Controllers
             try
             {
                 response = await _votingService.GetVotingsByType(VotingType);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
             }
             catch (Exception ex)
             {

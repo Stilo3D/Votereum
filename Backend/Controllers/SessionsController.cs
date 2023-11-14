@@ -34,6 +34,10 @@ namespace Votereum.Controllers
             try
             {
                 response = await _sessionService.GetSessions();
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
             }
             catch (Exception ex)
             {
