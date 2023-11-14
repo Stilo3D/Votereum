@@ -18,6 +18,8 @@ import RightsVoteValidity from './Components/RightsVoteValidity/RightsVoteValidi
 import { SnackbarProvider } from './Hooks/useSnackbar';
 import Manage from './Pages/Manage/Manage';
 import Votes from './Pages/VotingsList/VotingsList';
+import AddCandidates from './Pages/AddCandidates/AddCandidates';
+import PresidentialVotingsList from './Pages/PresidentialVotingsList/PresidentialVotingsList';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 
 function App() {
@@ -78,6 +80,14 @@ function App() {
                             <Route
                                 path={PATHS.UpdateVoting + ':votingProcedureId'}
                                 element={<CreateVoting typeId={1} />}
+                            />
+                            <Route
+                                path={PATHS.DisplayPresidentialVotingsList}
+                                element={<PresidentialVotingsList />}
+                            />
+                            <Route
+                                path={PATHS.AddCandidates}
+                                element={<AddCandidates />}
                             />
                             <Route
                                 path={

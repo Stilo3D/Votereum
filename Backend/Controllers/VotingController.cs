@@ -35,7 +35,7 @@ namespace Votereum.Controllers
 
         [HttpGet(EndpointsNames.GetVotingProcedure)]
         [Authorize(Roles = RoleAccessRights.Admin)]
-        public async Task<ActionResult<VotingProcedureResponse>> GetVotingProcedure(int TypeId, int VotingId)
+        public ActionResult<VotingProcedureResponse> GetVotingProcedure(int TypeId, int VotingId)
         {
             VotingProcedureResponse response;
             try
@@ -64,6 +64,10 @@ namespace Votereum.Controllers
             try
             {
                 response = await _votingService.GetUserVotings(UserId);
+                if (response.errorCode != 0)
+                {
+                    return _httpService.HttpResult(response.errorCode );
+                }
             }
             catch (Exception ex)
             {
@@ -147,6 +151,23 @@ namespace Votereum.Controllers
             {
                 return _httpService.HttpResult(500, ex.Message);
             }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.AddCandidates)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public async Task<ActionResult<AddCandidatesReq>> AddCandidates(List<string> candidates)
+        {
+            BasicResponse response;
+            try
+            {
+                response = await _votingService.AddCandidates(candidates);                
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            
             return _httpService.HttpOK(response);
         }
 

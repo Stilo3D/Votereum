@@ -1,0 +1,21 @@
+.table {
+    background-color: black;
+    color: white;
+    width: 55vw;
+}
+
+.titleHeader {
+    font-size: large !important;
+    font-weight: 700 !important;
+}
+
+.singleRow {
+    background-color: black;
+    height: 7vh !important;
+}
+
+.singleRow:hover {
+    background-color: rgb(40, 40, 40);
+    transition: 500ms;
+    cursor: pointer;
+}
