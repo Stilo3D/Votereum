@@ -17,7 +17,7 @@ export const PATHS = {
     Register: '/Register',
     Logout: '/Logout',
     RecoveryPassword: '/RecoveryPassword',
-    CreateVotingProcedure: '/CreateVoting',
+    CreateVotingProcedure: '/CreateVotingProcedure',
     AddCandidates: '/AddCandidates',
     DisplayPresidentialVotingsList: '/VotingsList-Presidential',
     UpdateVoting: '/UpdateVoting/',
@@ -27,6 +27,8 @@ export const PATHS = {
     Vote: '/Vote/',
     VoteDef: '/Vote/:votingId',
     Manage: '/Manage',
+    SessionDashboard: '/Session-Dashboard',
+    CreateSessionVoting: '/CreateSessionVoting',
 };
 
 export const ENDPOINTS = {
@@ -51,6 +53,8 @@ export const ENDPOINTS = {
     GetVotingsByType: '/Voting/GetVotingsByType',
     //Sessions
     GetSessionsParliament: '/Sessions/GetSessions',
+    GetSession: '/Sessions/GetSession',
+    GetSessionVotings: '/Sessions/GetSessionVotings',
 };
 
 export const LOCALSTORAGE = {

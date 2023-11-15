@@ -59,19 +59,19 @@ const Votes = () => {
     };
 
     return (
-        <div className="votes-view-container">
-            <div className="create-vote-container">
+        <div className="votings-view-container">
+            <div className="create-session-voting-container">
                 <Button
                     text="Stwórz"
                     link={PATHS.CreateVotingProcedure}
                     className="btn"
                 />
             </div>
-            <div className="all-votes-container">
-                <div className="presidential-votes-tile">
-                    <div className="votes-content">
+            <div className="all-session-votings-container">
+                <div className="presidential-votings-tile">
+                    <div className="votings-content">
                         <h2>Lista wybrów prezydenckich:</h2>
-                        <div className="votes-data-container">
+                        <div className="votings-data-container">
                             <Box
                                 sx={{
                                     width: '100%',
@@ -134,10 +134,10 @@ const Votes = () => {
                         />
                     </div>
                 </div>
-                <div className="parliamentary-votes-tile">
-                    <div className="votes-content">
+                <div className="parliamentary-votings-tile">
+                    <div className="votings-content">
                         <h2>Lista posiedzeń w Sejmie:</h2>
-                        <div className="votes-data-container">
+                        <div className="votings-data-container">
                             <Box
                                 sx={{
                                     width: '100%',
@@ -160,7 +160,7 @@ const Votes = () => {
                                             key={index}
                                             onClick={() =>
                                                 selectVoting(
-                                                    presidentialVotings[index]
+                                                    sessionsParliament[index]
                                                         ?.id,
                                                     2
                                                 )
@@ -177,7 +177,7 @@ const Votes = () => {
                                                     }
                                                 />
                                                 {sessionsParliament[index]
-                                                    ?.status == 1 ? (
+                                                    ?.statusId < 1 ? (
                                                     <Tile
                                                         // className="activeTile"
                                                         text="Aktywne"

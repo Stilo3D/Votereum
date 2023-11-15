@@ -2,6 +2,7 @@ export interface ISessionData {
     id: number;
     name: string;
     description: string;
-    status: number;
+    statusId: number;
+    statusName: string;
     dateTime: Date;
 }

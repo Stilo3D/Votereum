@@ -2,12 +2,12 @@ import { IServerResponse } from '../Models/IServerResponse';
 import { AxiosError } from 'axios';
 import axiosAuth from '../Setup/axios/AuthInstance';
 import { ENDPOINTS, LOCALSTORAGE } from '../utils/consts';
-import useUserStore from '../Zustand/useStore';
+import useStore from '../Zustand/useStore';
 import AuthService from '../Services/AuthService';
 import jwtDecode from 'jwt-decode';
 
 const useVotings = () => {
-    const { user } = useUserStore();
+    const { user } = useStore();
     const { userToState } = AuthService();
 
     const getVoting = async (

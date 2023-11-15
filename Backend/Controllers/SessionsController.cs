@@ -45,5 +45,45 @@ namespace Votereum.Controllers
             }
             return _httpService.HttpOK(response);
         }
+
+        [HttpGet(EndpointsNames.GetSession)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<SessionResponse> GetSession(int SessionId)
+        {
+            SessionResponse response;
+            try
+            {
+                response = _sessionService.GetSession(SessionId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+        [HttpGet(EndpointsNames.GetSessionVotings)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<SessionVotingsResponse> GerSessionVoting(int SessionId)
+        {
+            SessionVotingsResponse response;
+            try
+            {
+                response = _sessionService.GetSessionVotings(SessionId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
     }
 }

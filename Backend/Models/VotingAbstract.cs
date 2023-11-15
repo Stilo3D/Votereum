@@ -21,7 +21,7 @@ namespace Votereum.Models
         public string Description { get; set; }
         [Required]
         [Column(Order = 3)]
-        public int TypeID { get; set; }
+        public int TypeId { get; set; }
         [Column(Order = 4)]
         public DateTime? StartDate { get; set; }
         [Column(Order = 5)]

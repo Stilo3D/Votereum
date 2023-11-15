@@ -46,7 +46,7 @@ namespace Votereum.Controllers
                 }
                 else
                 {
-                    response = _sessionService.GetSession(VotingId);
+                    response = _sessionService.GetSessionForEdit(VotingId);
                 }
                 if (response.ErrorCode != 0)
                 {

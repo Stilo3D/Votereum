@@ -21,8 +21,12 @@
         public const string InsertVotingProcedure = "InsertVotingProcedure";
         public const string UpdateVotingProcedure = "UpdateVotingProcedure";
         public const string GetVotingsByType = "GetVotingsByType";
-        public const string GetSessions = "GetSessions";
         public const string AddCandidates = "AddCandidates";
+
+        ///SessionsController
+        public const string GetSession = "GetSession";
+        public const string GetSessions = "GetSessions";
+        public const string GetSessionVotings = "GetSessionVotings";
         
     }
 }

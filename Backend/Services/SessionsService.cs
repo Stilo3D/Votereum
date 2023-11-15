@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.Linq;
 using Votereum.Data;
 using Votereum.Models;
 using Votereum.Models.Responses;
@@ -20,33 +21,35 @@ namespace Votereum.Services
             _errorService = errorService;
         }
 
-        public VotingProcedureResponse GetSession(int SessionId)
+        public SessionResponse GetSession(int SessionId)
         {
-            VotingProcedureResponse response;
+            SessionResponse response;
             var session = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).FirstOrDefault(session => session.Id == SessionId);
             if (session == null)
             {
-                return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono posiedzenia", 404);
+                return _errorService.GetErrorResponse<SessionResponse>("Nie znaleziono posiedzenia", 404);
             }
             if (session.Status == null)
             {
-                return _errorService.GetErrorResponse<VotingProcedureResponse>("Status jest nieprawidłowy", 404);
+                return _errorService.GetErrorResponse<SessionResponse>("Status jest nieprawidłowy", 404);
             }
             if (session.Manager == null)
             {
-                return _errorService.GetErrorResponse<VotingProcedureResponse>("Manager o danym ID nie istnieje", 404);
+                return _errorService.GetErrorResponse<SessionResponse>("Manager o danym ID nie istnieje", 404);
             }
 
-            response = new VotingProcedureResponse
+            response = new SessionResponse
             {
                 Id = session.Id,
                 Name = session.Name,
                 Description = session.Description,
-                TypeID = 2,
-                ManagerId = session.ManagerId,
+                StatusId = session.StatusId,
+                StatusName = session.Status.Name,
+                EndDate = session.DateTime,
             };
             return response;
         }
+
 
         public async Task<SessionsResponse> GetSessions()
         {
@@ -80,6 +83,34 @@ namespace Votereum.Services
                     DateTime = session.DateTime,
                 });
             }
+            return response;
+        }
+
+        public VotingProcedureResponse GetSessionForEdit(int SessionId)
+        {
+            VotingProcedureResponse response;
+            var session = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).FirstOrDefault(session => session.Id == SessionId);
+            if (session == null)
+            {
+                return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono posiedzenia", 404);
+            }
+            if (session.Status == null)
+            {
+                return _errorService.GetErrorResponse<VotingProcedureResponse>("Status jest nieprawidłowy", 404);
+            }
+            if (session.Manager == null)
+            {
+                return _errorService.GetErrorResponse<VotingProcedureResponse>("Manager o danym ID nie istnieje", 404);
+            }
+
+            response = new VotingProcedureResponse
+            {
+                Id = session.Id,
+                Name = session.Name,
+                Description = session.Description,
+                TypeID = 2,
+                ManagerId = session.ManagerId,
+            };
             return response;
         }
 
@@ -140,6 +171,43 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd", 500);
             }
+        }
+
+        public SessionVotingsResponse GetSessionVotings(int SessionId)
+        {
+            var session = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).FirstOrDefault(session => session.Id == SessionId);
+            if (session == null)
+            {
+                return _errorService.GetErrorResponse<SessionVotingsResponse>("Nie znaleziono posiedzenia", 404);
+            }
+            if (session.Status == null)
+            {
+                return _errorService.GetErrorResponse<SessionVotingsResponse>("Status jest nieprawidłowy", 404);
+            }
+            if (session.Manager == null)
+            {
+                return _errorService.GetErrorResponse<SessionVotingsResponse>("Manager o danym ID nie istnieje", 404);
+            }
+            var votings = _context.ParlamentVotings.Where(v => v.SessionId == SessionId).ToList().OrderBy(v => v.Order);
+            if (votings == null)
+            {
+                return _errorService.GetErrorResponse<SessionVotingsResponse>("Nie znaleziono żadnych głosowań", 404);
+            }
+            SessionVotingsResponse response = new();
+            response.votings = new List<ParliamentVotingData>();
+            foreach (var voting in votings)
+            {
+                response.votings.Add(new ParliamentVotingData
+                {
+                    Id = voting.Id,
+                    Name = voting.Name,
+                    Description = voting.Description,
+                    TypeID = voting.TypeId,
+                    //TypeName = voting.Type.Name,
+                    EndDate = voting.EndDate,
+                });
+            }
+            return response;
         }
     }
 }
