@@ -110,7 +110,7 @@ function App() {
                             />
                             <Route path={PATHS.Votes} element={<Votes />} />
                             <Route
-                                path={PATHS.SessionDashboard}
+                                path={PATHS.SessionDashboard + ':sessionId'}
                                 element={<SessionDashboard />}
                             ></Route>
                         </Route>

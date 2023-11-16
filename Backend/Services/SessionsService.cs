@@ -203,6 +203,7 @@ namespace Votereum.Services
                     Name = voting.Name,
                     Description = voting.Description,
                     TypeID = voting.TypeId,
+                    Order = voting.Order,
                     //TypeName = voting.Type.Name,
                     EndDate = voting.EndDate,
                 });

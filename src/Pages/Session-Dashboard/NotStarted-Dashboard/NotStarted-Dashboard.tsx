@@ -72,6 +72,9 @@ const NotStartedDashboard = (session: ISessionData) => {
                                         <ListItemButton>
                                             <ListItemText
                                                 primary={
+                                                    sessionVotings[index]
+                                                        ?.order +
+                                                    '. ' +
                                                     sessionVotings[index]?.name
                                                 }
                                             />

@@ -3,10 +3,12 @@ import useSessions from '../../Hooks/useSessions';
 import { ISessionData } from '../../Models/responses/ISessionData';
 import './Session-Dashboard.css';
 import NotStartedDashboard from './NotStarted-Dashboard/NotStarted-Dashboard';
+import { useParams } from 'react-router-dom';
 
 const SessionDashboard = () => {
     const [sessionData, setSessionData] = useState<ISessionData>();
     const { getSession } = useSessions();
+    const params = useParams<{ sessionId: string }>();
     useEffect(() => {
         const getSessionData = async (id: number) => {
             const response = await getSession(id);
@@ -17,7 +19,9 @@ const SessionDashboard = () => {
                 setSessionData(session);
             }
         };
-        getSessionData(1);
+        if (params.sessionId != null && params.sessionId != undefined) {
+            getSessionData(parseInt(params.sessionId, 10));
+        }
     }, []);
 
     return (

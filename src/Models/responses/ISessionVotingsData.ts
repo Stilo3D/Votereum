@@ -5,5 +5,6 @@ export interface ISessionVotingsData {
     name: string;
     description: string;
     statusId: number;
+    order: number;
     //results: IVoteResult[];
 }

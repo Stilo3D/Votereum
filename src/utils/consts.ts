@@ -27,7 +27,7 @@ export const PATHS = {
     Vote: '/Vote/',
     VoteDef: '/Vote/:votingId',
     Manage: '/Manage',
-    SessionDashboard: '/Session-Dashboard',
+    SessionDashboard: '/Session-Dashboard/',
     CreateSessionVoting: '/CreateSessionVoting',
 };
 

@@ -73,11 +73,10 @@ namespace Votereum.Data
             return pesel + controlSum;
         }
 
-        public static List<User> GenerateEnvoys()
+        public static List<User> GenerateEnvoys(int count)
         {
-            int count = 460;
+            //int count = 460;
             List<User> users = new List<User>();
-
             for (int i = 0; i < count; i++)
             {
                 string gender = GenerateRandomGender();
@@ -98,6 +97,7 @@ namespace Votereum.Data
                     IDCardNumber = "USR 12345",
                     RoleId = 3,
                     IsVerified = true,
+                    IsEnvoy = true
                 };
                 newUser.PasswordHash();
                 users.Add(newUser);

@@ -134,21 +134,21 @@ using (var scope = app.Services.CreateScope())
         {
             List<User> users = new List<User>
             {
-                new User("01234567890", "Przemysław", "Kuczynski", "admin1@Votereum.com", "Admin123#", "ADM 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id: 4, true),
-                new User("01234567891", "Rafał", "Kurzyna", "admin2@Votereum.com", "Admin123#", "ADM 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Admin").Id: 4, true),
-                new User("12345678901", "Przemysław", "Kuczyński", "manage1@Votereum.com", "Manage123#", "MAN 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manager")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manager").Id : 4, true),
-                new User("12345678902", "Rafał", "Kurzyna", "manage2@Votereum.com", "Manage123#", "MAN 123123", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manager")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Manager").Id : 4, true),
-                new User("23456789012", "Przemysław", "Kuczyński", "envoy1@sejmRP.com", "Envoy123#", "ENV 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4,true),
-                new User("23456789013", "Rafał", "Kurzyna", "envoy2@sejmRP.com", "Envoy123#", "ENV 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4,true),
-                new User("59090381675", "Poseł", "Wioseł", "user61@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy").Id : 4,true),
+                new User("01234567890", "Przemysław", "Kuczynski", "Admin123#", "ADM 123456", 1,null, true),
+                new User("01234567891", "Rafał", "Kurzyna", "Admin123#", "ADM 123456", 1,null, true),
+                new User("12345678901", "Przemysław", "Kuczyński", "Manage123#", "MAN 123123", 2,"Marszałek Sejmu RP", true, true),
+                new User("12345678902", "Rafał", "Kurzyna", "Manage123#", "MAN 123123", 2,"Przewodniczący Państwowej Komisji Wyborczej", true),
+                new User("23456789012", "Przemysław", "Kuczyński", "Envoy123#", "ENV 123456", 3,null, true, true),
+                new User("23456789013", "Rafał", "Kurzyna", "Envoy123#", "ENV 123456", 3,null, true, true),
+                new User("59090381675", "Poseł", "Wioseł", "Haslo123#", "USR 123456", 3,null, true),
                 //Normal users to test
-                new User("59090381676", "Łukasz", "Malinowski", "user1@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "Envoy")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4,true),
-                new User("68110135319", "Marcin", "Kowalski", "user2@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4,true),
-                new User("69102919843", "Kamila", "Nowak", "user3@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
-                new User("04282239262", "Katarzyna", "Duda", "user4@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
-                new User("54090516181", "Jan", "Kowalski", "user5@gmail.com", "Haslo123#", "USR 123456",dbContext.Roles.FirstOrDefault(r => r.RoleName == "User") !=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
-                new User("85092695152", "Łukasz", "Kowal", "user6@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
-                new User("04210333213", "Kamil", "Marciniak", "user7@gmail.com", "Haslo123#", "USR 123456", dbContext.Roles.FirstOrDefault(r => r.RoleName == "User")!=null ? dbContext.Roles.FirstOrDefault(r => r.RoleName == "User").Id : 4),
+                new User("59090381676", "Łukasz", "Malinowski", "Haslo123#", "ENV 123456", 3,null, true,true),
+                new User("68110135319", "Marcin", "Kowalski", "Haslo123#", "ENV 123456", 3,null, true, true),
+                new User("69102919843", "Kamila", "Nowak",  "Haslo123#", "ENV 123456", 3, null, true, true),
+                new User("04282239262", "Katarzyna", "Duda", "Haslo123#", "USR 123456", 4, null,true),
+                new User("54090516181", "Jan", "Kowalski", "Haslo123#", "USR 123456",4, null),
+                new User("85092695152", "Łukasz", "Kowal", "Haslo123#", "USR 123456", 4, null),
+                new User("04210333213", "Kamil", "Marciniak", "Haslo123#", "USR 123456", 4, null),
             };
             //users.AddRange(Generator.GenerateEnvoys());
             foreach (var user in users)
@@ -177,7 +177,8 @@ using (var scope = app.Services.CreateScope())
                 new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", DateTime=new DateTime(2023,12,11,15,0,0), StatusId=0, ManagerId=2},
                 new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", DateTime=new DateTime(2024,1,15,15,0,0), StatusId=0, ManagerId=2},
             };
-            dbContext.Users.AddRange(Generator.GenerateEnvoys());
+            int count = dbContext.Users.Where(e => e.IsEnvoy == true & (e.RoleId==2 || e.RoleId==3)).Count();
+            dbContext.Users.AddRange(Generator.GenerateEnvoys(460-count)); 
             dbContext.Sessions.AddRange(sessions);
             dbContext.SaveChanges();
             dbContext.Votings.AddRange(votes);
