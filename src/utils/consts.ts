@@ -40,6 +40,7 @@ export const ENDPOINTS = {
     GetManagers: '/Users/GetManagers',
     ///Voting
     GetVoting: '/Voting/GetVoting',
+    AddCandidates: '/Voting/AddCandidates',
     GetUserVotings: 'Voting/GetUserVotings',
     SetUserRole: '/Users/SetUserRole',
     SendVote: 'Voting/Vote',

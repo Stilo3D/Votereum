@@ -41,3 +41,24 @@ form {
     -moz-appearance: none;
     appearance: none; /* hide arrow in the browsers */
 }
+
+.createVoting-link-addCandidate {
+    color: lime;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: font-size 0.3s ease;
+}
+
+.createVoting-link-addCandidate:hover {
+    color: rgb(91, 250, 91);
+    border-radius: 10%;
+    background: #ffffff15;
+    padding: 3px;
+}
+
+.createVoting-div-addCandidate {
+    display: flex;
+    justify-content: end;
+    margin-bottom: 0.5em;
+    margin-top: 0.5em;
+}

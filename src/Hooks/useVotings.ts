@@ -124,11 +124,42 @@ const useVotings = () => {
         }
     };
 
+    const addCandidates = async (data: string[]): Promise<IServerResponse> => {
+        try {
+            await axiosAuth.post(
+                ENDPOINTS.AddCandidates,
+                {
+                    candidatesList: data,
+                },
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            return { succeed: true };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
+
     return {
         getVoting,
         getVotings,
         getSessions,
         getVotingsByType,
+        addCandidates,
     };
 };
 export default useVotings;

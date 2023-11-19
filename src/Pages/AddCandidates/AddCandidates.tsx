@@ -1,55 +1,55 @@
-/* eslint-disable no-unused-vars */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import Button from '../../Components/Button/Button';
-import { ErrorMessage, Field, Form, Formik, useFormikContext } from 'formik';
-import * as Yup from 'yup';
-import { PATHS } from '../../utils/consts';
+import { Field, Form, Formik } from 'formik';
 import './AddCandidates.css';
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { CandidatesCollection } from '../../Models/CandidatesCollection';
-
-const validationSchema = Yup.object().shape({
-    // Adjust your validation schema accordingly
-    Candidates: Yup.array().of(
-        Yup.string()
-            .min(3, 'Kandydat powinien zawierać przynajmniej trzy litery')
-            .required('Pole wymagane')
-    ),
-});
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import DeleteCandidate from '../../Components/DeleteCandidate/DeleteCandidate';
+import AddCandidateDialog from '../../Components/AddCandidateDialog/AddCanddiateDialog';
+import { useSnackbar } from '../../Hooks/useSnackbar';
+import useVotings from '../../Hooks/useVotings';
+import { PATHS } from '../../utils/consts';
 
 const AddCandidates = () => {
-    const params = useParams<{ votingId: string }>();
+    const navigate = useNavigate();
+    const { addCandidates } = useVotings();
+    const [candidates, setCandidates] = useState<string[]>([]);
+    const [openDialog, setOpenDialog] = useState(false);
+    const showSnackbar = useSnackbar();
 
-    const [votingId, setVotingId] = useState<string>();
-    const [candidates, setCandidates] = useState<string[]>(['']);
+    const handleOpenDialog = () => {
+        setOpenDialog(true);
+    };
 
-    useEffect(() => {
-        setVotingId(params.votingId);
-    }, []);
+    const handleCloseDialog = () => {
+        setOpenDialog(false);
+    };
 
-    const handleAddCandidate = () => {
-        setCandidates([...candidates, '']);
+    const handleAddCandidate = (candidateName: string) => {
+        setCandidates([...candidates, candidateName]);
     };
 
     const handleRemoveCandidate = (index: number) => {
         const updatedCandidates = [...candidates];
         updatedCandidates.splice(index, 1);
         setCandidates(updatedCandidates);
-        //setFieldValue('Candidates[0]', '');
     };
 
-    const showCandidates = (values: CandidatesCollection) => {
-        console.log(values);
+    const handleSubmit = async () => {
+        const response = await addCandidates(candidates);
+        if (response.succeed) {
+            showSnackbar('Kandydaci dodani pomyślnie', 'success');
+            navigate(PATHS.DisplayManagerVotingsList);
+        } else {
+            showSnackbar(response.errorMessage || 'Wystąpił błąd', 'error');
+        }
     };
+
     return (
         <div>
             <Formik
                 initialValues={{ Candidates: [''] }}
-                validationSchema={validationSchema}
-                onSubmit={(formCandidates: CandidatesCollection, form) => {
-                    showCandidates(formCandidates);
-                    //works but I have to fix it
+                onSubmit={() => {
+                    handleSubmit();
                 }}
             >
                 <div className="form-container">
@@ -65,33 +65,39 @@ const AddCandidates = () => {
                                     </label>
                                     <Field
                                         type="text"
+                                        value={candidate}
                                         name={`Candidates[${index}]`}
                                         className="input-text"
+                                        disabled
                                     />
-                                    <ErrorMessage
-                                        name={`Candidates[${index}]`}
-                                        component="div"
-                                        className="error-message"
-                                    />
-                                    {index > 0 && (
-                                        <a
-                                            href="#"
-                                            onClick={() => {
-                                                handleRemoveCandidate(index); //maybe create separate component to delete?
-                                            }}
-                                        >
-                                            Remove
-                                        </a>
+                                    {index >= 0 && (
+                                        <DeleteCandidate
+                                            indexOfCandy={index}
+                                            onRemoveClick={
+                                                handleRemoveCandidate
+                                            }
+                                        />
                                     )}
                                 </div>
                             ))}
-                            <a onClick={handleAddCandidate}>Add Candidate</a>
-
+                            <div className="createVoting-div-addCandidate">
+                                <a
+                                    className="createVoting-link-addCandidate"
+                                    onClick={handleOpenDialog}
+                                >
+                                    Dodaj
+                                </a>
+                                <AddCandidateDialog
+                                    open={openDialog}
+                                    onClose={handleCloseDialog}
+                                    onAddCandidate={handleAddCandidate}
+                                />
+                            </div>
                             <div className="createVoting-buttons-div">
                                 <Button
                                     text="Wstecz"
                                     className="btn1 registerButton"
-                                    link={PATHS.UserHome}
+                                    onClick={() => navigate(-1)}
                                     fontWeight={100}
                                 />
                                 <Button

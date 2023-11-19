@@ -20,6 +20,7 @@
         public const string Vote = "Vote";
         public const string InsertVoting = "InsertVoting";
         public const string UpdateVoting = "UpdateVoting";
+        public const string AddCandidates = "AddCandidates";
         public const string GetVotingsByType = "GetVotingsByType";
         public const string GetSessions = "GetSessions";
         

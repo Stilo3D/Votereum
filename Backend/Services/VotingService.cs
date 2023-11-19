@@ -121,7 +121,8 @@ namespace Votereum.Services
                     }); ;
                 };
                 response.votings.Add(newVote);
-            }else
+            }
+            else
             {
                 response.Message = "Brak głosowań w bazie danych";
                 response.errorCode = 404;
@@ -271,7 +272,7 @@ namespace Votereum.Services
             return response;
         }
 
-        public async Task<BasicResponse> AddCandidates(List<string> candidates)
+        public async Task<BasicResponse> AddCandidates(string[] candidates)
         {
             BasicResponse response = new BasicResponse();
             var addCandidates = GetFunction("addCandidates");
@@ -279,10 +280,14 @@ namespace Votereum.Services
             var addCandidatesToState = await addCandidates.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { candidates });
 
             if (addCandidatesToState.Status.Value == new HexBigInteger(1))
+            {
                 response.Message = "Kandydaci dodani pomyślnie";
+            }
             else
+            {
                 response.Message = "Wystąpił błąd podczas dodawania kandydatów";
-
+                response.errorCode = 400;
+            }
             return response;
         }
 
