@@ -22,6 +22,7 @@ import AddCandidates from './Pages/AddCandidates/AddCandidates';
 import PresidentialVotingsList from './Pages/PresidentialVotingsList/PresidentialVotingsList';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import SessionDashboard from './Pages/Session-Dashboard/Session-Dashboard';
+import AddEditParliamentVoting from './Pages/AddEditParliamentVoting/AddEditParliamentVoting';
 
 function App() {
     const { login, setAddress, isLogged, currentAddress, setCurrent } =
@@ -112,6 +113,17 @@ function App() {
                             <Route
                                 path={PATHS.SessionDashboard + ':sessionId'}
                                 element={<SessionDashboard />}
+                            ></Route>
+                            <Route
+                                path={PATHS.AddParliamentVoting + ':sessionId'}
+                                element={<AddEditParliamentVoting />}
+                            ></Route>
+                            <Route
+                                path={
+                                    PATHS.EditParliamentVoting +
+                                    ':sessionId/:votingId'
+                                }
+                                element={<AddEditParliamentVoting />}
                             ></Route>
                         </Route>
                         <Route element={<RightsVoteValidity />}>

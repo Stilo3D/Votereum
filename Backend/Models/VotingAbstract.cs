@@ -22,24 +22,9 @@ namespace Votereum.Models
         [Required]
         [Column(Order = 3)]
         public int TypeId { get; set; }
-        [Column(Order = 4)]
-        public DateTime? StartDate { get; set; }
         [Column(Order = 5)]
         public DateTime? EndDate { get; set; }
         public VotingTypes? Type { get; set; }
-
-        public int CheckStatus()
-        {
-            if (StartDate > DateTime.Now)//status nierozpoczęte
-            {
-                return 0;
-            }
-            else if (EndDate < DateTime.Now)//status zakonczone
-            {
-                return 2;
-            }
-            else return 1;
-        }
 
     }
 }

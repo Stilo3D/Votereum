@@ -120,9 +120,10 @@ using (var scope = app.Services.CreateScope())
             List<SessionStatuses> sesssionsStatuses = new List<SessionStatuses>
             {
                 new SessionStatuses {Id=0, Name= "Nierozpoczęte"},
-                new SessionStatuses {Id=1, Name= "Sprawdzanie obecności"},
+                new SessionStatuses {Id=1, Name= "Przygotowane"},
                 new SessionStatuses {Id=2, Name= "Otwarte"},
-                new SessionStatuses {Id=3, Name= "Zamknięte"},
+                new SessionStatuses {Id=3, Name= "Zawieszone"},
+                new SessionStatuses {Id=4, Name= "Zamknięte"},
             };
             dbContext.Roles.AddRange(roles);
             dbContext.VotingTypes.AddRange(types);
@@ -166,9 +167,9 @@ using (var scope = app.Services.CreateScope())
             };
             List<ParliamentVoting> ParVotings = new List<ParliamentVoting>
             {
-                new ParliamentVoting{Id = 5,Name="Wybór Marszałka Sejmu RP", Description="Głosowanie za wyborem Marszałka Sejmu RP", TypeId=2, SessionId=1, Order=1},
-                new ParliamentVoting{Id = 6,Name="Wybór Marcina Kowalskiego na Wicemarszałka Sejmu RP", Description="Głosowanie za wyborem Marcina Kowalskiego na Wicemarszałka Sejmu RP", TypeId=3, SessionId=1, Order=3},
-                new ParliamentVoting{Id = 7,Name="Wybór Kamili Nowak na Wicemarszałka Sejmu RP", Description="Głosowanie za wyborem Kamili Nowak na Wicemarszałka Sejmu RP", TypeId=3, SessionId=1, Order=2}
+                new ParliamentVoting{Name="Wybór Marszałka Sejmu RP", Description="Głosowanie za wyborem Marszałka Sejmu RP", TypeId=2, SessionId=1, Order=1},
+                new ParliamentVoting{Name="Wybór Marcina Kowalskiego na Wicemarszałka Sejmu RP", Description="Głosowanie za wyborem Marcina Kowalskiego na Wicemarszałka Sejmu RP", TypeId=3, SessionId=1, Order=3},
+                new ParliamentVoting{Name="Wybór Kamili Nowak na Wicemarszałka Sejmu RP", Description="Głosowanie za wyborem Kamili Nowak na Wicemarszałka Sejmu RP", TypeId=3, SessionId=1, Order=2}
             };
             List<SessionsParliament> sessions = new List<SessionsParliament>
             {

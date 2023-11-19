@@ -14,9 +14,11 @@ import { ISessionData } from '../../Models/responses/ISessionData';
 import Tile from '../../Components/Tile/Tile';
 import { useNavigate } from 'react-router-dom';
 import useStore from '../../Zustand/useStore';
+import useSessions from '../../Hooks/useSessions';
 
 const Votes = () => {
-    const { getSessions, getVotingsByType } = useVotings();
+    const { getVotingsByType } = useVotings();
+    const { getSessions } = useSessions();
     const { setVote } = useStore();
     const [presidentialVotings, setPresidentalVotings] = useState<
         IVotingData[]

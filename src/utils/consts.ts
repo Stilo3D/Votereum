@@ -29,6 +29,8 @@ export const PATHS = {
     Manage: '/Manage',
     SessionDashboard: '/Session-Dashboard/',
     CreateSessionVoting: '/CreateSessionVoting',
+    AddParliamentVoting: '/AddParliamentVoting/',
+    EditParliamentVoting: '/EditParliamentVoting/',
 };
 
 export const ENDPOINTS = {
@@ -54,7 +56,10 @@ export const ENDPOINTS = {
     //Sessions
     GetSessionsParliament: '/Sessions/GetSessions',
     GetSession: '/Sessions/GetSession',
+    GetSessionVoting: '/Sessions/GetSessionVoting',
     GetSessionVotings: '/Sessions/GetSessionVotings',
+    CreateSessionVoting: '/Sessions/InsertSessionVoting',
+    UpdateSessionVoting: '/Sessions/UpdateSessionVoting',
 };
 
 export const LOCALSTORAGE = {

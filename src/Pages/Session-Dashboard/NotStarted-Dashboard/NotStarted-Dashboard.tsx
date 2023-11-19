@@ -7,12 +7,17 @@ import { FixedSizeList } from 'react-window';
 import { ISessionVotingsData } from '../../../Models/responses/ISessionVotingsData';
 import useSessions from '../../../Hooks/useSessions';
 import './NotStarted-Dashboard.css';
+import useStore from '../../../Zustand/useStore';
+import { useNavigate } from 'react-router-dom';
 
 // eslint-disable-next-line no-unused-vars
 const NotStartedDashboard = (session: ISessionData) => {
+    const navigate = useNavigate();
     const [sessionVotings, setSessionVotings] = useState<ISessionVotingsData[]>(
         []
     );
+    // eslint-disable-next-line no-unused-vars
+    const { setVote } = useStore();
     const { getSessionVotings } = useSessions();
     useEffect(() => {
         const getSessionVotingsData = async () => {
@@ -26,12 +31,20 @@ const NotStartedDashboard = (session: ISessionData) => {
         };
         getSessionVotingsData();
     }, []);
+
+    const selectVoting = async (id: number) => {
+        const vote = sessionVotings.find((element) => element.id === id);
+        if (vote != undefined) {
+            // setVote(vote);
+        }
+        navigate(PATHS.EditParliamentVoting + session.id + '/' + id);
+    };
     return (
         <div className="not-started-container">
             <div className="create-voting-container">
                 <Button
                     text="Dodaj Głosowanie"
-                    link={PATHS.CreateSessionVoting}
+                    link={PATHS.AddParliamentVoting + session.id}
                     className="btn"
                 />
             </div>
@@ -59,13 +72,11 @@ const NotStartedDashboard = (session: ISessionData) => {
                                     <ListItem
                                         style={style}
                                         key={index}
-                                        // onClick={() =>
-                                        //     // selectVoting(
-                                        //     //     presidentialVotings[index]
-                                        //     //         ?.id,
-                                        //     //     2
-                                        //     // )
-                                        // }
+                                        onClick={() =>
+                                            selectVoting(
+                                                sessionVotings[index]?.id
+                                            )
+                                        }
                                         component="div"
                                         disablePadding
                                     >

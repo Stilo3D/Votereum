@@ -210,5 +210,90 @@ namespace Votereum.Services
             }
             return response;
         }
+
+        public SessionVotingResponse GetSessionVoting(int VotingId)
+        {
+            SessionVotingResponse response = new();
+            var voting = _context.ParlamentVotings.Include(v => v.Type).FirstOrDefault(vote => vote.Id == VotingId);
+            if (voting == null)
+            {
+                return _errorService.GetErrorResponse<SessionVotingResponse>("Nie znaleziono głosowania", 404);
+            }
+            if (voting.Type == null)
+            {
+                return _errorService.GetErrorResponse<SessionVotingResponse>("Nie znaleziono typu głosowania", 404);
+            }
+            response.session = new ParliamentVotingData
+            {
+                Id = voting.Id,
+                Name = voting.Name,
+                Description = voting.Description,
+                TypeID = voting.TypeId,
+                SessionId = voting.SessionId,
+                Order = voting.Order,
+            };
+            return response;
+        }
+
+        public async Task<BasicResponse> InsertSessionVoting(int SessionId, int TypeID, int Order, string Name, string Description)
+        {
+            BasicResponse response = new BasicResponse();
+            var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
+            var type = _context.VotingTypes.FirstOrDefault(t => t.Id == TypeID);
+            if (session == null)
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
+            }
+            if (type == null)
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono typu głosowania", 404);
+            }
+            if (Order < 1)
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Numer głosowania musi być większy od 0", 400);
+            }
+            if (_context.ParlamentVotings.Any(pv => pv.SessionId == SessionId && pv.Order == Order))
+            {
+                var votings = _context.ParlamentVotings.Where(pv => pv.SessionId == SessionId & pv.Order >= Order).ToList();
+                foreach (var voting in votings)
+                {
+                    voting.Order++;
+                }
+            }
+            _context.ParlamentVotings.Add(new ParliamentVoting { SessionId = SessionId, TypeId = TypeID, Order = Order, Name = Name, Description = Description });
+            _context.SaveChanges();
+            response.Message = " Dodano głosowanie pomyślnie!";
+            return response;
+        }
+        public BasicResponse UpdateSessionVoting(int UpdateVotingID, int SessionId, int TypeID, int Order, string Name, string Description)
+        {
+            BasicResponse response = new BasicResponse();
+            var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
+            if (session == null)
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
+            }
+
+            var voting = _context.ParlamentVotings.FirstOrDefault(pv => pv.Id == UpdateVotingID);
+            if(voting == null)
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono głosowania", 404);
+            }
+
+            var votingWithNewOrder = _context.ParlamentVotings.FirstOrDefault(pv => pv.Order == Order);
+            int lastOrder = voting.Order;
+            if (votingWithNewOrder != null)
+            {
+                votingWithNewOrder.Order = lastOrder;
+            }
+            voting.SessionId = SessionId;
+            voting.Order = Order;
+            voting.Name = Name;
+            voting.Description = Description;
+            voting.TypeId = TypeID;
+            _context.SaveChanges();
+            response.Message = "Głosowanie zapisane pomyślnie!";
+            return response;
+        }
     }
 }

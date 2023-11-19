@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Votereum.Data;
 using Votereum.Models.Requests;
 using Votereum.Models.Responses;
+using Votereum.Services;
 using Votereum.Services.Interfaces;
 using Votereum.Utils;
 
@@ -67,7 +68,7 @@ namespace Votereum.Controllers
         }
         [HttpGet(EndpointsNames.GetSessionVotings)]
         [Authorize(Roles = RoleAccessRights.Manager)]
-        public ActionResult<SessionVotingsResponse> GerSessionVoting(int SessionId)
+        public ActionResult<SessionVotingsResponse> GetSessionVotings(int SessionId)
         {
             SessionVotingsResponse response;
             try
@@ -85,5 +86,64 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
+        [HttpGet(EndpointsNames.GetSessionVoting)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<SessionVotingResponse> GetSessionVoting(int VotingId)
+        {
+            SessionVotingResponse response;
+            try
+            {
+                response = _sessionService.GetSessionVoting(VotingId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.InsertSessionVoting)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public async Task<ActionResult<BasicResponse>> InsertParliamentVoting([FromBody] ParliamentVotingInsertReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                response = await _sessionService.InsertSessionVoting(req.SessionId, req.TypeID, req.Order, req.Name, req.Description);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.UpdateSessionVoting)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<BasicResponse> UpdateSessionVoting([FromBody] ParliamentVotingInsertReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                response = _sessionService.UpdateSessionVoting(req.UpdateId, req.SessionId, req.TypeID, req.Order, req.Name, req.Description);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
     }
 }

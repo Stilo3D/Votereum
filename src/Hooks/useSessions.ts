@@ -6,11 +6,61 @@ import { ENDPOINTS, LOCALSTORAGE } from '../utils/consts';
 
 const useSessions = () => {
     // const { user } = useStore();
-
+    const getSessions = async (): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetSessionsParliament,
+                {
+                    headers: {
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
     const getSession = async (id: number): Promise<IServerResponse> => {
         try {
             const response = await axiosAuth.get(
                 ENDPOINTS.GetSession + '?SessionId=' + id,
+                {
+                    headers: {
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
+
+    const getSessionVoting = async (id: number): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetSessionVoting + '?VotingId=' + id,
                 {
                     headers: {
                         authorization:
@@ -58,7 +108,9 @@ const useSessions = () => {
         }
     };
     return {
+        getSessions,
         getSession,
+        getSessionVoting,
         getSessionVotings,
     };
 };

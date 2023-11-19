@@ -49,7 +49,7 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono głosowania", 404);
             }
-            if(vote.Type== null)
+            if (vote.Type == null)
             {
                 return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono typu głosowania", 404);
             }

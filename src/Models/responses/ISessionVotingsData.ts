@@ -1,4 +1,4 @@
-// import { IVoteResult } from './IVoteResult';
+import { IVoteResult } from './IVoteResult';
 
 export interface ISessionVotingsData {
     id: number;
@@ -6,5 +6,7 @@ export interface ISessionVotingsData {
     description: string;
     statusId: number;
     order: number;
-    //results: IVoteResult[];
+    sessionId: number;
+    typeID: number;
+    results: IVoteResult[];
 }

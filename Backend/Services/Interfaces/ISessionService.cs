@@ -10,5 +10,8 @@ namespace Votereum.Services.Interfaces
         Task<SessionsResponse> GetSessions();
         VotingProcedureResponse GetSessionForEdit(int SessionId);
         SessionVotingsResponse GetSessionVotings(int SessionId);
+        SessionVotingResponse GetSessionVoting(int VotingId);
+        Task<BasicResponse> InsertSessionVoting(int SessionId, int TypeID, int Order, string Name, string Description);
+        BasicResponse UpdateSessionVoting(int UpdateVotingID, int SessionId, int TypeID, int Order, string Name, string Description);
     }
 }
