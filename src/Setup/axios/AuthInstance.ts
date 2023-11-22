@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import axios from 'axios';
 import { API_URL, LOCALSTORAGE } from '../../utils/consts';
 import useStore from '../../Zustand/useStore';

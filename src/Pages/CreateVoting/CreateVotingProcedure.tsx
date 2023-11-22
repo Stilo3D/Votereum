@@ -1,10 +1,11 @@
+/* eslint-disable react/prop-types */
 import Button from '../../Components/Button/Button';
 import { useEffect, useState } from 'react';
 import { ErrorMessage, Field, Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import { PATHS } from '../../utils/consts';
-import './CreateVoting.css';
-import { CreateVotingState } from '../../Models/CreateVotingState';
+import './CreateVotingProcedure.css';
+import { CreateVotingProcedureState } from '../../Models/CreateVotingProcedureState';
 import putData from '../../Hooks/putData';
 import useData from '../../Hooks/useData';
 import { IUsersPartData } from '../../Models/responses/IUsersPartData';
@@ -16,80 +17,90 @@ import useVotings from '../../Hooks/useVotings';
 import { IVotingData } from '../../Models/responses/IVotingData';
 
 const validationSchema = Yup.object().shape({
-    VotingType: Yup.string()
+    Type: Yup.string()
         .required('Pole wymagane')
         .oneOf(['2', '3', '1'], 'Typ wyborów musi zostać wybrany'),
-    VotingTitle: Yup.string()
+    Title: Yup.string()
         .min(3, 'Tytuł powinien zawierać przynajmniej trzy litery')
         .required('Pole wymagane'),
-    VotingDescription: Yup.string()
+    Description: Yup.string()
         .min(10, 'Opis powinien być dłuższy')
         .required('Pole wymagane'),
 });
-
-const CreateVoting = () => {
+interface CreateVotingProps {
+    typeId: number;
+}
+const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
     const Navigate = useNavigate();
     const showSnackbar = useSnackbar();
-    const { createVoting, updateVoting } = putData();
+    const { createVotingProcedure, updateVotingProcedure } = putData();
     const { getManagementPeople } = useData();
     const { getVoting } = useVotings();
     const { isLoading, setIsLoading, setVote } = useStore();
     const [managePeople, setManagePeople] = useState<IUsersPartData[]>([]);
     const [errorMessage, setErrorMessage] = useState('');
     const [idUpdate, setIdUpdate] = useState(0);
-    // const [actualVote, setActualVote] = useState<IVotingData>();
-    const params = useParams<{ votingId: string }>();
+    const params = useParams<{ votingProcedureId: string }>();
     const [initialValues, setInitialValues] = useState({
-        VotingTitle: '',
-        VotingType: 0,
-        VotingDescription: '',
-        VotingMgmtPerson: 0,
+        Title: '',
+        Type: typeId,
+        Description: '',
+        MgmtPerson: 0,
     });
     useEffect(() => {
-        const getOneVoting = async () => {
-            if (params.votingId != null && params.votingId != undefined) {
-                const response = await getVoting(parseInt(params.votingId));
+        const getOneVotingProcedure = async () => {
+            if (
+                params.votingProcedureId != null &&
+                params.votingProcedureId != undefined
+            ) {
+                const response = await getVoting(
+                    typeId,
+                    parseInt(params.votingProcedureId)
+                );
                 if (response.succeed) {
                     const data = JSON.stringify(response.data);
                     const votesData = JSON.parse(data);
                     const vote: IVotingData = votesData;
                     if (vote && vote.managerId) {
                         setInitialValues({
-                            VotingTitle: vote?.name,
-                            VotingType: vote?.typeID,
-                            VotingDescription: vote?.description,
-                            VotingMgmtPerson: vote?.managerId,
+                            Title: vote?.name,
+                            Type: vote?.typeID,
+                            Description: vote?.description,
+                            MgmtPerson: vote?.managerId,
                         });
                     }
                     setVote(vote);
                 }
             }
         };
-        if (params.votingId != null && params.votingId != undefined) {
-            setIdUpdate(parseInt(params.votingId));
-            getOneVoting();
+        if (
+            params.votingProcedureId != null &&
+            params.votingProcedureId != undefined
+        ) {
+            setIdUpdate(parseInt(params.votingProcedureId));
+            getOneVotingProcedure();
         } else {
             setIdUpdate(0);
         }
     }, []);
 
-    const handleSubmit = async (values: CreateVotingState) => {
+    const handleSubmit = async (values: CreateVotingProcedureState) => {
         setIsLoading(true);
-        let message;
         let response;
         if (idUpdate == 0) {
-            response = await createVoting(values);
-            message = ' Głosowanie utworzone pomyślnie!e';
+            response = await createVotingProcedure(values);
         } else {
             values.IdUpdate = idUpdate;
-            response = await updateVoting(values);
-            message = ' Głosowanie zapisane pomyślnie!';
+            response = await updateVotingProcedure(values);
         }
         if (response.succeed) {
             Navigate(PATHS.Votes);
-            showSnackbar(message, 'success');
+            showSnackbar(response.message || '', 'success');
         } else {
-            showSnackbar('Wystąpił nieoczekiwany błąd', 'error');
+            showSnackbar(
+                response.errorMessage || 'Wystąpił nieoczekiwany błąd',
+                'error'
+            );
         }
         if (response.errorMessage) {
             setErrorMessage(response.errorMessage);
@@ -116,14 +127,14 @@ const CreateVoting = () => {
                     message={
                         'Proszę czekać, trwa ' +
                         (idUpdate == 0 ? 'dodawanie ' : 'aktulizacja ') +
-                        'głosowania'
+                        'procedury głosowania'
                     }
                 />
             ) : (
                 <Formik
                     initialValues={initialValues}
                     validationSchema={validationSchema}
-                    onSubmit={(values: CreateVotingState) =>
+                    onSubmit={(values: CreateVotingProcedureState) =>
                         handleSubmit(values)
                     }
                     enableReinitialize
@@ -132,19 +143,19 @@ const CreateVoting = () => {
                         return (
                             <div className="form-container">
                                 <Form>
-                                    <h1 className="createVoting-header">
+                                    <h1 className="createVotingProcedure-header">
                                         {idUpdate == 0
-                                            ? 'Stwórz głosowanie'
-                                            : 'Edytuj głosowannie'}
+                                            ? 'Stwórz procedurę głosowania'
+                                            : 'Edytuj procedurę głosowania'}
                                     </h1>
                                     <div className="input-div">
-                                        <div className="VotingType">
-                                            <label htmlFor="VotingType">
-                                                Typ wyborów:
+                                        <div className="VotingProcedureType">
+                                            <label htmlFor="VotingProcedureType">
+                                                Typ:
                                             </label>
                                             <Field
                                                 type="text"
-                                                name="VotingType"
+                                                name="Type"
                                                 className="input-text"
                                                 as="select"
                                                 disabled={idUpdate != 0}
@@ -157,57 +168,55 @@ const CreateVoting = () => {
                                                     Wybierz opcję
                                                 </option>
                                                 <option value="1">
-                                                    Prezydenckie (większość
-                                                    absolutna)
+                                                    Wybory Prezydenckie
                                                 </option>
-                                                <option value="80">
-                                                    Sejmowe (większość
-                                                    zwykła/absolutna)
+                                                <option value="2">
+                                                    Posiedzenie sejmu
                                                 </option>
                                             </Field>
                                             <ErrorMessage
-                                                name="VotingType"
+                                                name="Type"
                                                 component="div"
                                                 className="error-message"
                                             />
                                         </div>
-                                        <div className="VotingTitle">
-                                            <label htmlFor="VotingTitle">
+                                        <div className="VotingProcedureTitle">
+                                            <label htmlFor="VotingProcedureTitle">
                                                 Tytuł:
                                             </label>
                                             <Field
                                                 type="text"
-                                                name="VotingTitle"
+                                                name="Title"
                                                 className="input-text"
                                             />
                                             <ErrorMessage
-                                                name="VotingTitle"
+                                                name="Title"
                                                 component="div"
                                                 className="error-message"
                                             />
                                         </div>
-                                        <div className="VotingDescription">
-                                            <label htmlFor="VotingDescription">
+                                        <div className="VotingProcedureDescription">
+                                            <label htmlFor="VotingProcedureDescription">
                                                 Opis:
                                             </label>
                                             <Field
-                                                name="VotingDescription"
+                                                name="Description"
                                                 className="input-text textarea"
                                                 as="textarea"
                                             />
                                             <ErrorMessage
-                                                name="VotingDescription"
+                                                name="Description"
                                                 component="div"
                                                 className="error-message"
                                             />
                                         </div>
-                                        <div className="VotingMgmtPerson">
-                                            <label htmlFor="VotingMgmtPerson">
+                                        <div className="VotingProcedureMgmtPerson">
+                                            <label htmlFor="VotingProcedureMgmtPerson">
                                                 Osoba zarządzająca:
                                             </label>
                                             <Field
                                                 type="text"
-                                                name="VotingMgmtPerson"
+                                                name="MgmtPerson"
                                                 className="input-text"
                                                 as="select"
                                             >
@@ -236,7 +245,7 @@ const CreateVoting = () => {
                                                     : null}
                                             </Field>
                                             <ErrorMessage
-                                                name="VotingMgmtPerson"
+                                                name="MgmtPerson"
                                                 component="div"
                                                 className="error-message"
                                             />
@@ -247,7 +256,7 @@ const CreateVoting = () => {
                                                 {errorMessage}
                                             </div>
                                         )}
-                                        <div className="createVoting-buttons-div">
+                                        <div className="createVotingProcedure-buttons-div">
                                             <Button
                                                 text="Wstecz"
                                                 className="btn1 registerButton"
@@ -276,4 +285,4 @@ const CreateVoting = () => {
     );
 };
 
-export default CreateVoting;
+export default CreateVotingProcedure;

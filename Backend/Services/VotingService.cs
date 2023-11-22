@@ -33,32 +33,36 @@ namespace Votereum.Services
     {
         private readonly VotereumContext _context;
         private readonly IConfiguration _configuration;
+        private readonly IErrorService _errorService;
 
-        public VotingService(VotereumContext context, IConfiguration configuration)
+        public VotingService(VotereumContext context, IConfiguration configuration, IErrorService errorService)
         {
             _context = context;
             _configuration = configuration;
+            _errorService = errorService;
         }
-        public VotingData GetVoting(int VotingId)
+        public VotingProcedureResponse GetVoting(int VotingId)
         {
-            VotingData response;
+            VotingProcedureResponse response;
             var vote = _context.Votings.Include(v => v.Type).FirstOrDefault(vote => vote.Id == VotingId);
-            if (vote != null)
+            if (vote == null)
             {
-                response = new VotingData
-                {
-                    Id = vote.Id,
-                    Name = vote.Name,
-                    Description = vote.Description,
-                    TypeID = vote.TypeID,
-                    TypeName = vote.Type.Name,
-                    StartDate = vote.StartDate,
-                    StatusId = vote.CheckStatus(),
-                    ManagerId = vote.ManagerID,
-                    EndDate = vote.EndDate,
-                };
+                return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono głosowania", 404);
             }
-            else return null;
+            if(vote.Type== null)
+            {
+                return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono typu głosowania", 404);
+            }
+
+            response = new VotingProcedureResponse
+            {
+                Id = vote.Id,
+                Name = vote.Name,
+                Description = vote.Description,
+                TypeID = vote.TypeID,
+                ManagerId = vote.ManagerID,
+            };
+
             return response;
         }
 
@@ -74,9 +78,7 @@ namespace Votereum.Services
 
             if (!detectActiveVoting)
             {
-                response.Message = "Brak aktywnego głosowania";
-                response.errorCode = 404;
-                return response;
+                return _errorService.GetErrorResponse<VotingsResponse>("Brak aktywnego głosowania", 404);
             }
 
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
@@ -87,15 +89,12 @@ namespace Votereum.Services
 
             if (user == null)
             {
-                response.Message = "Użytkownik nie istnieje";
-                response.errorCode = 404;
-                return response;
+                return _errorService.GetErrorResponse<VotingsResponse>("Użytkownik nie istnieje", 404);
             }
             if (vote != null)
             {
                 object[] _input = new object[0];
-                //foreach (var vote in VotingsData)
-                //{
+
                 var results = await getAllResults.CallDeserializingToObjectAsync<VotingResultsDto>(account.Address, null, null, new object[] { vote.Id });
                 var sum = results.Votes.Sum();
                 var newVote = new VotingData
@@ -139,9 +138,7 @@ namespace Votereum.Services
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             if (user == null)
             {
-                response.Message = "Użytkownik nie istnieje";
-                response.errorCode = 404;
-                return response;
+                return _errorService.GetErrorResponse<VotingsResponse>("Użytkownik nie istnieje", 404);
             }
 
             var Votings = _context.Votings.Include(v => v.Type).Where(u => u.ManagerID == UserId).ToList();
@@ -172,7 +169,7 @@ namespace Votereum.Services
             var account = new Account(_configuration["Contract:privateKey"]);
             return account;
         }
-        public async Task<BasicResponse> InsertVoting(string Name, string Description, int TypeId, int UserManageID)
+        public async Task<BasicResponse> InsertVoting(string Name, string Description, int TypeId, int ManagerID)
         {
             BasicResponse response = new BasicResponse();
             var createVoting = GetFunction("addVoting");
@@ -187,9 +184,7 @@ namespace Votereum.Services
             DateTime EndDate = Date.AddMonths(3).AddHours(23).AddMinutes(59).AddSeconds(59);
             if (StartDate > EndDate)
             {
-                response.Message = "Data rozpoczęcia nie może być poźniejsza niż zakończenia";
-                response.errorCode = 400;
-                return response;
+                return _errorService.GetErrorResponse<BasicResponse>("Data rozpoczęcia nie może być późniejsza niż zakończenia", 400);
             }
             var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
 
@@ -199,38 +194,40 @@ namespace Votereum.Services
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
 
                 //_context.Votings.Add(new Voting { Id = _context.Votings.Count()+1, Name = Name, Description = Description, TypeID = TypeId, ManagerID = UserManageID, StartDate = StartDate, EndDate = EndDate });
-                _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeID = TypeId, ManagerID = UserManageID, StartDate = StartDate, EndDate = EndDate });
+                _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeID = TypeId, ManagerID = ManagerID, StartDate = StartDate, EndDate = EndDate });
                 _context.SaveChanges();
-                response.Message = "Głosowanie zostało dodane";
+                response.Message = "Głosowanie utworzone pomyślnie!";
                 List<string> can = new List<string> { "KAMIŃSKI Paweł", "KONOPKO Sylwia", "WIŚNIEWSKI Robert", "ZAWADZKA Magdalena" };
 
                 //await AddCandidates(can);
                 //await OpenVote();
-
             }
-            else response.Message = "Dodawanie głosowania zakończone błędem";
-
-
+            else
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Dodawanie głosowania zakończone błędem", 400);
+            }
             return response;
 
         }
-        public BasicResponse UpdateVoting(int UpdateVoteID, string Name, string Description, int UserManageID)
+        public BasicResponse UpdateVoting(int UpdateVoteID, string Name, string Description, int ManagerID)
         {
             BasicResponse response = new BasicResponse();
             var Vote = _context.Votings.FirstOrDefault(v => v.Id == UpdateVoteID);
             //if (StartDate > EndDate)
             //{
-            //    response.Message = "Data rozpoczęcia nie może być późniejsza niż zakończenia";
-            //    response.errorCode = 400;
-            //    return response;
+            //    return _errorService.GetErrorResponse<BasicResponse>("Data rozpoczęcia nie może być późniejsza niż zakończenia", 400);
             //}
+            if (Vote == null)
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono głosowania", 404);
+            }
             Vote.Name = Name;
             Vote.Description = Description;
-            Vote.ManagerID = UserManageID;
+            Vote.ManagerID = ManagerID;
             //Vote.StartDate = StartDate;
             //Vote.EndDate = EndDate;
             _context.SaveChanges();
-            response.Message = "Głosowanie zostało zmodyfikowane";
+            response.Message = "Głosowanie zapisane pomyślnie!";
             return response;
 
         }
@@ -243,36 +240,31 @@ namespace Votereum.Services
             var account = GetAccount();
             if (user == null)
             {
-                response.Message = "Użytkownik nie istnieje";
-                response.errorCode = 404;
-                return response;
+                return _errorService.GetErrorResponse<BasicResponse>("Użytkownik nie istnieje", 404);
             }
             if (vote == null)
             {
-                response.Message = "Głosowanie nie istnieje";
-                response.errorCode = 404;
-                return response;
+                return _errorService.GetErrorResponse<BasicResponse>("Głosowanie nie istnieje", 404);
             }
             if (user.RoleId != 3 && (vote.TypeID == 2 || vote.TypeID == 3))
             {
-                response.Message = "Nie masz uprawnień do oddania głosu w tym głosowaniu";
-                response.errorCode = 400;
-                return response;
+                return _errorService.GetErrorResponse<BasicResponse>("Nie masz uprawnień do oddania głosu w tym głosowaniu", 400);
             }
             if (_context.VoteUsers.Any(vu => vu.UserID == UserId && vu.VoteID == vote.Id))
             {
-                response.Message = "Głos został już oddany";
-                response.errorCode = 400;
-                return response;
+                return _errorService.GetErrorResponse<BasicResponse>("Głos został już oddany", 400);
             }
-            //var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { CandidateNumber });
-            //if (transaction.Status.Value == new HexBigInteger(1))
-            //{
-            //    response.Message = "Zagłosowano pomyślnie";
-            //}
-            _context.VoteUsers.Add(new VoteUser { UserID = UserId, VoteID = VoteId });
-            _context.SaveChangesAsync();
-            response.Message = "Głos oddany";
+            var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { CandidateNumber });
+            if (transaction.Status.Value == new HexBigInteger(1))
+            {
+                response.Message = "Zagłosowano pomyślnie";
+                _context.VoteUsers.Add(new VoteUser { UserID = UserId, VoteID = VoteId });
+                _context.SaveChangesAsync();
+            }
+            else
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas głosowania", 400);
+            }
             return response;
         }
 
@@ -294,12 +286,14 @@ namespace Votereum.Services
             var addCandidatesToState = await addCandidatesFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { Candidates });
 
             if (addCandidatesToState.Status.Value == new HexBigInteger(1))
+            {
                 response.Message = "Kandydaci dodani pomyślnie";
+            }
             else
             {
-                response.Message = "Wystąpił błąd podczas dodawania kandydatów";
-                response.errorCode = 400;
+                return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas dodawania kandydatów", 400);
             }
+
             return response;
         }
 
@@ -318,6 +312,11 @@ namespace Votereum.Services
             response.votings = new List<VotingData>();
 
             var Votings = _context.Votings.Include(v => v.Type).Where(u => u.TypeID == VotingType).ToList();
+            if (Votings.Count == 0)
+            {
+                return _errorService.GetErrorResponse<VotingsResponse>("Nie znaleziono głosowania", 404);
+            }
+
             foreach (var vote in Votings)
             {
                 response.votings.Add(new VotingData
@@ -331,25 +330,6 @@ namespace Votereum.Services
                     StatusId = vote.CheckStatus(),
                     ManagerId = vote.ManagerID,
                     EndDate = vote.EndDate,
-                });
-            }
-            return response;
-        }
-
-        public async Task<SessionsResponse> GetSessions()
-        {
-            SessionsResponse response = new SessionsResponse();
-            response.sessions = new List<SessionData>();
-            var Sessions = _context.Sessions.ToList();
-            foreach (var session in Sessions)
-            {
-                response.sessions.Add(new SessionData
-                {
-                    Id = session.Id,
-                    Name = session.Name,
-                    Description = session.Description,
-                    StatusId = session.Status,
-                    DateTime = session.DateTime,
                 });
             }
             return response;

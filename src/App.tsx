@@ -8,7 +8,7 @@ import { Route, Routes } from 'react-router-dom';
 import ProtectedRoutes from './Components/ProtectedRoutes';
 import Register from './Pages/Register/Register';
 import Login from './Pages/Login/Login';
-import CreateVoting from './Pages/CreateVoting/CreateVoting';
+import CreateVoting from './Pages/CreateVoting/CreateVotingProcedure';
 import UserList from './Pages/UsersList/UsersList';
 import useUserStore from './Zustand/useStore';
 import UserHome from './Pages/UserHome/UserHome';
@@ -74,8 +74,12 @@ function App() {
                         <Route path={PATHS.Register} element={<Register />} />
                         <Route element={<ProtectedRoutes />}>
                             <Route
-                                path={PATHS.CreateVoting}
-                                element={<CreateVoting />}
+                                path={PATHS.CreateVotingProcedure}
+                                element={<CreateVoting typeId={0} />}
+                            />
+                            <Route
+                                path={PATHS.UpdateVoting + ':votingProcedureId'}
+                                element={<CreateVoting typeId={1} />}
                             />
                             <Route
                                 path={PATHS.DisplayManagerVotingsList}
@@ -86,8 +90,10 @@ function App() {
                                 element={<AddCandidates />}
                             />
                             <Route
-                                path={PATHS.UpdateVoting + ':votingId'}
-                                element={<CreateVoting />}
+                                path={
+                                    PATHS.UpdateSession + ':votingProcedureId'
+                                }
+                                element={<CreateVoting typeId={2} />}
                             />
                             <Route
                                 path={PATHS.Manage}

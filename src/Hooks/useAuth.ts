@@ -15,7 +15,6 @@ const useAuth = () => {
     const navigate = useNavigate();
     const formData = new FormData();
     const { login, logout } = useUserStore();
-    //const { showSnackbar } = useSnackbar();
     const Login = async (data: ILogin): Promise<IServerResponse> => {
         try {
             for (const prop in data) {
@@ -25,6 +24,7 @@ const useAuth = () => {
             const response = await axiosAuth.post(ENDPOINTS.Login, formData);
             //console.log(response);
             const accessToken = response.data.accessToken;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const decodedToken: any = jwtDecode(accessToken);
             //console.log(decodedToken);
             const expiresInUnixTimestamp = decodedToken.exp;
@@ -84,7 +84,7 @@ const useAuth = () => {
         localStorage.removeItem(LOCALSTORAGE.accessToken);
         localStorage.removeItem(LOCALSTORAGE.expirationToken);
         logout();
-        // /showSnackbar('Zostałeś wylogowany', 'error');
+
         if (onLogin) {
             navigate(PATHS.Login);
         } else {

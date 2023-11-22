@@ -1,7 +1,14 @@
-.createVoting-header {
+.createVotingProcedure-header {
     text-align: center;
     font-size: 2.2rem;
     font-weight: 700;
+    /* max-width: 80%; */
+    /* margin: 0 auto; */
+    /* margin-left: 5vh;
+    margin-right: 5vh; */
+    margin: 5vw;
+    margin-top: 3vh;
+    margin-bottom: 3vh;
 }
 .error-message {
     color: red;
@@ -17,7 +24,7 @@
     background-color: #8445eb;
 }
 
-.createVoting-buttons-div {
+.createVotingProcedure-buttons-div {
     display: flex;
     justify-content: flex-end;
     gap: 0.1em;

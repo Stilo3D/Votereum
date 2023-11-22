@@ -163,6 +163,7 @@ export const Register = () => {
                                     link={PATHS.Login}
                                 />
                                 <Button
+                                    type="submit"
                                     fontWeight={100}
                                     text="Zarejestruj się"
                                     className="btn1 submitButton"

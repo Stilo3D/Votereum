@@ -28,11 +28,13 @@ namespace Votereum.Services
     {
         private readonly VotereumContext _context;
         private readonly IConfiguration _configuration;
+        private readonly IErrorService _errorService;
 
-        public UserService(VotereumContext context, IConfiguration configuration)
+        public UserService(VotereumContext context, IConfiguration configuration, IErrorService errorService)
         {
             _context = context;
             _configuration = configuration;
+            _errorService = errorService;
         }
 
         public async Task<UsersResponse> GetUsers()
@@ -40,6 +42,10 @@ namespace Votereum.Services
             var users = await _context.Users.ToListAsync();
             UsersResponse result = new UsersResponse();
             result.users = new List<UserData>();
+            if(users.Count == 0)
+            {
+                return _errorService.GetErrorResponse<UsersResponse>("Nie znaleziono żadnego użytkownika", 404);
+            }
             foreach (var user in users)
             {
                 result.users.Add(new UserData
@@ -60,9 +66,11 @@ namespace Votereum.Services
             var user = await _context.Users.Include(r => r.Role).FirstOrDefaultAsync(u => u.Id == UserId);
             if (user == null)
             {
-                result.errorCode = 404;
-                result.Message = "Nie znaleziono użytkownika";
-                return result;
+                return _errorService.GetErrorResponse<UserResponse>("Nie znaleziono użytkownika", 404);
+            }
+            if(user.Role == null)
+            {
+                return _errorService.GetErrorResponse<UserResponse>("Nie znaleziono roli użytkownika", 404);
             }
             result.user = new UserData
             {
@@ -82,11 +90,9 @@ namespace Votereum.Services
             ManagersResponse result = new ManagersResponse();
             result.users = new List<UserData>();
 
-            if (users.Count < 1)
+            if (users.Count == 0)
             {
-                result.errorCode = 404;
-                result.Message = "Nie znaleziono żadnego użytkownika zarządzajacego";
-                return result;
+                return _errorService.GetErrorResponse<ManagersResponse>("Nie znaleziono żadnego użytkownika zarządzajacego", 404);
             }
 
             foreach (var user in users)
@@ -115,11 +121,9 @@ namespace Votereum.Services
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize);
 
-            if (envoys.Count < 1)
+            if (envoys.Count == 0)
             {
-                result.errorCode = 404;
-                result.Message = "Nie znaleziono żadnego Posła";
-                return result;
+                return _errorService.GetErrorResponse<EnvoysResponse>("Nie znaleziono żadnego Posła", 404);
             }
 
             foreach (var envoy in paginatedEnvoys)
@@ -144,6 +148,11 @@ namespace Votereum.Services
             result.users = new List<UserData>();
 
             var users = _context.Users.AsEnumerable();
+            if(users.Count() == 0)
+            {
+                return _errorService.GetErrorResponse<UsersResponse>("Nie znaleziono żadnego użytkownika", 404);
+            }
+
             var searchTerms = searchQuery.Split(' ');
 
             foreach (var term in searchTerms)
@@ -157,8 +166,11 @@ namespace Votereum.Services
             }
 
             int startIndex = (pageNumber - 1) * pageSize;
-            var filtredUsers = users.Skip(startIndex).Take(pageSize).ToList();
-            foreach (var user in filtredUsers)
+            var paginatedUsers = users
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize);
+            //var filtredUsers = users.Skip(startIndex).Take(pageSize).ToList();
+            foreach (var user in paginatedUsers)
             {
                 var pesel = user.Pesel;
                 string lastDigits = pesel.Substring(pesel.Length - 3);
@@ -180,6 +192,12 @@ namespace Votereum.Services
         public async Task<RolesResponse> GetRoles()
         {
             var roles = await _context.Roles.ToListAsync();
+
+            if(roles.Count == 0)
+            {
+                return _errorService.GetErrorResponse<RolesResponse>("Nie znaleziono żadnej roli", 404);
+            }
+
             RolesResponse result = new RolesResponse();
             result.roles = new List<RoleData>();
             foreach (var role in roles)
@@ -203,25 +221,19 @@ namespace Votereum.Services
             var userDB = await _context.Users.Include(r => r.Role).FirstOrDefaultAsync(u => u.Pesel.Equals(user.Pesel));
             if (userDB == null)
             {
-                result.errorCode = 401;
-                result.Message = "Błędny pesel lub hasło";
-                return result;
+                return _errorService.GetErrorResponse<AuthResponse>("Błędny pesel lub hasło", 401);
             }
-            if (userDB.IsVerified == false)
-            {
-                result.errorCode = 401;
-                result.Message = "Konto jest nieaktywne";
-                return result;
-            }
-
             var passwordValid = hasher.VerifyHashedPassword(null, userDB.Password, user.Password) == PasswordVerificationResult.Success;
 
             if (!passwordValid)
             {
-                result.errorCode = 401;
-                result.Message = "Błędny pesel lub hasło";
-                return result;
+                return _errorService.GetErrorResponse<AuthResponse>("Błędny pesel lub hasło", 401);
             }
+            if (userDB.IsVerified == false)
+            {
+                return _errorService.GetErrorResponse<AuthResponse>("Konto jest nieaktywne", 401);
+            }
+
             var key = Encoding.ASCII.GetBytes(_configuration["JWT:SecretKey"]);
             var tokenHandler = new JwtSecurityTokenHandler();
 
@@ -254,31 +266,29 @@ namespace Votereum.Services
 
             if (UserExists(user.Pesel))
             {
-                result.errorCode = 409;
-                result.Message = "Użytkownik o podanym PESELU istnieje";
-                return result;
+                return _errorService.GetErrorResponse<UserResponse>("Użytkownik o podanym PESELU istnieje", 409);
             }
 
             if (!user.ValidatePesel())
             {
-                result.errorCode = 400;
-                result.Message = "Niepoprawny numer PESEL";
-                return result;
+                return _errorService.GetErrorResponse<UserResponse>("Niepoprawny numer PESEL", 400);
             }
 
             if (!user.ValidateID())
             {
-                result.errorCode = 400;
-                result.Message = "Niepoprawny numer dowodu";
-                return result;
+                return _errorService.GetErrorResponse<UserResponse>("Niepoprawny numer dowodu", 400);
             }
 
             user.IsVerified = true;
-            user.Role = _context.Roles.FirstOrDefault(r => r.RoleName.Equals("User"));
+            user.Role = _context.Roles.FirstOrDefault(r => r.Id == 4);
+            if(user.Role == null)
+            {
+                   return _errorService.GetErrorResponse<UserResponse>("Nie znaleziono roli", 404);
+            }
 
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
-            var newUser = _context.Users.FirstOrDefault(p => p.Pesel.Equals(user.Pesel));
+
             result.user = new UserData
             {
                 Id = user.Id,
@@ -286,7 +296,7 @@ namespace Votereum.Services
                 Surname = user.Surname,
                 Pesel = user.Pesel,
                 RoleId = user.RoleId,
-                RoleName = _context.Roles.FirstOrDefault(r => r.Id == user.RoleId).RoleName
+                RoleName = user.Role.RoleName
             };
             result.Message = "Register successful";
             return result;
@@ -295,18 +305,14 @@ namespace Votereum.Services
         public BasicResponse SetUserRole(int userID, int roleID)
         {
             BasicResponse result = new BasicResponse();
-            var user = _context.Users.FirstOrDefault(user => user.Id == userID);
+            var user = _context.Users.Include(u => u.Role).FirstOrDefault(user => user.Id == userID);
             if (user == null)
             {
-                result.Message = "Nie znaleziono użytkownika";
-                result.errorCode = 400;
-                return result;
+                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono użytkownika", 404);
             }
             if (_context.Roles.FirstOrDefault(role => role.Id == roleID) == null)
             {
-                result.Message = "Nie znaleziono roli";
-                result.errorCode = 400;
-                return result;
+                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono roli", 404);
             }
             user.RoleId = roleID;
             _context.SaveChanges();
