@@ -1,4 +1,4 @@
-interface IVotingsList_Manager {
+interface IVotingsList_Presidential {
     id: number;
     name: string;
     description: string;
@@ -8,4 +8,4 @@ interface IVotingsList_Manager {
     statusId: number;
 }
 
-export default IVotingsList_Manager;
+export default IVotingsList_Presidential;

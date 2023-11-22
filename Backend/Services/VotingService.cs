@@ -143,6 +143,7 @@ namespace Votereum.Services
                 response.errorCode = 404;
                 return response;
             }
+
             var Votings = _context.Votings.Include(v => v.Type).Where(u => u.ManagerID == UserId).ToList();
             foreach (var vote in Votings)
             {
@@ -336,7 +337,7 @@ namespace Votereum.Services
                     Id = session.Id,
                     Name = session.Name,
                     Description = session.Description,
-                    Status = session.Status,
+                    StatusId = session.Status,
                     DateTime = session.DateTime,
                 });
             }

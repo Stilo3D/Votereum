@@ -14,16 +14,16 @@ import Paper from '@mui/material/Paper';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { PATHS } from '../../utils/consts';
 import { useNavigate } from 'react-router-dom';
-import IVotingsList_Manager from '../../Models/responses/IVotingsList_Manager';
+import IVotingsList_Presidential from '../../Models/responses/IVotingsList_Presidential';
 
 const VotingsList_Manager = () => {
     const { getManagerVotings } = useData();
     const darkTheme = createTheme({ palette: { mode: 'dark' } });
-    const [data, setData] = useState<IVotingsList_Manager[]>([]);
+    const [data, setData] = useState<IVotingsList_Presidential[]>([]);
     const navigate = useNavigate();
 
-    function sortByDate(votings: IVotingsList_Manager[]) {
-        votings.sort((a: IVotingsList_Manager, b: IVotingsList_Manager) => {
+    function sortByDate(votings: IVotingsList_Presidential[]) {
+        votings.sort((a: IVotingsList_Presidential, b: IVotingsList_Presidential) => {
             return +new Date(a.endDate) - +new Date(b.endDate); //+ changes date to number
         });
         return votings;
@@ -41,7 +41,7 @@ const VotingsList_Manager = () => {
             const response = await getManagerVotings();
             const data = JSON.stringify(response.data);
             const allData = JSON.parse(data);
-            const votingsData: IVotingsList_Manager[] = allData.votings;
+            const votingsData: IVotingsList_Presidential[] = allData.votings;
             setData(sortByDate(votingsData));
         };
         getManagerVotingsList();
