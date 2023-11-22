@@ -14,7 +14,7 @@ import useUserStore from '../Zustand/useStore';
 const useAuth = () => {
     const navigate = useNavigate();
     const formData = new FormData();
-    const { login, logout, isLogged } = useUserStore();
+    const { login, logout } = useUserStore();
     //const { showSnackbar } = useSnackbar();
     const Login = async (data: ILogin): Promise<IServerResponse> => {
         try {
