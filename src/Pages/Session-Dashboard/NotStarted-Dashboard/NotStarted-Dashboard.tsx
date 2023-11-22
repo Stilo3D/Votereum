@@ -40,9 +40,14 @@ const NotStartedDashboard = (session: ISessionData) => {
         navigate(PATHS.EditParliamentVoting + session.id + '/' + id);
     };
     const changeStatusClick = async () => {
-        const response = await setSessionStatus(session.id, null);
-        if (response.succeed) {
-            navigate(0);
+        const result = window.confirm(
+            'Czy na pewno chcesz chcesz rozpocząć posiedzenie sejmu?'
+        );
+        if (result) {
+            const response = await setSessionStatus(session.id, null);
+            if (response.succeed) {
+                navigate(0);
+            }
         }
     };
     return (
