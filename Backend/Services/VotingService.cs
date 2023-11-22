@@ -49,7 +49,7 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono głosowania", 404);
             }
-            if(vote.Type== null)
+            if (vote.Type == null)
             {
                 return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono typu głosowania", 404);
             }
@@ -121,12 +121,8 @@ namespace Votereum.Services
                 };
                 response.votings.Add(newVote);
             }
-            else
-            {
-                response.Message = "Brak głosowań w bazie danych";
-                response.errorCode = 404;
-                return response;
-            }
+            else return _errorService.GetErrorResponse<VotingsResponse>("Brak głosowań w bazie danych", 404);
+
             //}
             return response;
         }
@@ -277,22 +273,16 @@ namespace Votereum.Services
 
             var latestVotingId = await latestVotingIdFun.CallAsync<int>(account.Address, null, null, new object[0]);
             var foundVoting = _context.Votings.FirstOrDefault(voting => voting.Id == latestVotingId);
-            
+
             if (!(foundVoting?.ManagerID == UserId))
-            {
-                response.Message = "Brak uprawnień do dodawania kandydatów";
-                response.errorCode = 401;
-            }
+                return _errorService.GetErrorResponse<BasicResponse>("Brak uprawnień do dodawania kandydatów", 401);
+
             var addCandidatesToState = await addCandidatesFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { Candidates });
 
             if (addCandidatesToState.Status.Value == new HexBigInteger(1))
-            {
                 response.Message = "Kandydaci dodani pomyślnie";
-            }
             else
-            {
                 return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas dodawania kandydatów", 400);
-            }
 
             return response;
         }
