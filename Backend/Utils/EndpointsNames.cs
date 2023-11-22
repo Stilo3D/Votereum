@@ -30,5 +30,6 @@
         public const string GetSessionVotings = "GetSessionVotings";
         public const string InsertSessionVoting = "InsertSessionVoting";
         public const string UpdateSessionVoting = "UpdateSessionVoting";
+        public const string SetSessionStatus = "SetSessionStatus";
     }
 }

@@ -107,11 +107,46 @@ const useSessions = () => {
             };
         }
     };
+
+    const setSessionStatus = async (
+        sessionId: number,
+        statusId: number | null
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(
+                ENDPOINTS.SetSessionStatus,
+                {
+                    SessionId: sessionId,
+                    StatusId: statusId,
+                },
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            const rawData = await response.data.message;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
     return {
         getSessions,
         getSession,
         getSessionVoting,
         getSessionVotings,
+        setSessionStatus,
     };
 };
 

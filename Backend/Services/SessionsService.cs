@@ -275,7 +275,7 @@ namespace Votereum.Services
             }
 
             var voting = _context.ParlamentVotings.FirstOrDefault(pv => pv.Id == UpdateVotingID);
-            if(voting == null)
+            if (voting == null)
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono głosowania", 404);
             }
@@ -294,6 +294,36 @@ namespace Votereum.Services
             _context.SaveChanges();
             response.Message = "Głosowanie zapisane pomyślnie!";
             return response;
+        }
+
+        public BasicResponse ChangeStatus(int SessionId, int? StatusId)
+        {
+            BasicResponse response = new BasicResponse();
+            SessionStatuses status = null;
+            var session = _context.Sessions.Include(s => s.Status).FirstOrDefault(s => s.Id == SessionId);
+            if (session == null)
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
+            }
+            if (StatusId != null)
+            {
+                status = _context.SessionStatuses.FirstOrDefault(ss => ss.Id == StatusId);
+                if (status == null)
+                {
+                    return _errorService.GetErrorResponse<BasicResponse>("Podano nieprawidłowy status", 404);
+                }
+            }
+            int newStatusId = status != null ? status.Id : ++session.StatusId;
+            var newStatus = _context.SessionStatuses.FirstOrDefault(ss => ss.Id == newStatusId);
+            if (newStatus == null)
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Nowy status jest nieprawidłowy", 404);
+            }
+            session.StatusId = newStatusId;
+            _context.SaveChanges();
+            response.Message = "Status został zmieniony";
+            return response;
+
         }
     }
 }

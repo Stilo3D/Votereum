@@ -14,7 +14,7 @@
 .session-votings-tile {
     background-color: #000000;
     width: 40%;
-    min-height: 70vh;
+    /* min-height: 70vh; */
     display: flex;
     flex-direction: column;
     position: relative;
@@ -25,4 +25,11 @@
 
 .votings-content {
     flex: 1;
+}
+
+.button-session-submit{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 3vh;
 }

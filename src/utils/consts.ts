@@ -60,6 +60,7 @@ export const ENDPOINTS = {
     GetSessionVotings: '/Sessions/GetSessionVotings',
     CreateSessionVoting: '/Sessions/InsertSessionVoting',
     UpdateSessionVoting: '/Sessions/UpdateSessionVoting',
+    SetSessionStatus: '/Sessions/SetSessionStatus',
 };
 
 export const LOCALSTORAGE = {

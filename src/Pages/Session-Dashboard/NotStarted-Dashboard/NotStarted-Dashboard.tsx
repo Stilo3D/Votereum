@@ -18,7 +18,7 @@ const NotStartedDashboard = (session: ISessionData) => {
     );
     // eslint-disable-next-line no-unused-vars
     const { setVote } = useStore();
-    const { getSessionVotings } = useSessions();
+    const { getSessionVotings, setSessionStatus } = useSessions();
     useEffect(() => {
         const getSessionVotingsData = async () => {
             const response = await getSessionVotings(session.id);
@@ -39,9 +39,15 @@ const NotStartedDashboard = (session: ISessionData) => {
         }
         navigate(PATHS.EditParliamentVoting + session.id + '/' + id);
     };
+    const changeStatusClick = async () => {
+        const response = await setSessionStatus(session.id, null);
+        if (response.succeed) {
+            navigate(0);
+        }
+    };
     return (
         <div className="not-started-container">
-            <div className="create-voting-container">
+            <div className="create-session-voting-container">
                 <Button
                     text="Dodaj Głosowanie"
                     link={PATHS.AddParliamentVoting + session.id}
@@ -96,6 +102,14 @@ const NotStartedDashboard = (session: ISessionData) => {
                         </Box>
                     </div>
                 </div>
+            </div>
+            <div className="button-session-submit">
+                <Button
+                    type="button"
+                    text="Zatwierdź posiedzenie"
+                    onClick={() => changeStatusClick()}
+                    className="btn"
+                ></Button>
             </div>
         </div>
     );

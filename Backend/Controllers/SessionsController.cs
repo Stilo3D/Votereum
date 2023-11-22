@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Ocsp;
 using Votereum.Data;
 using Votereum.Models.Requests;
 using Votereum.Models.Responses;
@@ -134,6 +135,26 @@ namespace Votereum.Controllers
             try
             {
                 response = _sessionService.UpdateSessionVoting(req.UpdateId, req.SessionId, req.TypeID, req.Order, req.Name, req.Description);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.SetSessionStatus)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<BasicResponse> SetStatus(SetSessionStatusReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                response = _sessionService.ChangeStatus(req.SessionId, req.StatusId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
