@@ -178,7 +178,10 @@ namespace Votereum.Services
             var createVoting = GetFunction("addVoting");
             var getVotingId = GetFunction("getLatestVotingId");
             var account = GetAccount();
+
+            //clear state
             var CLEARSMARTCONTRACTSTATE = await GetFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
+            //end clear state
             DateTime Date = DateTime.Now.Date;
             DateTime StartDate = Date.AddMonths(3);
             DateTime EndDate = Date.AddMonths(3).AddHours(23).AddMinutes(59).AddSeconds(59);

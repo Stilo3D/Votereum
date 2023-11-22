@@ -8,12 +8,15 @@ import AddCandidateDialog from '../../Components/AddCandidateDialog/AddCanddiate
 import { useSnackbar } from '../../Hooks/useSnackbar';
 import useVotings from '../../Hooks/useVotings';
 import { PATHS } from '../../utils/consts';
+import useStore from '../../Zustand/useStore';
+import Loader from '../../Hooks/Loader';
 
 const AddCandidates = () => {
     const navigate = useNavigate();
     const { addCandidates } = useVotings();
     const [candidates, setCandidates] = useState<string[]>([]);
     const [openDialog, setOpenDialog] = useState(false);
+    const { isLoading, setIsLoading } = useStore();
     const showSnackbar = useSnackbar();
 
     const handleOpenDialog = () => {
@@ -35,81 +38,95 @@ const AddCandidates = () => {
     };
 
     const handleSubmit = async () => {
-        const response = await addCandidates(candidates);
-        if (response.succeed) {
-            showSnackbar('Kandydaci dodani pomyślnie', 'success');
-            navigate(PATHS.DisplayManagerVotingsList);
-        } else {
-            showSnackbar(response.errorMessage || 'Wystąpił błąd', 'error');
-        }
+        if (candidates.length > 1) {
+            setIsLoading(true);
+            const response = await addCandidates(candidates);
+            if (response.succeed) {
+                showSnackbar('Kandydaci dodani pomyślnie', 'success');
+                navigate(PATHS.DisplayManagerVotingsList);
+            } else
+                showSnackbar(response.errorMessage || 'Wystąpił błąd', 'error');
+        } else showSnackbar('Dodaj przynajmniej dwóch kandydatów', 'error');
+
+        setIsLoading(false);
     };
 
     return (
         <div>
-            <Formik
-                initialValues={{ Candidates: [''] }}
-                onSubmit={() => {
-                    handleSubmit();
-                }}
-            >
-                <div className="form-container">
-                    <Form>
-                        <h1 className="createVoting-header">
-                            Dodaj kandydatów
-                        </h1>
-                        <div className="input-div">
-                            {candidates.map((candidate, index) => (
-                                <div key={index} className="VotingType">
-                                    <label htmlFor={`Candidates[${index}]`}>
-                                        Kandydat {index + 1}:
-                                    </label>
-                                    <Field
-                                        type="text"
-                                        value={candidate}
-                                        name={`Candidates[${index}]`}
-                                        className="input-text"
-                                        disabled
-                                    />
-                                    {index >= 0 && (
-                                        <DeleteCandidate
-                                            indexOfCandy={index}
-                                            onRemoveClick={
-                                                handleRemoveCandidate
-                                            }
+            {isLoading ? (
+                <Loader
+                    message={
+                        'Proszę czekać, trwa dodawanie kandydatów do głosowania'
+                    }
+                />
+            ) : (
+                <Formik
+                    initialValues={{ Candidates: [''] }}
+                    onSubmit={() => {
+                        handleSubmit();
+                    }}
+                >
+                    <div className="form-container">
+                        <Form>
+                            <h1 className="createVoting-header">
+                                Dodaj kandydatów
+                            </h1>
+                            <div className="input-div">
+                                {candidates.map((candidate, index) => (
+                                    <div key={index} className="VotingType">
+                                        <label htmlFor={`Candidates[${index}]`}>
+                                            Kandydat {index + 1}:
+                                        </label>
+                                        <Field
+                                            type="text"
+                                            value={candidate}
+                                            name={`Candidates[${index}]`}
+                                            className="input-text"
+                                            disabled
                                         />
-                                    )}
+                                        {index >= 0 && (
+                                            <DeleteCandidate
+                                                indexOfCandy={index}
+                                                onRemoveClick={
+                                                    handleRemoveCandidate
+                                                }
+                                            />
+                                        )}
+                                    </div>
+                                ))}
+                                <div className="createVoting-div-addCandidate">
+                                    <a
+                                        className="createVoting-link-addCandidate"
+                                        onClick={handleOpenDialog}
+                                    >
+                                        Dodaj
+                                    </a>
+                                    <AddCandidateDialog
+                                        open={openDialog}
+                                        onClose={handleCloseDialog}
+                                        onAddCandidate={handleAddCandidate}
+                                    />
                                 </div>
-                            ))}
-                            <div className="createVoting-div-addCandidate">
-                                <a
-                                    className="createVoting-link-addCandidate"
-                                    onClick={handleOpenDialog}
-                                >
-                                    Dodaj
-                                </a>
-                                <AddCandidateDialog
-                                    open={openDialog}
-                                    onClose={handleCloseDialog}
-                                    onAddCandidate={handleAddCandidate}
-                                />
+                                <div className="createVoting-buttons-div">
+                                    <Button
+                                        type="button"
+                                        text="Wstecz"
+                                        className="btn1 registerButton"
+                                        onClick={() => navigate(-1)}
+                                        fontWeight={100}
+                                    />
+                                    <Button
+                                        type="submit"
+                                        text="Stwórz"
+                                        className="btn1 submitButton"
+                                        fontWeight={100}
+                                    />
+                                </div>
                             </div>
-                            <div className="createVoting-buttons-div">
-                                <Button
-                                    text="Wstecz"
-                                    className="btn1 registerButton"
-                                    onClick={() => navigate(-1)}
-                                    fontWeight={100}
-                                />
-                                <Button
-                                    text="Stwórz"
-                                    className="btn1 submitButton"
-                                    fontWeight={100}
-                                />
-                            </div>
-                        </div>
-                    </Form>
-                </div>
-            </Formik>
+                        </Form>
+                    </div>
+                </Formik>
+            )}
         </div>
     );
 };

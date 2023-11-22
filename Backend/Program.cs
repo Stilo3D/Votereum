@@ -152,8 +152,8 @@ using (var scope = app.Services.CreateScope())
             List<Voting> votes = new List<Voting>
             {
                 new Voting{Id=2 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2020 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2020,10,10,7,0,0), EndDate=new DateTime(2020,10,10,21,00,00)},
-                new Voting{Id=3 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2015 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2015,10,10,7,0,0), EndDate=new DateTime(2015,10,10,21,00,00)},
-                new Voting{Id=4 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2010 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=2, StartDate=new DateTime(2010,10,20,7,0,0), EndDate=new DateTime(2010,10,20,21,00,00)},
+                new Voting{Id=3 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2015 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=4, StartDate=new DateTime(2015,10,10,7,0,0), EndDate=new DateTime(2015,10,10,21,00,00)},
+                new Voting{Id=4 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2010 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeID=1, ManagerID=4, StartDate=new DateTime(2010,10,20,7,0,0), EndDate=new DateTime(2010,10,20,21,00,00)},
                 new Voting{Id=5 ,Name="Głosowanie nr 1 Posiedzenie nr 1", Description="Zatwierdzenie wyrzucenia czarnka", TypeID=2, ManagerID=3, StartDate=new DateTime(2023,10,25,15,0,0), EndDate=new DateTime(2023,10,25,15,5,0), SessionId=1},
                 new Voting{Id=6 ,Name="Głosowanie nr 2 Posiedzenie nr 1", Description="Zatwierdzenie nowego podatku od �ycia w Polsce", TypeID=3, ManagerID=3, StartDate=new DateTime(2023,10,25,15,30,0), EndDate=new DateTime(2023,10,25,15,35,0), SessionId=1}
             };

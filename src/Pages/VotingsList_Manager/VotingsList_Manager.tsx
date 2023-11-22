@@ -1,7 +1,4 @@
-/* eslint-disable no-unused-vars */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useEffect, useState } from 'react';
-import * as React from 'react';
 import './VotingsList_Manager.css';
 import useData from '../../Hooks/useData';
 import Table from '@mui/material/Table';
@@ -19,18 +16,29 @@ import IVotingsList_Presidential from '../../Models/responses/IVotingsList_Presi
 const VotingsList_Manager = () => {
     const { getManagerVotings } = useData();
     const darkTheme = createTheme({ palette: { mode: 'dark' } });
-    const [data, setData] = useState<IVotingsList_Presidential[]>([]);
+    const [votings, setVotings] = useState<IVotingsList_Presidential[]>([]);
     const navigate = useNavigate();
 
     function sortByDate(votings: IVotingsList_Presidential[]) {
-        votings.sort((a: IVotingsList_Presidential, b: IVotingsList_Presidential) => {
-            return +new Date(a.endDate) - +new Date(b.endDate); //+ changes date to number
-        });
+        votings.sort(
+            (a: IVotingsList_Presidential, b: IVotingsList_Presidential) => {
+                return +new Date(a.endDate) - +new Date(b.endDate); //+ changes date to number
+            }
+        );
+        return votings;
+    }
+
+    function sortByStatus(votings: IVotingsList_Presidential[]) {
+        votings.sort(
+            (a: IVotingsList_Presidential, b: IVotingsList_Presidential) => {
+                return a.statusId - b.statusId; //+ changes date to number
+            }
+        );
         return votings;
     }
 
     const openVoting = (votingId: number) => {
-        const selectedVoting = data.find((item) => item.id == votingId);
+        const selectedVoting = votings.find((item) => item.id == votingId);
         selectedVoting?.statusId == 0
             ? navigate(PATHS.AddCandidates + votingId)
             : navigate(PATHS.UpdateVoting + votingId);
@@ -42,7 +50,7 @@ const VotingsList_Manager = () => {
             const data = JSON.stringify(response.data);
             const allData = JSON.parse(data);
             const votingsData: IVotingsList_Presidential[] = allData.votings;
-            setData(sortByDate(votingsData));
+            setVotings(sortByStatus(sortByDate(votingsData)));
         };
         getManagerVotingsList();
     }, []);
@@ -72,7 +80,7 @@ const VotingsList_Manager = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {data?.map((voting) => (
+                            {votings?.map((voting) => (
                                 <TableRow
                                     key={voting.id}
                                     className="singleRow"
@@ -108,10 +116,9 @@ const VotingsList_Manager = () => {
                                             width: '10%',
                                         }}
                                     >
-                                        {/* {voting.EndDate.toString().replace(
-                                            'T',
-                                            ' '
-                                        )} */}
+                                        {voting.endDate
+                                            .toString()
+                                            .replace('T', ' ')}
                                     </TableCell>
                                 </TableRow>
                             ))}

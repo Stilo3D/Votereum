@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import Button from '../../Components/Button/Button';
 import { useEffect, useState } from 'react';
 import { ErrorMessage, Field, Form, Formik } from 'formik';
@@ -40,7 +39,6 @@ const CreateVoting = () => {
     const [idUpdate, setIdUpdate] = useState(0);
     // const [actualVote, setActualVote] = useState<IVotingData>();
     const params = useParams<{ votingId: string }>();
-    // eslint-disable-next-line no-unused-vars
     const [initialValues, setInitialValues] = useState({
         VotingTitle: '',
         VotingType: 0,
@@ -63,13 +61,11 @@ const CreateVoting = () => {
                             VotingMgmtPerson: vote?.managerId,
                         });
                     }
-                    //setActualVote(vote);
                     setVote(vote);
                 }
             }
         };
         if (params.votingId != null && params.votingId != undefined) {
-            // if (vote != null) setActualVote(vote);
             setIdUpdate(parseInt(params.votingId));
             getOneVoting();
         } else {
@@ -77,10 +73,8 @@ const CreateVoting = () => {
         }
     }, []);
 
-    // eslint-disable-next-line no-unused-vars
     const handleSubmit = async (values: CreateVotingState) => {
         setIsLoading(true);
-        // eslint-disable-next-line no-unused-vars
         let message;
         let response;
         if (idUpdate == 0) {
@@ -261,6 +255,7 @@ const CreateVoting = () => {
                                                 fontWeight={100}
                                             />
                                             <Button
+                                                type="submit"
                                                 text={
                                                     idUpdate == 0
                                                         ? 'Stwórz'

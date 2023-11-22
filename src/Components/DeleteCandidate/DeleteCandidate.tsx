@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { useFormikContext } from 'formik';
 import './DeleteCandidate.css';
 
@@ -11,7 +10,7 @@ type DeleteCandidateProps = {
 const DeleteCandidate: React.FC<DeleteCandidateProps> = ({
     indexOfCandy,
     onRemoveClick,
-}) => {
+}: DeleteCandidateProps) => {
     const { setFieldValue } = useFormikContext();
 
     const display = () => {
