@@ -11,7 +11,7 @@ namespace Votereum.Services.Interfaces
         VotingsResponse GetManagerUserVotings(int UserId);
         Task<BasicResponse> InsertVoting(string Name, string Description, int TypeId, int UserManageID);
         BasicResponse UpdateVoting(int UpdateVoteID, string Name, string Description, int UserManageID);
-        Task<BasicResponse> AddCandidates(string[] candidates);
+        Task<BasicResponse> AddCandidates(string[] Candidates, int UserId);
         Task<BasicResponse> Vote(int VoteId, int UserId, int CandidateNumber);
         Task<VotingsResponse> GetVotingsByType(int VotingType);
         Task<SessionsResponse> GetSessions();

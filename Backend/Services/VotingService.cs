@@ -276,17 +276,25 @@ namespace Votereum.Services
             return response;
         }
 
-        public async Task<BasicResponse> AddCandidates(string[] candidates)
+        public async Task<BasicResponse> AddCandidates(string[] Candidates, int UserId)
         {
             BasicResponse response = new BasicResponse();
-            var addCandidates = GetFunction("addCandidates");
+            var addCandidatesFun = GetFunction("addCandidates");
+            var latestVotingIdFun = GetFunction("getLatestVotingId");
             var account = GetAccount();
-            var addCandidatesToState = await addCandidates.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { candidates });
+
+            var latestVotingId = await latestVotingIdFun.CallAsync<int>(account.Address, null, null, new object[0]);
+            var foundVoting = _context.Votings.FirstOrDefault(voting => voting.Id == latestVotingId);
+            
+            if (!(foundVoting?.ManagerID == UserId))
+            {
+                response.Message = "Brak uprawnień do dodawania kandydatów";
+                response.errorCode = 401;
+            }
+            var addCandidatesToState = await addCandidatesFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { Candidates });
 
             if (addCandidatesToState.Status.Value == new HexBigInteger(1))
-            {
                 response.Message = "Kandydaci dodani pomyślnie";
-            }
             else
             {
                 response.Message = "Wystąpił błąd podczas dodawania kandydatów";

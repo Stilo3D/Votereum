@@ -126,10 +126,20 @@ const useVotings = () => {
 
     const addCandidates = async (data: string[]): Promise<IServerResponse> => {
         try {
+            userToState();
+            let userId = user?.id;
+            if (userId == undefined || userId == null) {
+                const token = localStorage.getItem(LOCALSTORAGE.accessToken);
+                if (token) {
+                    const decodedToken: any = jwtDecode(token);
+                    userId = decodedToken.sub;
+                }
+            }
             await axiosAuth.post(
                 ENDPOINTS.AddCandidates,
                 {
                     candidatesList: data,
+                    userId: userId,
                 },
                 {
                     headers: {
