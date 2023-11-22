@@ -62,7 +62,7 @@ const Votes = () => {
 
     return (
         <div className="votings-view-container">
-            <div className="create-session-voting-container">
+            <div className="create-voting-container">
                 <Button
                     text="Stwórz"
                     link={PATHS.CreateVotingProcedure}
@@ -179,12 +179,12 @@ const Votes = () => {
                                                     }
                                                 />
                                                 {sessionsParliament[index]
-                                                    ?.statusId < 1 ? (
+                                                    ?.statusId == 1 ? (
                                                     <Tile
                                                         // className="activeTile"
                                                         text="Aktywne"
                                                         color="Green"
-                                                        fontSize="1em"
+                                                        fontSize="0.7em"
                                                     />
                                                 ) : null}
                                             </ListItemButton>
