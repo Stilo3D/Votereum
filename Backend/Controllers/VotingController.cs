@@ -174,7 +174,7 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpPost("AddCandidates")]
+        [HttpPost(EndpointsNames.AddCandidates)]
         [Authorize(Roles = RoleAccessRights.Manager)]
         public async Task<ActionResult<BasicResponse>> AddCandidates(AddCandidatesReq updateCandidates)
         {

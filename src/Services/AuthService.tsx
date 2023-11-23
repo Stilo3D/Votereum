@@ -18,6 +18,7 @@ const AuthService = () => {
             const expirationTime = new Date(tokenExpiration).getTime();
 
             if (currentTime >= expirationTime) {
+                console.log('Token wygasł.');
                 // showSnackbar('Zostałeś wylogowany', 'error');
                 Logout(true);
                 //window.location.href = PATHS.Home;

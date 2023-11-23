@@ -19,24 +19,6 @@ const VotingsList_Manager = () => {
     const [votings, setVotings] = useState<IVotingsList_Presidential[]>([]);
     const navigate = useNavigate();
 
-    function sortByDate(votings: IVotingsList_Presidential[]) {
-        votings.sort(
-            (a: IVotingsList_Presidential, b: IVotingsList_Presidential) => {
-                return +new Date(a.endDate) - +new Date(b.endDate); //+ changes date to number
-            }
-        );
-        return votings;
-    }
-
-    function sortByStatus(votings: IVotingsList_Presidential[]) {
-        votings.sort(
-            (a: IVotingsList_Presidential, b: IVotingsList_Presidential) => {
-                return a.statusId - b.statusId; //+ changes date to number
-            }
-        );
-        return votings;
-    }
-
     const openVoting = (votingId: number) => {
         const selectedVoting = votings.find((item) => item.id == votingId);
         selectedVoting?.statusId == 0
@@ -50,7 +32,7 @@ const VotingsList_Manager = () => {
             const data = JSON.stringify(response.data);
             const allData = JSON.parse(data);
             const votingsData: IVotingsList_Presidential[] = allData.votings;
-            setVotings(sortByStatus(sortByDate(votingsData)));
+            setVotings(votingsData);
         };
         getManagerVotingsList();
     }, []);
