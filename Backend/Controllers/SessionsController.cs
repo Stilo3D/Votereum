@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.ApplicationInsights.Extensibility.Implementation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Org.BouncyCastle.Ocsp;
+using System.Security.Claims;
 using Votereum.Data;
 using Votereum.Models.Requests;
 using Votereum.Models.Responses;
@@ -55,7 +57,8 @@ namespace Votereum.Controllers
             SessionResponse response;
             try
             {
-                response = _sessionService.GetSession(SessionId);
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.GetSession(userId, SessionId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -74,7 +77,8 @@ namespace Votereum.Controllers
             SessionVotingsResponse response;
             try
             {
-                response = _sessionService.GetSessionVotings(SessionId);
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.GetSessionVotings(userId, SessionId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -94,7 +98,8 @@ namespace Votereum.Controllers
             SessionVotingResponse response;
             try
             {
-                response = _sessionService.GetSessionVoting(VotingId);
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.GetSessionVoting(userId, VotingId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -109,12 +114,13 @@ namespace Votereum.Controllers
 
         [HttpPost(EndpointsNames.InsertSessionVoting)]
         [Authorize(Roles = RoleAccessRights.Manager)]
-        public async Task<ActionResult<BasicResponse>> InsertParliamentVoting([FromBody] ParliamentVotingInsertReq req)
+        public async Task<ActionResult<BasicResponse>> InsertSessionVoting([FromBody] ParliamentVotingInsertReq req)
         {
             BasicResponse response;
             try
             {
-                response = await _sessionService.InsertSessionVoting(req.SessionId, req.TypeID, req.Order, req.Name, req.Description);
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = await _sessionService.InsertSessionVoting(userId,req.SessionId, req.TypeID, req.Order, req.Name, req.Description);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -134,7 +140,8 @@ namespace Votereum.Controllers
             BasicResponse response;
             try
             {
-                response = _sessionService.UpdateSessionVoting(req.UpdateId, req.SessionId, req.TypeID, req.Order, req.Name, req.Description);
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.UpdateSessionVoting(userId, req.UpdateId, req.SessionId, req.TypeID, req.Order, req.Name, req.Description);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -154,7 +161,8 @@ namespace Votereum.Controllers
             BasicResponse response;
             try
             {
-                response = _sessionService.ChangeStatus(req.SessionId, req.StatusId);
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId: 0;
+                response = _sessionService.ChangeStatus(userId, req.SessionId, req.StatusId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

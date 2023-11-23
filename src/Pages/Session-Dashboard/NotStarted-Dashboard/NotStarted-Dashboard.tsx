@@ -7,7 +7,6 @@ import { FixedSizeList } from 'react-window';
 import { ISessionVotingsData } from '../../../Models/responses/ISessionVotingsData';
 import useSessions from '../../../Hooks/useSessions';
 import './NotStarted-Dashboard.css';
-import useStore from '../../../Zustand/useStore';
 import { useNavigate } from 'react-router-dom';
 
 // eslint-disable-next-line no-unused-vars
@@ -16,8 +15,6 @@ const NotStartedDashboard = (session: ISessionData) => {
     const [sessionVotings, setSessionVotings] = useState<ISessionVotingsData[]>(
         []
     );
-    // eslint-disable-next-line no-unused-vars
-    const { setVote } = useStore();
     const { getSessionVotings, setSessionStatus } = useSessions();
     useEffect(() => {
         const getSessionVotingsData = async () => {
@@ -52,59 +49,120 @@ const NotStartedDashboard = (session: ISessionData) => {
     };
     return (
         <div className="not-started-container">
-            <div className="create-session-voting-container">
-                <Button
-                    text="Dodaj Głosowanie"
-                    link={PATHS.AddParliamentVoting + session.id}
-                    className="btn"
-                />
+            <div className="creating-button-container">
+                <div className="create-schedule-point-container">
+                    <Button
+                        text="Dodaj punkt harmonogramu"
+                        // link={PATHS.AddParliamentVoting + session.id}
+                        className="btn"
+                    />
+                </div>
+                <div className="create-session-voting-container">
+                    <Button
+                        text="Dodaj Głosowanie"
+                        link={PATHS.AddParliamentVoting + session.id}
+                        className="btn"
+                    />
+                </div>
             </div>
-            <div className="session-votings-tile">
-                <div className="votings-content">
-                    <h2>Lista głosowań na posiedzeniu:</h2>
-                    <div className="session-votings-data-container">
-                        <Box
-                            sx={{
-                                width: '100%',
-                                height: 400,
-                                display: 'flex',
-                                justifyContent: 'center',
-                                bgcolor: 'background.paper',
-                            }}
-                        >
-                            <FixedSizeList
-                                height={400}
-                                width={'100%'}
-                                itemSize={70}
-                                itemCount={sessionVotings.length}
-                                overscanCount={5}
+            <div className="full-notstarted-dashboard">
+                <div className="session-schedule-tile">
+                    <div className="votings-content">
+                        <h2>Harmonogram obrad:</h2>
+                        <div className="session-votings-data-container">
+                            <Box
+                                sx={{
+                                    width: '100%',
+                                    height: 400,
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    bgcolor: 'background.paper',
+                                }}
                             >
-                                {({ index, style }) => (
-                                    <ListItem
-                                        style={style}
-                                        key={index}
-                                        onClick={() =>
-                                            selectVoting(
-                                                sessionVotings[index]?.id
-                                            )
-                                        }
-                                        component="div"
-                                        disablePadding
-                                    >
-                                        <ListItemButton>
-                                            <ListItemText
-                                                primary={
-                                                    sessionVotings[index]
-                                                        ?.order +
-                                                    '. ' +
-                                                    sessionVotings[index]?.name
-                                                }
-                                            />
-                                        </ListItemButton>
-                                    </ListItem>
-                                )}
-                            </FixedSizeList>
-                        </Box>
+                                {/* <FixedSizeList
+                                    height={400}
+                                    width={'100%'}
+                                    itemSize={70}
+                                    itemCount={sessionVotings.length}
+                                    overscanCount={5}
+                                >
+                                    {({ index, style }) => (
+                                        <ListItem
+                                            style={style}
+                                            key={index}
+                                            // onClick={() =>
+                                            //     selectVoting(
+                                            //         sessionVotings[index]?.id
+                                            //     )
+                                            // }
+                                            component="div"
+                                            disablePadding
+                                        >
+                                            <ListItemButton>
+                                                <ListItemText
+                                                // primary={
+                                                //     sessionVotings[index]
+                                                //         ?.order +
+                                                //     '. ' +
+                                                //     sessionVotings[index]?.name
+                                                // }
+                                                />
+                                            </ListItemButton>
+                                        </ListItem>
+                                    )}
+                                </FixedSizeList> */}
+                            </Box>
+                        </div>
+                    </div>
+                </div>
+                <div className="session-votings-tile">
+                    <div className="votings-content">
+                        <h2>Lista głosowań na posiedzeniu:</h2>
+                        <div className="session-votings-data-container">
+                            <Box
+                                sx={{
+                                    width: '100%',
+                                    height: 400,
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    bgcolor: 'background.paper',
+                                }}
+                            >
+                                <FixedSizeList
+                                    height={400}
+                                    width={'100%'}
+                                    itemSize={70}
+                                    itemCount={sessionVotings.length}
+                                    overscanCount={5}
+                                >
+                                    {({ index, style }) => (
+                                        <ListItem
+                                            style={style}
+                                            key={index}
+                                            onClick={() =>
+                                                selectVoting(
+                                                    sessionVotings[index]?.id
+                                                )
+                                            }
+                                            component="div"
+                                            disablePadding
+                                        >
+                                            <ListItemButton>
+                                                <ListItemText
+                                                    primary={
+                                                        sessionVotings[index]
+                                                            ?.order +
+                                                        '. ' +
+                                                        sessionVotings[index]
+                                                            ?.name
+                                                    }
+                                                />
+                                            </ListItemButton>
+                                        </ListItem>
+                                    )}
+                                </FixedSizeList>
+                            </Box>
+                        </div>
                     </div>
                 </div>
             </div>

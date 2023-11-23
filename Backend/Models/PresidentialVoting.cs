@@ -9,7 +9,7 @@ namespace Votereum.Models
         [Column(Order = 4)]
         public DateTime? StartDate { get; set; }
         [Required]
-        public int ManagerID { get; set; }
+        public int ManagerId { get; set; }
 
         public int CheckStatus()
         {

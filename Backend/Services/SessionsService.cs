@@ -21,13 +21,19 @@ namespace Votereum.Services
             _errorService = errorService;
         }
 
-        public SessionResponse GetSession(int SessionId)
+        public SessionResponse GetSession(int UserId, int SessionId)
         {
             SessionResponse response;
             var session = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).FirstOrDefault(session => session.Id == SessionId);
             if (session == null)
             {
                 return _errorService.GetErrorResponse<SessionResponse>("Nie znaleziono posiedzenia", 404);
+            }
+            if (session.ManagerId != UserId)
+            {
+                var user = _context.Users.Include(u => u.Role).FirstOrDefault(u => u.Id == UserId);
+                if (user.Role.Id != 1)
+                    return _errorService.GetErrorResponse<SessionResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
             }
             if (session.Status == null)
             {
@@ -86,13 +92,19 @@ namespace Votereum.Services
             return response;
         }
 
-        public VotingProcedureResponse GetSessionForEdit(int SessionId)
+        public VotingProcedureResponse GetSessionForEdit(int UserId, int SessionId)
         {
             VotingProcedureResponse response;
             var session = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).FirstOrDefault(session => session.Id == SessionId);
             if (session == null)
             {
                 return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono posiedzenia", 404);
+            }
+            if (session.ManagerId != UserId)
+            {
+                var user = _context.Users.Include(u => u.Role).FirstOrDefault(u => u.Id == UserId);
+                if (user.Role.Id != 1)
+                    return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
             }
             if (session.Status == null)
             {
@@ -144,7 +156,7 @@ namespace Votereum.Services
             }
         }
 
-        public BasicResponse UpdateSession(int UpdateVoteID, string Name, string Description, int ManagerID)
+        public BasicResponse UpdateSession(int UserId, int UpdateVoteID, string Name, string Description, int ManagerID)
         {
             BasicResponse response = new();
             try
@@ -158,6 +170,12 @@ namespace Votereum.Services
                 if (session == null)
                 {
                     return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
+                }
+                if (session.ManagerId != UserId)
+                {
+                    var user = _context.Users.Include(u => u.Role).FirstOrDefault(u => u.Id == UserId);
+                    if (user.Role.Id != 1)
+                        return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
                 }
                 session.Name = Name;
                 session.Description = Description;
@@ -173,12 +191,16 @@ namespace Votereum.Services
             }
         }
 
-        public SessionVotingsResponse GetSessionVotings(int SessionId)
+        public SessionVotingsResponse GetSessionVotings(int UserId, int SessionId)
         {
             var session = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).FirstOrDefault(session => session.Id == SessionId);
             if (session == null)
             {
                 return _errorService.GetErrorResponse<SessionVotingsResponse>("Nie znaleziono posiedzenia", 404);
+            }
+            if (session.ManagerId != UserId)
+            {
+                return _errorService.GetErrorResponse<SessionVotingsResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
             }
             if (session.Status == null)
             {
@@ -211,10 +233,22 @@ namespace Votereum.Services
             return response;
         }
 
-        public SessionVotingResponse GetSessionVoting(int VotingId)
+        public SessionVotingResponse GetSessionVoting(int UserId, int VotingId)
         {
             SessionVotingResponse response = new();
             var voting = _context.ParlamentVotings.Include(v => v.Type).FirstOrDefault(vote => vote.Id == VotingId);
+            var session = _context.Sessions.FirstOrDefault(s => s.Id == voting.SessionId);
+            if (session != null)
+            {
+                if (session.ManagerId != UserId)
+                {
+                    return _errorService.GetErrorResponse<SessionVotingResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
+                }
+            }
+            else
+            {
+                return _errorService.GetErrorResponse<SessionVotingResponse>("Nie znaleziono posiedzenia", 404);
+            }
             if (voting == null)
             {
                 return _errorService.GetErrorResponse<SessionVotingResponse>("Nie znaleziono głosowania", 404);
@@ -235,7 +269,7 @@ namespace Votereum.Services
             return response;
         }
 
-        public async Task<BasicResponse> InsertSessionVoting(int SessionId, int TypeID, int Order, string Name, string Description)
+        public async Task<BasicResponse> InsertSessionVoting(int UserId, int SessionId, int TypeID, int Order, string Name, string Description)
         {
             BasicResponse response = new BasicResponse();
             var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
@@ -243,6 +277,10 @@ namespace Votereum.Services
             if (session == null)
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
+            }
+            if (session.ManagerId != UserId)
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
             }
             if (type == null)
             {
@@ -265,13 +303,17 @@ namespace Votereum.Services
             response.Message = " Dodano głosowanie pomyślnie!";
             return response;
         }
-        public BasicResponse UpdateSessionVoting(int UpdateVotingID, int SessionId, int TypeID, int Order, string Name, string Description)
+        public BasicResponse UpdateSessionVoting(int UserId, int UpdateVotingID, int SessionId, int TypeID, int Order, string Name, string Description)
         {
             BasicResponse response = new BasicResponse();
             var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
             if (session == null)
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
+            }
+            if (session.ManagerId != UserId)
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
             }
 
             var voting = _context.ParlamentVotings.FirstOrDefault(pv => pv.Id == UpdateVotingID);
@@ -296,7 +338,7 @@ namespace Votereum.Services
             return response;
         }
 
-        public BasicResponse ChangeStatus(int SessionId, int? StatusId)
+        public BasicResponse ChangeStatus(int UserId, int SessionId, int? StatusId)
         {
             BasicResponse response = new BasicResponse();
             SessionStatuses status = null;
@@ -304,6 +346,10 @@ namespace Votereum.Services
             if (session == null)
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
+            }
+            if (session.ManagerId != UserId)
+            {
+                return _errorService.GetErrorResponse<SessionResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
             }
             if (StatusId != null)
             {

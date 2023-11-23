@@ -69,7 +69,7 @@ const Votes = () => {
                     className="btn"
                 />
             </div>
-            <div className="all-session-votings-container">
+            <div className="all-votings-container">
                 <div className="presidential-votings-tile">
                     <div className="votings-content">
                         <h2>Lista wybrów prezydenckich:</h2>

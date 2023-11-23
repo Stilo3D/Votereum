@@ -4,6 +4,7 @@
 //         ? `${url.protocol}//${url.hostname}:44300/api`
 //         : `${url.origin}/api`;
 export const API_URL = 'https://localhost:44300/api';
+// export const API_URL = 'https://192.168.1.5:44300/api';
 
 export const TITLE = 'Votereum';
 
