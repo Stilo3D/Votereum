@@ -6,7 +6,8 @@ namespace Votereum.Models.Requests
 {
     public class AddCandidatesReq
     {
-        public List<string> CandidatesList { get; set; }
+        public string[] CandidatesList { get; set; }
+        public int UserId { get; set; }
 
     }
 }

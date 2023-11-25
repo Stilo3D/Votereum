@@ -8,5 +8,13 @@ namespace Votereum.Models
     {
         [Required]
         public int ManagerID { get; set; }
+        public VotingStatuses? Status { get; set; }
+    
+        /*
+        0 - Głosowanie stworzone; do konfiguracji; nierozpoczęte
+        1 - Kandydaci dodani do głosowania; nierozpoczęte
+        2 - Aktywne; 
+        3 - zakończone
+         */
     }
 }

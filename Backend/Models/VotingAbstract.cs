@@ -21,14 +21,17 @@ namespace Votereum.Models
         public string Description { get; set; }
         [Required]
         [Column(Order = 3)]
-        public int TypeID { get; set; }
+        public int TypeId { get; set; }
+        [Required]
         [Column(Order = 4)]
-        public DateTime? StartDate { get; set; }
+        public int StatusId { get; set; }
         [Column(Order = 5)]
+        public DateTime? StartDate { get; set; }
+        [Column(Order = 6)]
         public DateTime? EndDate { get; set; }
         public VotingTypes? Type { get; set; }
 
-        public int CheckStatus()
+        public int CheckStatus()    //dopóki nie ma serwisu automatycznego sprawdzania, mamy tą funkcję
         {
             if (StartDate > DateTime.Now)//status nierozpoczęte
             {
@@ -38,7 +41,7 @@ namespace Votereum.Models
             {
                 return 2;
             }
-            else return 1;
+            else return 1; //active??
         }
 
     }

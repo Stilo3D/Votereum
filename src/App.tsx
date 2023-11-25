@@ -19,8 +19,8 @@ import { SnackbarProvider } from './Hooks/useSnackbar';
 import Manage from './Pages/Manage/Manage';
 import Votes from './Pages/VotingsList/VotingsList';
 import AddCandidates from './Pages/AddCandidates/AddCandidates';
-import PresidentialVotingsList from './Pages/PresidentialVotingsList/PresidentialVotingsList';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
+import VotingsList_Manager from './Pages/VotingsList_Manager/VotingsList_Manager';
 
 function App() {
     const { login, setAddress, isLogged, currentAddress, setCurrent } =
@@ -82,11 +82,11 @@ function App() {
                                 element={<CreateVoting typeId={1} />}
                             />
                             <Route
-                                path={PATHS.DisplayPresidentialVotingsList}
-                                element={<PresidentialVotingsList />}
+                                path={PATHS.DisplayManagerVotingsList}
+                                element={<VotingsList_Manager />}
                             />
                             <Route
-                                path={PATHS.AddCandidates}
+                                path={PATHS.AddCandidates + ':votingId'}
                                 element={<AddCandidates />}
                             />
                             <Route
