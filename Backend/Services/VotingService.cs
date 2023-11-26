@@ -26,6 +26,7 @@ using System.Collections.Generic;
 using Votereum.Models.Dtos;
 using Microsoft.AspNetCore.Routing.Matching;
 using System;
+using Microsoft.CodeAnalysis;
 
 namespace Votereum.Services
 {
@@ -133,24 +134,23 @@ namespace Votereum.Services
             response.votings = new List<VotingData>();
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             if (user == null)
-            {
                 return _errorService.GetErrorResponse<VotingsResponse>("Użytkownik nie istnieje", 404);
-            }
 
             var votings = _context.Votings.Include(v => v.Type).Where(u => u.ManagerID == UserId).ToList();
             var orderedVotings = votings.OrderBy(voting => voting.StatusId).ThenByDescending(voting => voting.EndDate);
-            
-            foreach (var vote in orderedVotings)
+
+            foreach (var voting in orderedVotings)
             {
                 response.votings.Add(new VotingData
                 {
-                    Id = vote.Id,
-                    Name = vote.Name,
-                    Description = vote.Description,
-                    TypeId = vote.TypeId,
-                    TypeName = vote.Type.Name,
-                    EndDate = vote.EndDate,
-                    StatusId = vote.CheckStatus(),
+                    Id = voting.Id,
+                    Name = voting.Name,
+                    Description = voting.Description,
+                    TypeId = voting.TypeId,
+                    TypeName = voting.Type.Name,
+                    EndDate = voting.EndDate,
+                    StatusId = voting.StatusId,
+                    StatusName = _context.VotingStatuses.FirstOrDefault(v => v.Id == voting.StatusId)?.Name,
                 });
             }
             return response;
@@ -166,6 +166,15 @@ namespace Votereum.Services
         {
             var account = new Account(_configuration["Contract:privateKey"]);
             return account;
+        }
+        public bool IncrementVotingStatus(int votingId)
+        {
+            var voting = _context.Votings.FirstOrDefault(v => v.Id == votingId);
+
+            if (voting == null) return false;
+            voting.StatusId++;
+            _context.SaveChanges();
+            return true;
         }
         public async Task<BasicResponse> InsertVoting(string Name, string Description, int TypeId, int ManagerID)
         {
@@ -190,8 +199,8 @@ namespace Votereum.Services
             {
                 object[] _input = new object[0];
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
-
                 //_context.Votings.Add(new Voting { Id = _context.Votings.Count()+1, Name = Name, Description = Description, TypeId = TypeId, ManagerID = UserManageID, StartDate = StartDate, EndDate = EndDate });
+                _ = _context.Votings.Remove(_context.Votings.FirstOrDefault(v => v.Id == votingId));
                 _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerID = ManagerID, StartDate = StartDate, EndDate = EndDate });
                 _context.SaveChanges();
                 response.Message = "Głosowanie utworzone pomyślnie!";
@@ -278,10 +287,11 @@ namespace Votereum.Services
 
             if (!(foundVoting?.ManagerID == UserId))
                 return _errorService.GetErrorResponse<BasicResponse>("Brak uprawnień do dodawania kandydatów", 401);
+            if (foundVoting.StatusId != 0) throw new Exception();
 
             var addCandidatesToState = await addCandidatesFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { Candidates });
 
-            if (addCandidatesToState.Status.Value == new HexBigInteger(1))
+            if (IncrementVotingStatus(foundVoting.Id) && addCandidatesToState.Status.Value == new HexBigInteger(1))
                 response.Message = "Kandydaci dodani pomyślnie";
             else
                 return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas dodawania kandydatów", 400);

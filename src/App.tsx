@@ -21,6 +21,7 @@ import Votes from './Pages/VotingsList/VotingsList';
 import AddCandidates from './Pages/AddCandidates/AddCandidates';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import VotingsList_Manager from './Pages/VotingsList_Manager/VotingsList_Manager';
+import FillPresidentialVotingData from './Pages/FillPresidentialVotingData/FillPresidentialVotingData';
 
 function App() {
     const { login, setAddress, isLogged, currentAddress, setCurrent } =
@@ -76,6 +77,10 @@ function App() {
                             <Route
                                 path={PATHS.CreateVotingProcedure}
                                 element={<CreateVoting typeId={0} />}
+                            />
+                            <Route
+                                path={PATHS.FillPresidentialVotingData}
+                                element={<FillPresidentialVotingData />}
                             />
                             <Route
                                 path={PATHS.UpdateVoting + ':votingProcedureId'}

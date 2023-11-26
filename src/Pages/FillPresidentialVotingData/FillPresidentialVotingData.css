@@ -1,0 +1,10 @@
+.react-datepicker,
+.react-datepicker__time-container,
+.react-datepicker__time,
+.react-datepicker__header,
+.react-datepicker__month,
+.react-datepicker__month-container,
+.react-datepicker-time__header,
+.react-datepicker-year-header {
+    background-color: rgba(241, 241, 241, 0.355) !important;
+}
