@@ -1,8 +1,10 @@
 ﻿using Azure;
+using Microsoft.ApplicationInsights.Extensibility.Implementation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Org.BouncyCastle.Ocsp;
+using System.Security.Claims;
 using Votereum.Data;
 using Votereum.Models;
 using Votereum.Models.Requests;
@@ -10,7 +12,6 @@ using Votereum.Models.Responses;
 using Votereum.Models.Responses.Data;
 using Votereum.Services.Interfaces;
 using Votereum.Utils;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Votereum.Controllers
 {
@@ -40,13 +41,14 @@ namespace Votereum.Controllers
             VotingProcedureResponse response;
             try
             {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
                 if (TypeId == 1)
                 {
-                    response = _votingService.GetVoting(VotingId);
+                    response = _votingService.GetVoting(userId,VotingId);
                 }
                 else
                 {
-                    response = _sessionService.GetSession(VotingId);
+                    response = _sessionService.GetSessionForEdit(userId, VotingId);
                 }
                 if (response.ErrorCode != 0)
                 {
@@ -154,13 +156,14 @@ namespace Votereum.Controllers
             BasicResponse response;
             try
             {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
                 if (req.TypeID == 1)
                 {
-                    response = _votingService.UpdateVoting(req.UpdateId, req.Name, req.Description, req.ManagerID);
+                    response = _votingService.UpdateVoting(userId,req.UpdateId, req.Name, req.Description, req.ManagerID);
                 }
                 else
                 {
-                    response = _sessionService.UpdateSession(req.UpdateId, req.Name, req.Description, req.ManagerID);
+                    response = _sessionService.UpdateSession(userId, req.UpdateId, req.Name, req.Description, req.ManagerID);
                 }
                 if (response.ErrorCode != 0)
                 {
@@ -181,7 +184,8 @@ namespace Votereum.Controllers
             BasicResponse response;
             try
             {
-                response = await _votingService.AddCandidates(updateCandidates.CandidatesList, updateCandidates.UserId);
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = await _votingService.AddCandidates(updateCandidates.CandidatesList, userId);
                 
                 if (response.ErrorCode != 0)
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

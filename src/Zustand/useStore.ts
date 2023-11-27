@@ -2,6 +2,7 @@ import { IStore } from './IStore';
 import create from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { IVotingData } from '../Models/responses/IVotingData';
+import { ISessionVotingsData } from '../Models/responses/ISessionVotingsData';
 
 const useStore = create<IStore>()(
     devtools((set) => ({
@@ -16,6 +17,7 @@ const useStore = create<IStore>()(
         login: (userData) => set({ user: userData, isLogged: true }),
         logout: () => set({ user: null, isLogged: false }),
         setVote: (value: IVotingData) => set({ vote: value }),
+        setSessionVote: (value: ISessionVotingsData) => set({ vote: value }),
         setAddress: (value: string) =>
             set((state) => ({
                 currentAddress: value,

@@ -2,12 +2,12 @@ import { IServerResponse } from '../Models/IServerResponse';
 import { AxiosError } from 'axios';
 import axiosAuth from '../Setup/axios/AuthInstance';
 import { ENDPOINTS, LOCALSTORAGE } from '../utils/consts';
-import useUserStore from '../Zustand/useStore';
+import useStore from '../Zustand/useStore';
 import AuthService from '../Services/AuthService';
 import jwtDecode from 'jwt-decode';
 
 const useVotings = () => {
-    const { user } = useUserStore();
+    const { user } = useStore();
     const { userToState } = AuthService();
 
     const getVoting = async (
@@ -63,32 +63,6 @@ const useVotings = () => {
             );
             const rawData = response.data;
 
-            return { succeed: true, data: rawData };
-        } catch (error) {
-            const axiosError = error as AxiosError;
-            return {
-                succeed: false,
-                errorMessage:
-                    axiosError.response !== undefined
-                        ? axiosError.response.data
-                        : 'Wystapił błąd',
-            };
-        }
-    };
-
-    const getSessions = async (): Promise<IServerResponse> => {
-        try {
-            const response = await axiosAuth.get(
-                ENDPOINTS.GetSessionsParliament,
-                {
-                    headers: {
-                        authorization:
-                            'Bearer ' +
-                            localStorage.getItem(LOCALSTORAGE.accessToken),
-                    },
-                }
-            );
-            const rawData = response.data;
             return { succeed: true, data: rawData };
         } catch (error) {
             const axiosError = error as AxiosError;
@@ -171,7 +145,6 @@ const useVotings = () => {
     return {
         getVoting,
         getVotings,
-        getSessions,
         getVotingsByType,
         addCandidates,
     };

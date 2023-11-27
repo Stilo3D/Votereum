@@ -3,6 +3,7 @@ import { AxiosError } from 'axios';
 import axiosAuth from '../Setup/axios/AuthInstance';
 import { ENDPOINTS, LOCALSTORAGE } from '../utils/consts';
 import { ICreateVotingProcedure } from '../Models/requests/ICreateVotingProcedure';
+import { ICreateParliamentVotingState } from '../Models/CreateParliamentVotingState';
 
 const putData = () => {
     const createVotingProcedure = async (
@@ -74,9 +75,83 @@ const putData = () => {
             };
         }
     };
+
+    const createParliamentVoting = async (
+        data: ICreateParliamentVotingState
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(
+                ENDPOINTS.CreateSessionVoting,
+                {
+                    SessionId: data.Session,
+                    TypeID: data.VotingType,
+                    Order: data.Order,
+                    Name: data.Title,
+                    Description: data.Description,
+                },
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            const message = await response.data.message;
+            return { succeed: true, message: message };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
+    const updateParliamentVoting = async (
+        data: ICreateParliamentVotingState
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(
+                ENDPOINTS.UpdateSessionVoting,
+                {
+                    SessionId: data.Session,
+                    TypeID: data.VotingType,
+                    Order: data.Order,
+                    Name: data.Title,
+                    Description: data.Description,
+                    UpdateId: data.IdUpdate,
+                },
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            const message = await response.data.message;
+            return { succeed: true, message: message };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
     return {
         createVotingProcedure,
         updateVotingProcedure,
+        createParliamentVoting,
+        updateParliamentVoting,
     };
 };
 export default putData;

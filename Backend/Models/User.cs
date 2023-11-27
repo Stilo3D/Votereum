@@ -43,11 +43,14 @@ namespace Votereum.Models
         [Required]
         public int RoleId { get; set; }
         public Role? Role { get; set; }
+
+        public string? Position { get; set; }
+        public bool? IsEnvoy { get; set; } = false;
         public User()
         {
 
         }
-        public User(string pesel, string name, string surname, string email, string password, string IDCardNumber, int RoleId, bool IsVerified = false)
+        public User(string pesel, string name, string surname, string password, string IDCardNumber, int RoleId, string? position, bool IsVerified = false, bool isEnvoy = false)
         {
             Pesel = pesel;
             Name = name;
@@ -56,6 +59,8 @@ namespace Votereum.Models
             this.RoleId = RoleId;
             this.IDCardNumber = IDCardNumber;
             this.IsVerified = IsVerified;
+            IsEnvoy = isEnvoy;
+            Position = position;
         }
 
         public string HidePesel()

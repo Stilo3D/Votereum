@@ -54,6 +54,7 @@ namespace Votereum.Services
                     Name = user.Name,
                     Surname = user.Surname,
                     Pesel = user.HidePesel(),
+                    IsEnvoy = user.IsEnvoy,
                     RoleId = user.RoleId
                 });
             }
@@ -80,6 +81,8 @@ namespace Votereum.Services
                 Pesel = user.HidePesel(),
                 RoleId = user.RoleId,
                 RoleName = user.Role.RoleName,
+                Position = user.Position,
+                IsEnvoy = user.IsEnvoy,
             };
             return result;
         }
@@ -102,6 +105,8 @@ namespace Votereum.Services
                     Id = user.Id,
                     Name = user.Name,
                     Surname = user.Surname,
+                    IsEnvoy = user.IsEnvoy,
+                    Position = user.Position,
                 });
             }
             return result;
@@ -112,7 +117,7 @@ namespace Votereum.Services
             int startIndex = (pageNumber - 1) * pageSize;
             var envoys = await _context.Users
                 .Include(r => r.Role)
-                .Where(u => u.RoleId == 3)
+                .Where(u => u.IsEnvoy==true && (u.RoleId == 2 || u.RoleId == 3))
                 .ToListAsync();
             EnvoysResponse result = new();
             result.envoys = new List<UserData>();
@@ -182,7 +187,9 @@ namespace Votereum.Services
                     Name = user.Name,
                     Surname = user.Surname,
                     Pesel = maskedPesel,
-                    RoleId = user.RoleId
+                    RoleId = user.RoleId,
+                    IsEnvoy = user.IsEnvoy,
+                    Position = user.Position,
                 });
             }
             result.allUsersNumber = users.Count();

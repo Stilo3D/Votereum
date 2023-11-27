@@ -1,0 +1,310 @@
+/* eslint-disable no-unused-vars */
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import useStore from '../../Zustand/useStore';
+import useData from '../../Hooks/useData';
+import useVotings from '../../Hooks/useVotings';
+import { useSnackbar } from '../../Hooks/useSnackbar';
+import putData from '../../Hooks/putData';
+import Loader from '../../Hooks/Loader';
+import { ErrorMessage, Field, Form, Formik } from 'formik';
+import Button from '../../Components/Button/Button';
+import * as Yup from 'yup';
+import './AddEditParliamentVoting.css';
+import useSessions from '../../Hooks/useSessions';
+import { ICreateParliamentVotingState } from '../../Models/CreateParliamentVotingState';
+import { PATHS } from '../../utils/consts';
+import { ISessionVotingsData } from '../../Models/responses/ISessionVotingsData';
+
+const validationSchema = Yup.object().shape({
+    Session: Yup.number().required('Musisz wybrać posiedzenie'),
+    VotingType: Yup.number()
+        .required('Pole wymagane')
+        .oneOf([2, 3, 4], 'Typ głosowania musi zostać wybrany'),
+    Order: Yup.number().required('Numer w kolejności jest wymagany'),
+    Title: Yup.string()
+        .min(3, 'Tytuł powinien zawierać przynajmniej trzy litery')
+        .required('Pole wymagane'),
+    Description: Yup.string()
+        .min(10, 'Opis powinien być dłuższy')
+        .required('Pole wymagane'),
+});
+
+const AddEditParliamentVoting = () => {
+    const Navigate = useNavigate();
+    const showSnackbar = useSnackbar();
+    const { createParliamentVoting, updateParliamentVoting } = putData();
+    const { getSessionVoting } = useSessions();
+    const { isLoading, setIsLoading, setSessionVote } = useStore();
+    const [errorMessage, setErrorMessage] = useState('');
+    const [idUpdate, setIdUpdate] = useState(0);
+    const params = useParams<{ sessionId: string; votingId: string }>();
+    const [initialValues, setInitialValues] = useState({
+        Session: params.sessionId || 0,
+        VotingType: 0,
+        Order: 0,
+        Title: '',
+        Description: '',
+    });
+
+    useEffect(() => {
+        const getOneSessionVoting = async () => {
+            if (params.votingId != null && params.votingId != undefined) {
+                const response = await getSessionVoting(
+                    parseInt(params.votingId)
+                );
+                if (response.succeed) {
+                    const data = JSON.stringify(response.data);
+                    const votesData = JSON.parse(data);
+                    const voting: ISessionVotingsData = votesData.session;
+                    if (voting) {
+                        setInitialValues({
+                            Session: voting?.sessionId,
+                            VotingType: voting?.typeID,
+                            Order: voting?.order,
+                            Title: voting?.name,
+                            Description: voting?.description,
+                        });
+                    }
+                    setSessionVote(voting);
+                }
+            }
+        };
+        console.log(params.votingId);
+        if (params.votingId != null && params.votingId != undefined) {
+            setIdUpdate(parseInt(params.votingId));
+            getOneSessionVoting();
+        } else {
+            setIdUpdate(0);
+        }
+    }, []);
+
+    const handleSubmit = async (values: ICreateParliamentVotingState) => {
+        setIsLoading(true);
+        let response;
+        if (idUpdate == 0) {
+            response = await createParliamentVoting(values);
+        } else {
+            values.IdUpdate = idUpdate;
+            // eslint-disable-next-line no-debugger
+            debugger;
+            response = await updateParliamentVoting(values);
+        }
+        if (response.succeed) {
+            Navigate(PATHS.SessionDashboard + params.sessionId);
+            showSnackbar(response.message || '', 'success');
+        } else {
+            showSnackbar(
+                response.errorMessage || 'Wystąpił nieoczekiwany błąd',
+                'error'
+            );
+        }
+        if (response.errorMessage) {
+            setErrorMessage(response.errorMessage);
+        }
+        setIsLoading(false);
+    };
+
+    return (
+        <div>
+            {isLoading ? (
+                <Loader
+                    message={
+                        'Proszę czekać, trwa ' +
+                        (idUpdate == 0 ? 'dodawanie ' : 'aktulizacja ') +
+                        'głosowania'
+                    }
+                />
+            ) : (
+                <Formik
+                    initialValues={initialValues}
+                    validationSchema={validationSchema}
+                    onSubmit={(values: ICreateParliamentVotingState) =>
+                        handleSubmit(values)
+                    }
+                    // onSubmit={(values) => console.log(values)}
+                    enableReinitialize
+                >
+                    {() => {
+                        return (
+                            <div className="form-container">
+                                <Form>
+                                    <h1 className="createParliamentVoting-header">
+                                        {idUpdate == 0
+                                            ? 'Stwórz głosowanie dla posiedzenia sejmowego'
+                                            : 'Edytuj głosowanie dla posiedzenia sejmowego'}
+                                    </h1>
+                                    <div className="input-div">
+                                        <div className="ParliamentVotingCombobox">
+                                            <label htmlFor="Session">
+                                                Posiedzenie:
+                                            </label>
+                                            <Field
+                                                type="number"
+                                                name="Session"
+                                                className="input-text"
+                                                as="select"
+                                                disabled={
+                                                    params.sessionId != null
+                                                        ? true
+                                                        : false
+                                                }
+                                            >
+                                                <option
+                                                    value={0}
+                                                    disabled
+                                                    hidden
+                                                >
+                                                    Wybierz opcję
+                                                </option>
+                                                <option value={1}>
+                                                    1. Posiedzenie Sejmu X
+                                                    Kadencji
+                                                </option>
+                                                <option value={2}>
+                                                    2. Posiedzenie Sejmu X
+                                                    Kadencji
+                                                </option>
+                                                <option value={3}>
+                                                    3. Posiedzenie Sejmu X
+                                                    Kadencji
+                                                </option>
+                                            </Field>
+                                            <ErrorMessage
+                                                name="Session"
+                                                component="div"
+                                                className="error-message"
+                                            />
+                                        </div>
+                                        <div className="ParliamentVotingCombobox">
+                                            <label htmlFor="VotingType">
+                                                Typ:
+                                            </label>
+                                            <Field
+                                                type="number"
+                                                name="VotingType"
+                                                className="input-text"
+                                                as="select"
+                                                disabled={idUpdate != 0}
+                                            >
+                                                <option
+                                                    value={0}
+                                                    disabled
+                                                    hidden
+                                                >
+                                                    Wybierz opcję
+                                                </option>
+                                                <option value={2}>
+                                                    Większość bezwgledna
+                                                </option>
+                                                <option value={3}>
+                                                    Większosć wzgledna
+                                                </option>
+                                                <option value={4}>
+                                                    Głosowanie na liste
+                                                </option>
+                                            </Field>
+                                            <ErrorMessage
+                                                name="VotingType"
+                                                component="div"
+                                                className="error-message"
+                                            />
+                                        </div>
+                                        <div className="ParliamentVotingField">
+                                            <label htmlFor="Order">
+                                                Kolejność:
+                                                {idUpdate == 0 ? (
+                                                    <div className="small-info">
+                                                        W przypadku, gdy numer w
+                                                        kolejności dla
+                                                        posiedzenia istnieje
+                                                        wszystkie kolejne i
+                                                        równy zostana
+                                                        przesunięte o 1
+                                                    </div>
+                                                ) : (
+                                                    <div className="small-info">
+                                                        W przypadku zmiany
+                                                        kolejności, głosowania
+                                                        zamieniają swoją
+                                                        kolejność
+                                                    </div>
+                                                )}
+                                            </label>
+                                            <Field
+                                                type="number"
+                                                name="Order"
+                                                className="input-text"
+                                            />
+                                            <ErrorMessage
+                                                name="Order"
+                                                component="div"
+                                                className="error-message"
+                                            />
+                                        </div>
+                                        <div className="ParliamentVotingField">
+                                            <label htmlFor="Title">
+                                                Tytuł:
+                                            </label>
+                                            <Field
+                                                type="text"
+                                                name="Title"
+                                                className="input-text"
+                                            />
+                                            <ErrorMessage
+                                                name="Title"
+                                                component="div"
+                                                className="error-message"
+                                            />
+                                        </div>
+                                        <div className="ParliamentVotingBigField">
+                                            <label htmlFor="Description">
+                                                Opis:
+                                            </label>
+                                            <Field
+                                                name="Description"
+                                                className="input-text textarea"
+                                                as="textarea"
+                                            />
+                                            <ErrorMessage
+                                                name="Description"
+                                                component="div"
+                                                className="error-message"
+                                            />
+                                        </div>
+
+                                        {errorMessage && (
+                                            <div className="error-message">
+                                                {errorMessage}
+                                            </div>
+                                        )}
+                                        <div className="createParliamentVoting-buttons-div">
+                                            <Button
+                                                text="Wstecz"
+                                                className="btn1 registerButton"
+                                                onClick={() => Navigate(-1)}
+                                                fontWeight={100}
+                                            />
+                                            <Button
+                                                type="submit"
+                                                text={
+                                                    idUpdate == 0
+                                                        ? 'Stwórz'
+                                                        : 'Zapisz'
+                                                }
+                                                className="btn1 submitButton"
+                                                fontWeight={100}
+                                            />
+                                        </div>
+                                    </div>
+                                </Form>
+                            </div>
+                        );
+                    }}
+                </Formik>
+            )}
+        </div>
+    );
+};
+
+export default AddEditParliamentVoting;

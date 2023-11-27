@@ -6,8 +6,10 @@ namespace Votereum.Models
     [Table("Votings")]
     public class Voting:VotingAbstract
     {
+        [Column(Order = 4)]
+        public DateTime? StartDate { get; set; }
         [Required]
-        public int ManagerID { get; set; }
+        public int ManagerId { get; set; }
         public VotingStatuses? Status { get; set; }
     
         /*
