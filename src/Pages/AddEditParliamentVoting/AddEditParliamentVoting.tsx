@@ -2,8 +2,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import useStore from '../../Zustand/useStore';
-import useData from '../../Hooks/useData';
-import useVotings from '../../Hooks/useVotings';
 import { useSnackbar } from '../../Hooks/useSnackbar';
 import putData from '../../Hooks/putData';
 import Loader from '../../Hooks/Loader';
@@ -70,6 +68,7 @@ const AddEditParliamentVoting = () => {
                 }
             }
         };
+        // eslint-disable-next-line no-console
         console.log(params.votingId);
         if (params.votingId != null && params.votingId != undefined) {
             setIdUpdate(parseInt(params.votingId));

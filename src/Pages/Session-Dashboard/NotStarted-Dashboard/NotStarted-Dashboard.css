@@ -1,4 +1,4 @@
-.creating-button-container{
+.creating-button-container {
     display: flex;
     justify-content: space-between;
 }
@@ -13,8 +13,8 @@
     margin-right: 5vw;
     margin-bottom: 5vh;
 }
-.create-schedule-point-container{
-    margin-left:5vw;
+.create-schedule-point-container {
+    margin-left: 5vw;
     margin-right: auto;
     margin-top: 5vh;
     margin-bottom: 5vh;
@@ -38,7 +38,7 @@
     margin-right: 5vw; */
 }
 
-.session-schedule-tile{
+.session-schedule-tile {
     margin-left: 5vw;
     margin-right: auto;
 }
@@ -52,7 +52,7 @@
     flex: 1;
 }
 
-.button-session-submit{
+.button-session-submit {
     display: flex;
     justify-content: center;
     align-items: center;
