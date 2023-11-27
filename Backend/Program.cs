@@ -114,8 +114,9 @@ using (var scope = app.Services.CreateScope())
             List<VotingStatuses> votingStatuses = new List<VotingStatuses>
             {
                 new VotingStatuses {Id=0, Name= "Nierozpoczęte"},
-                new VotingStatuses {Id=1, Name= "Aktywne"},
-                new VotingStatuses {Id=2, Name= "Zakończone"},
+                new VotingStatuses {Id=1, Name= "Kandydaci dodani"},        //front do poprawki
+                new VotingStatuses {Id=2, Name= "Aktywne"},
+                new VotingStatuses {Id=3, Name= "Zakończone"},
             };
             List<SessionStatuses> sesssionsStatuses = new List<SessionStatuses>
             {

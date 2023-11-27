@@ -179,17 +179,16 @@ namespace Votereum.Controllers
 
         [HttpPost(EndpointsNames.AddCandidates)]
         [Authorize(Roles = RoleAccessRights.Manager)]
-        public async Task<ActionResult<AddCandidatesReq>> AddCandidates(List<string> candidates)
+        public async Task<ActionResult<BasicResponse>> AddCandidates(AddCandidatesReq updateCandidates)
         {
             BasicResponse response;
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = await _votingService.AddCandidates(userId, candidates);
+                response = await _votingService.AddCandidates(userId, updateCandidates.CandidatesList, updateCandidates.UserId);
+                
                 if (response.ErrorCode != 0)
-                {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
             }
             catch (Exception ex)
             {

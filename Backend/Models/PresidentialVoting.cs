@@ -10,18 +10,13 @@ namespace Votereum.Models
         public DateTime? StartDate { get; set; }
         [Required]
         public int ManagerId { get; set; }
-
-        public int CheckStatus()
-        {
-            if (StartDate > DateTime.Now)//status nierozpoczęte
-            {
-                return 0;
-            }
-            else if (EndDate < DateTime.Now)//status zakonczone
-            {
-                return 2;
-            }
-            else return 1;
-        }
+        public VotingStatuses? Status { get; set; }
+    
+        /*
+        0 - Głosowanie stworzone; do konfiguracji; nierozpoczęte
+        1 - Kandydaci dodani do głosowania; nierozpoczęte
+        2 - Aktywne; 
+        3 - zakończone
+         */
     }
 }

@@ -62,6 +62,7 @@ const useVotings = () => {
                 }
             );
             const rawData = response.data;
+
             return { succeed: true, data: rawData };
         } catch (error) {
             const axiosError = error as AxiosError;
@@ -101,10 +102,51 @@ const useVotings = () => {
         }
     };
 
+    const addCandidates = async (data: string[]): Promise<IServerResponse> => {
+        try {
+            userToState();
+            let userId = user?.id;
+            if (userId == undefined || userId == null) {
+                const token = localStorage.getItem(LOCALSTORAGE.accessToken);
+                if (token) {
+                    const decodedToken: any = jwtDecode(token);
+                    userId = decodedToken.sub;
+                }
+            }
+            await axiosAuth.post(
+                ENDPOINTS.AddCandidates,
+                {
+                    candidatesList: data,
+                    userId: userId,
+                },
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            return { succeed: true };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
+
     return {
         getVoting,
         getVotings,
         getVotingsByType,
+        addCandidates,
     };
 };
 export default useVotings;

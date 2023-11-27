@@ -54,6 +54,7 @@ export const SnackbarProvider: React.FC<SnackbarProviderProps> = ({
                     variant="filled"
                     onClose={hideSnackbar}
                     severity={snackbarType}
+                    sx={{ color: 'white' }}
                 >
                     {snackbarMessage}
                 </MuiAlert>

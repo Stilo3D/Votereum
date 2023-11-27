@@ -11,6 +11,7 @@ import useStore from '../../Zustand/useStore';
 import UserAvatar from '../../Components/Avatar/Avatar';
 import useVotings from '../../Hooks/useVotings';
 import EmptyList from '../../Assets/EmptyList.png';
+import textOnPages from '../../utils/textOnPages';
 
 const UserHome = () => {
     const { getVotings } = useVotings();
@@ -18,6 +19,7 @@ const UserHome = () => {
     // eslint-disable-next-line no-unused-vars
     const { setVote, user } = useStore();
     const [data, setData] = useState<IVotingData[]>([]);
+
     const [activeVotingExists, setActiveVotingExists] = useState(false);
     useEffect(() => {
         const getVotes = async () => {
@@ -32,9 +34,9 @@ const UserHome = () => {
                 setActiveVotingExists(false);
             }
         };
+
         getVotes();
     }, []);
-
     const handleSubmit = (id: number) => {
         const vote = data.find((element) => element.id === id);
         if (vote != undefined) {
@@ -42,6 +44,7 @@ const UserHome = () => {
         }
         navigate(PATHS.Vote + id);
     };
+
     return (
         <div className="container-wrapper">
             <div className="votes-container">
@@ -126,12 +129,22 @@ const UserHome = () => {
                             <div className="vote-header-container">
                                 <div className="title-content">
                                     <h2>Brak głosowań do wyświetlenia</h2>
-                                    <p className="votingDescription">
-                                        Obecnie nie ma żadnych aktywnych
-                                        głosowań. Kliknij <b> Zarządzaj </b> aby
-                                        edytować przypisane do Ciebie
-                                        głosowania.
-                                    </p>
+                                    {user?.role == 'Manager' ||
+                                    user?.role == 'Admin' ? (
+                                        <p
+                                            className="votingDescription"
+                                            dangerouslySetInnerHTML={{
+                                                __html: textOnPages.NoVotingsActive_ManagerOrAdmin,
+                                            }}
+                                        ></p>
+                                    ) : (
+                                        <p
+                                            className="votingDescription"
+                                            dangerouslySetInnerHTML={{
+                                                __html: textOnPages.NoVotingsActive_NormalUser,
+                                            }}
+                                        ></p>
+                                    )}
                                 </div>
                             </div>
                             <div className="emptyList">
@@ -142,13 +155,22 @@ const UserHome = () => {
                             </div>
                             <div className="voting-button">
                                 <>
-                                    <Button
-                                        text="Zarządzaj"
-                                        link={
-                                            PATHS.DisplayPresidentialVotingsList
-                                        }
-                                        className="btn changeVotingBtn"
-                                    />
+                                    {user?.role == 'Manager' ? (
+                                        <Button
+                                            text="Zarządzaj"
+                                            link={
+                                                PATHS.DisplayManagerVotingsList
+                                            }
+                                            className="btn changeVotingBtn"
+                                        />
+                                    ) : null}
+                                    {user?.role == 'Admin' ? (
+                                        <Button
+                                            text="Zarządzaj"
+                                            link={PATHS.Votes}
+                                            className="btn changeVotingBtn"
+                                        />
+                                    ) : null}
                                 </>
                             </div>
                         </div>

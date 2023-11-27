@@ -40,11 +40,20 @@ const NavBar = () => {
                     </Link>
                 )}
 
-                {isLogged == true && user?.role == 'Admin' ? (
+                {user?.role == 'Admin' ? (
                     <Link className="OneLink" to={PATHS.Manage}>
                         Zarządzaj
                     </Link>
-                ) : null}
+                ) : (
+                    user?.role == 'Manager' && (
+                        <Link
+                            className="OneLink"
+                            to={PATHS.DisplayManagerVotingsList}
+                        >
+                            Głosowania
+                        </Link>
+                    )
+                )}
                 {isLogged == false ? (
                     <div className="Button">
                         <Button text="Zaloguj się" link={PATHS.Login} />

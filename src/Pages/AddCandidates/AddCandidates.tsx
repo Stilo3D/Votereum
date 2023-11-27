@@ -1,186 +1,122 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import Button from '../../Components/Button/Button';
-import { useEffect, useState } from 'react';
-import { ErrorMessage, Field, Form, Formik } from 'formik';
-import * as Yup from 'yup';
-import { PATHS } from '../../utils/consts';
+import { Field, Form, Formik } from 'formik';
 import './AddCandidates.css';
-import { CreateVotingProcedureState } from '../../Models/CreateVotingProcedureState';
-import putData from '../../Hooks/putData';
-import useData from '../../Hooks/useData';
-import { IUsersPartData } from '../../Models/responses/IUsersPartData';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Loader from '../../Hooks/Loader';
+import DeleteCandidate from '../../Components/DeleteCandidate/DeleteCandidate';
+import AddCandidateDialog from '../../Components/AddCandidateDialog/AddCanddiateDialog';
 import { useSnackbar } from '../../Hooks/useSnackbar';
+import useVotings from '../../Hooks/useVotings';
+import { PATHS } from '../../utils/consts';
 import useStore from '../../Zustand/useStore';
-
-const validationSchema = Yup.object().shape({
-    VotingType: Yup.string()
-        .required('Pole wymagane')
-        .oneOf(['2', '3', '1'], 'Typ wyborów musi zostać wybrany'),
-    VotingTitle: Yup.string()
-        .min(3, 'Tytuł powinien zawierać przynajmniej trzy litery')
-        .required('Pole wymagane'),
-    VotingDescription: Yup.string()
-        .min(10, 'Opis powinien być dłuższy')
-        .required('Pole wymagane'),
-});
+import Loader from '../../Hooks/Loader';
 
 const AddCandidates = () => {
-    const { createVotingProcedure } = putData();
-    const Navigate = useNavigate();
-    const { getManagementPeople } = useData();
-    const [managePeople, setManagePeople] = useState<IUsersPartData[]>([]);
-    const [errorMessage, setErrorMessage] = useState('');
-    const showSnackbar = useSnackbar();
+    const navigate = useNavigate();
+    const { addCandidates } = useVotings();
+    const [candidates, setCandidates] = useState<string[]>([]);
+    const [openDialog, setOpenDialog] = useState(false);
     const { isLoading, setIsLoading } = useStore();
+    const showSnackbar = useSnackbar();
 
-    const handleSubmit = async (values: CreateVotingProcedureState) => {
-        setIsLoading(true);
-        const response = await createVotingProcedure(values);
-        if (response.succeed) {
-            Navigate(PATHS.UserHome);
-            showSnackbar('Głosowanie zostało utworzone', 'success');
-        } else {
-            showSnackbar('Wystąpił nieoczekiwany błąd', 'error');
-        }
-        if (response.errorMessage) {
-            setErrorMessage(response.errorMessage);
-        }
+    const handleOpenDialog = () => {
+        setOpenDialog(true);
+    };
+
+    const handleCloseDialog = () => {
+        setOpenDialog(false);
+    };
+
+    const handleAddCandidate = (candidateName: string) => {
+        setCandidates([...candidates, candidateName]);
+    };
+
+    const handleRemoveCandidate = (index: number) => {
+        const updatedCandidates = [...candidates];
+        updatedCandidates.splice(index, 1);
+        setCandidates(updatedCandidates);
+    };
+
+    const handleSubmit = async () => {
+        if (candidates.length > 1) {
+            setIsLoading(true);
+            const response = await addCandidates(candidates);
+            if (response.succeed) {
+                showSnackbar('Kandydaci dodani pomyślnie', 'success');
+                navigate(PATHS.DisplayManagerVotingsList);
+            } else
+                showSnackbar(response.errorMessage || 'Wystąpił błąd', 'error');
+        } else showSnackbar('Dodaj przynajmniej dwóch kandydatów', 'error');
+
         setIsLoading(false);
     };
-    useEffect(() => {
-        const getManagePeople = async () => {
-            const response = await getManagementPeople();
-            const data = JSON.stringify(response.data);
-            const managePeopleData = JSON.parse(data);
-            const users: IUsersPartData[] = managePeopleData.users;
-            setManagePeople(users);
-        };
-        getManagePeople();
-    }, []);
 
     return (
         <div>
             {isLoading ? (
-                <Loader message="Proszę czekać, trwa dodawanie głosowania" />
+                <Loader
+                    message={
+                        'Proszę czekać, trwa dodawanie kandydatów do głosowania'
+                    }
+                />
             ) : (
                 <Formik
-                    initialValues={{
-                        Title: '',
-                        Type: 0,
-                        Description: '',
-                        MgmtPerson: 0,
+                    initialValues={{ Candidates: [''] }}
+                    onSubmit={() => {
+                        handleSubmit();
                     }}
-                    validationSchema={validationSchema}
-                    onSubmit={(values: CreateVotingProcedureState) =>
-                        handleSubmit(values)
-                    }
                 >
                     <div className="form-container">
                         <Form>
                             <h1 className="createVoting-header">
-                                Stwórz głosowanie
+                                Dodaj kandydatów
                             </h1>
                             <div className="input-div">
-                                <div className="VotingType">
-                                    <label htmlFor="VotingType">
-                                        Typ wyborów:
-                                    </label>
-                                    <Field
-                                        type="text"
-                                        name="VotingType"
-                                        className="input-text"
-                                        as="select"
-                                    >
-                                        <option value="0" disabled hidden>
-                                            Wybierz opcję
-                                        </option>
-                                        <option value="1">
-                                            Prezydenckie (większość absolutna)
-                                        </option>
-                                        <option value="80">
-                                            Sejmowe (większość zwykła/absolutna)
-                                        </option>
-                                    </Field>
-                                    <ErrorMessage
-                                        name="VotingType"
-                                        component="div"
-                                        className="error-message"
-                                    />
-                                </div>
-                                <div className="VotingTitle">
-                                    <label htmlFor="VotingTitle">Tytuł:</label>
-                                    <Field
-                                        type="text"
-                                        name="Title"
-                                        className="input-text"
-                                    />
-                                    <ErrorMessage
-                                        name="Title"
-                                        component="div"
-                                        className="error-message"
-                                    />
-                                </div>
-                                <div className="VotingDescription">
-                                    <label htmlFor="VotingDescription">
-                                        Opis:
-                                    </label>
-                                    <Field
-                                        name="Description"
-                                        className="input-text textarea"
-                                        as="textarea"
-                                    />
-                                    <ErrorMessage
-                                        name="Description"
-                                        component="div"
-                                        className="error-message"
-                                    />
-                                </div>
-                                <div className="VotingMgmtPerson">
-                                    <label htmlFor="VotingMgmtPerson">
-                                        Osoba zarządzająca:
-                                    </label>
-                                    <Field
-                                        type="text"
-                                        name="MgmtPerson"
-                                        className="input-text"
-                                        as="select"
-                                    >
-                                        <option value="0" disabled hidden>
-                                            Wybierz opcję
-                                        </option>
-                                        {managePeople && managePeople.length > 0
-                                            ? managePeople?.map((user) => (
-                                                  <option
-                                                      value={user.id}
-                                                      key={user.id}
-                                                  >
-                                                      {user.name} {user.surname}
-                                                  </option>
-                                              ))
-                                            : null}
-                                    </Field>
-                                    <ErrorMessage
-                                        name="MgmtPerson"
-                                        component="div"
-                                        className="error-message"
-                                    />
-                                </div>
-
-                                {errorMessage && (
-                                    <div className="error-message">
-                                        {errorMessage}
+                                {candidates.map((candidate, index) => (
+                                    <div key={index} className="VotingType">
+                                        <label htmlFor={`Candidates[${index}]`}>
+                                            Kandydat {index + 1}:
+                                        </label>
+                                        <Field
+                                            type="text"
+                                            value={candidate}
+                                            name={`Candidates[${index}]`}
+                                            className="input-text"
+                                            disabled
+                                        />
+                                        {index >= 0 && (
+                                            <DeleteCandidate
+                                                indexOfCandy={index}
+                                                onRemoveClick={
+                                                    handleRemoveCandidate
+                                                }
+                                            />
+                                        )}
                                     </div>
-                                )}
+                                ))}
+                                <div className="createVoting-div-addCandidate">
+                                    <a
+                                        className="createVoting-link-addCandidate"
+                                        onClick={handleOpenDialog}
+                                    >
+                                        Dodaj
+                                    </a>
+                                    <AddCandidateDialog
+                                        open={openDialog}
+                                        onClose={handleCloseDialog}
+                                        onAddCandidate={handleAddCandidate}
+                                    />
+                                </div>
                                 <div className="createVoting-buttons-div">
                                     <Button
+                                        type="button"
                                         text="Wstecz"
                                         className="btn1 registerButton"
-                                        link={PATHS.UserHome}
+                                        onClick={() => navigate(-1)}
                                         fontWeight={100}
                                     />
                                     <Button
+                                        type="submit"
                                         text="Stwórz"
                                         className="btn1 submitButton"
                                         fontWeight={100}

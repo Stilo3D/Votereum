@@ -18,10 +18,11 @@ namespace Votereum.Data
         public DbSet<Voting> Votings { get; set; }
         public DbSet<ParliamentVoting> ParlamentVotings { get; set; }
         public DbSet<VotingStatuses> VotingStatuses { get; set; }
+        public DbSet<VotingStatuses> ParliamentVotingStatuses { get; set; }
         public DbSet<VotingTypes> VotingTypes { get; set; }
         public DbSet<VoteUser> VoteUsers { get; set; }
         public DbSet<SessionsParliament> Sessions { get; set; }
-        public DbSet<SessionStatuses> SessionStatuses { get; set; }
+        public DbSet<SessionStatuses> SessionStatuses { get; set; } //change to VotingStatuses
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
