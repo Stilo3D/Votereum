@@ -35,7 +35,7 @@ namespace Votereum.Controllers
         }
 
         [HttpGet(EndpointsNames.GetVotingProcedure)]
-        [Authorize(Roles = RoleAccessRights.Admin)]
+        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
         public ActionResult<VotingProcedureResponse> GetVotingProcedure(int TypeId, int VotingId)
         {
             VotingProcedureResponse response;

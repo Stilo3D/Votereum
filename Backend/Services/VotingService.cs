@@ -148,10 +148,14 @@ namespace Votereum.Services
                 return _errorService.GetErrorResponse<VotingsResponse>("Użytkownik nie istnieje", 404);
             }
 
-            var votings = _context.Votings.Include(v => v.Type).Where(u => u.ManagerId == UserId).ToList();
-            var orderedVotings = votings.OrderBy(voting => voting.StatusId).ThenByDescending(voting => voting.EndDate);
+            var votings = _context.Votings
+                .Include(v => v.Type)
+                .Where(u => u.ManagerId == UserId)
+                .ToList()
+                .OrderBy(voting => voting.StatusId)
+                .ThenByDescending(voting => voting.EndDate);
             
-            foreach (var vote in orderedVotings)
+            foreach (var vote in votings)
             {
                 response.votings.Add(new VotingData
                 {
