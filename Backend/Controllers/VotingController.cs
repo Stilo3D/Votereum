@@ -185,7 +185,7 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = await _votingService.AddCandidates(userId, updateCandidates.CandidatesList, updateCandidates.UserId);
+                response = await _votingService.AddCandidates(updateCandidates.CandidatesList, userId);
                 
                 if (response.ErrorCode != 0)
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

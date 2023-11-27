@@ -120,7 +120,7 @@ namespace Votereum.Services
                 Id = session.Id,
                 Name = session.Name,
                 Description = session.Description,
-                TypeID = 2,
+                TypeId = 2,
                 ManagerId = session.ManagerId,
             };
             return response;
