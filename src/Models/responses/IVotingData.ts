@@ -4,7 +4,7 @@ export interface IVotingData {
     id: number;
     name: string;
     description: string;
-    typeID: number;
+    typeId: number;
     typeName: string;
     isVoted: boolean;
     startDate: Date;

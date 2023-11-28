@@ -210,10 +210,11 @@ namespace Votereum.Services
                 _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerID, StartDate = StartDate, EndDate = EndDate });
                 _context.SaveChanges();
                 response.Message = "Głosowanie utworzone pomyślnie!";
-                List<string> can = new List<string> { "KAMIŃSKI Paweł", "KONOPKO Sylwia", "WIŚNIEWSKI Robert", "ZAWADZKA Magdalena" };
+                //List<string> can = new List<string> { "KAMIŃSKI Paweł", "KONOPKO Sylwia", "WIŚNIEWSKI Robert", "ZAWADZKA Magdalena" };
+                var can = new string []{ "KAMIŃSKI Paweł", "KONOPKO Sylwia", "WIŚNIEWSKI Robert", "ZAWADZKA Magdalena" };
 
-                //await AddCandidates(can);
-                //await OpenVote();
+                await AddCandidates(can,3);
+                await OpenVote();
             }
             else
             {
@@ -287,7 +288,7 @@ namespace Votereum.Services
             return response;
         }
 
-        public async Task<BasicResponse> AddCandidates(string[] Candidates, int UserId)
+        public async Task<BasicResponse> AddCandidates(string[] Candidates, int? UserId)
         {
             BasicResponse response = new BasicResponse();
             var addCandidatesFun = GetFunction("addCandidates");
