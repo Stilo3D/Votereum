@@ -53,6 +53,7 @@ export const ENDPOINTS = {
     SendVote: 'Voting/Vote',
     CreateVoting: '/Voting/InsertVotingProcedure',
     UpdateVoting: '/Voting/UpdateVotingProcedure',
+    UpdateVotingAsManager: '/Voting/UpdateVotingProcedureAsManager',
     GetManagerVotings: '/Voting/GetManagerUserVotings',
     GetVotingResults: '/Voting/GetVoteResults',
     GetVotingsByType: '/Voting/GetVotingsByType',

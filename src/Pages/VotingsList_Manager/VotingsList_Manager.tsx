@@ -23,7 +23,7 @@ const VotingsList_Manager = () => {
         const selectedVoting = votings.find((item) => item.id == votingId);
         selectedVoting?.statusId == 0
             ? navigate(PATHS.AddCandidates + votingId)
-            : navigate(PATHS.UpdateVoting + votingId);
+            : navigate(PATHS.FillPresidentialVotingData + votingId);
     };
 
     useEffect(() => {

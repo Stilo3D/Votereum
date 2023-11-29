@@ -81,7 +81,10 @@ function App() {
                                 element={<CreateVoting typeId={0} />}
                             />
                             <Route
-                                path={PATHS.FillPresidentialVotingData}
+                                path={
+                                    PATHS.FillPresidentialVotingData +
+                                    ':votingProcedureId'
+                                }
                                 element={<FillPresidentialVotingData />}
                             />
                             <Route

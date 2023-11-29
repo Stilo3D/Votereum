@@ -9,7 +9,7 @@
     background-color: rgba(241, 241, 241, 0.355) !important;
 }
 
-.fillPresidentialVoting-header{
+.fillPresidentialVoting-header {
     text-align: center;
     font-size: 2.2rem;
     font-weight: 700;
@@ -17,7 +17,7 @@
     margin-top: 3vh;
     margin-bottom: 3vh;
 }
-.react-datepicker-wrapper{
+.react-datepicker-wrapper {
     width: 100%;
 }
 

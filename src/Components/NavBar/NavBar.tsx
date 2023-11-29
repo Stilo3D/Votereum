@@ -19,10 +19,6 @@ const NavBar = () => {
             </Link>
 
             <div className="Links">
-                <Link className="OneLink" to={PATHS.FillPresidentialVotingData}>
-                    XDD
-                </Link>
-
                 {isLogged ? (
                     <Link className="OneLink" to={PATHS.UserHome}>
                         Panel główny
