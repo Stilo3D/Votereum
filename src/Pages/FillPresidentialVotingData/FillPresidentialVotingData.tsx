@@ -2,7 +2,7 @@
 /* eslint-disable react/prop-types */
 import Button from '../../Components/Button/Button';
 import { SetStateAction, useEffect, useState } from 'react';
-import { ErrorMessage, Field, Form, Formik } from 'formik';
+import { ErrorMessage, Field, FieldProps, Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import { PATHS } from '../../utils/consts';
 import './FillPresidentialVotingData.css';
@@ -30,17 +30,15 @@ const validationSchema = Yup.object().shape({
         .min(10, 'Opis powinien być dłuższy')
         .required('Pole wymagane'),
     StartDate: Yup.date().required('Pole wymagane'),
-    EndDate: Yup.date()
-        .typeError('Start date is required')
-        .required('Pole wymagane'),
+    EndDate: Yup.date().required('Pole wymagane'),
 });
-// interface CreateVotingProps {
-//     typeId: number;
-// }
+interface formProps {
+    form: unknown;
+}
 const FillPresidentialVotingData = () => {
     const Navigate = useNavigate();
     const showSnackbar = useSnackbar();
-    //const { createPresidentialVoting, updatePresidentialVoting } = putData();
+    //const { fillPresidentialVoting, updatePresidentialVoting } = putData();
     const { getManagementPeople } = useData();
     const { getVoting } = useVotings();
     const { isLoading, setIsLoading, setVote } = useStore();
@@ -52,6 +50,8 @@ const FillPresidentialVotingData = () => {
         useState<IFillPresidentialVotingData>({
             Title: '',
             Description: '',
+            StartDate: null,
+            EndDate: null,
         });
     useEffect(() => {
         const getOnePresidentialVoting = async () => {
@@ -71,6 +71,8 @@ const FillPresidentialVotingData = () => {
                         setInitialValues({
                             Title: vote?.name,
                             Description: vote?.description,
+                            EndDate: vote?.endDate,
+                            StartDate: vote?.startDate,
                         });
                     }
                     setVote(vote);
@@ -104,7 +106,7 @@ const FillPresidentialVotingData = () => {
         // setIsLoading(true);
         // let response;
         // if (idUpdate == 0) {
-        //     response = await createPresidentialVoting(values);
+        //     response = await fillPresidentialVoting(values);
         // } else {
         //     values.IdUpdate = idUpdate;
         //     response = await updatePresidentialVoting(values);
@@ -159,10 +161,8 @@ const FillPresidentialVotingData = () => {
                         return (
                             <div className="form-container">
                                 <Form>
-                                    <h1 className="createPresidentialVoting-header">
-                                        {idUpdate == 0
-                                            ? 'Stwórz procedurę głosowania'
-                                            : 'Edytuj procedurę głosowania'}
+                                    <h1 className="fillPresidentialVoting-header">
+                                        {'Uzupełnij procedurę głosowania'}
                                     </h1>
                                     <div className="input-div">
                                         <div>
@@ -199,17 +199,42 @@ const FillPresidentialVotingData = () => {
                                             <label htmlFor="PresidentialVotingStartDate">
                                                 Czas otwarcia:
                                             </label>
-                                            <DatePicker
-                                                className="input-text"
-                                                locale={pl}
-                                                id="dateTime"
-                                                name="StaretDate"
-                                                onChange={handleStartDateChange}
-                                                selected={startDate}
-                                                showTimeSelect
-                                                timeCaption="Czas"
-                                                dateFormat="Pp"
-                                            />
+                                            <Field
+                                                name="StartDate"
+                                                className="input-text textarea"
+                                                as="textarea"
+                                            >
+                                                {({
+                                                    form,
+                                                }: FieldProps<formProps>) => {
+                                                    const { setFieldValue } =
+                                                        form;
+                                                    return (
+                                                        <DatePicker
+                                                            className="input-text"
+                                                            locale={pl}
+                                                            id="dateTime"
+                                                            name="pickStartDate"
+                                                            onChange={(
+                                                                val: Date
+                                                            ) => {
+                                                                handleStartDateChange(
+                                                                    val
+                                                                );
+                                                                setFieldValue(
+                                                                    'StartDate',
+                                                                    val
+                                                                );
+                                                            }}
+                                                            selected={startDate}
+                                                            showTimeSelect
+                                                            timeCaption="Czas"
+                                                            dateFormat="Pp"
+                                                        />
+                                                    );
+                                                }}
+                                            </Field>
+
                                             <ErrorMessage
                                                 name="StartDate"
                                                 component="div"
@@ -220,7 +245,42 @@ const FillPresidentialVotingData = () => {
                                             <label htmlFor="PresidentialVotingEndDate">
                                                 Czas zamknięcia:
                                             </label>
-                                            <DatePicker
+                                            <Field
+                                                name="EndDate"
+                                                className="input-text textarea"
+                                                as="textarea"
+                                            >
+                                                {({
+                                                    form,
+                                                }: FieldProps<formProps>) => {
+                                                    const { setFieldValue } =
+                                                        form;
+                                                    return (
+                                                        <DatePicker
+                                                            className="input-text"
+                                                            locale={pl}
+                                                            id="dateTime"
+                                                            name="pickEndDate"
+                                                            onChange={(
+                                                                val: Date
+                                                            ) => {
+                                                                handleEndDateChange(
+                                                                    val
+                                                                );
+                                                                setFieldValue(
+                                                                    'EndDate',
+                                                                    val
+                                                                );
+                                                            }}
+                                                            selected={endDate}
+                                                            showTimeSelect
+                                                            timeCaption="Czas"
+                                                            dateFormat="Pp"
+                                                        />
+                                                    );
+                                                }}
+                                            </Field>
+                                            {/* <DatePicker
                                                 className="input-text"
                                                 locale={pl}
                                                 id="dateTime"
@@ -230,7 +290,7 @@ const FillPresidentialVotingData = () => {
                                                 showTimeSelect
                                                 timeCaption="Czas"
                                                 dateFormat="Pp"
-                                            />
+                                            /> */}
                                             <ErrorMessage
                                                 name="EndDate"
                                                 component="div"
@@ -242,7 +302,7 @@ const FillPresidentialVotingData = () => {
                                                 {errorMessage}
                                             </div>
                                         )}
-                                        <div className="createPresidentialVoting-buttons-div">
+                                        <div className="fillPresidentialVoting-buttons-div">
                                             <Button
                                                 text="Wstecz"
                                                 className="btn1 registerButton"

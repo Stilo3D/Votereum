@@ -8,3 +8,21 @@
 .react-datepicker-year-header {
     background-color: rgba(241, 241, 241, 0.355) !important;
 }
+
+.fillPresidentialVoting-header{
+    text-align: center;
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin: 3vw;
+    margin-top: 3vh;
+    margin-bottom: 3vh;
+}
+.react-datepicker-wrapper{
+    width: 100%;
+}
+
+.fillPresidentialVoting-buttons-div {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.1em;
+}
