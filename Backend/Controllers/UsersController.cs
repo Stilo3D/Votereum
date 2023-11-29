@@ -119,7 +119,7 @@ namespace Votereum.Controllers
         }
 
         [HttpGet(EndpointsNames.GetManagers)]
-        [Authorize(Roles = RoleAccessRights.Admin)]
+        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
         public async Task<ActionResult<ManagersResponse>> GetManagers()
         {
             ManagersResponse response;

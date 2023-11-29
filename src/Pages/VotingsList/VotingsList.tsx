@@ -14,9 +14,11 @@ import { ISessionData } from '../../Models/responses/ISessionData';
 import Tile from '../../Components/Tile/Tile';
 import { useNavigate } from 'react-router-dom';
 import useStore from '../../Zustand/useStore';
+import useSessions from '../../Hooks/useSessions';
 
 const Votes = () => {
-    const { getSessions, getVotingsByType } = useVotings();
+    const { getVotingsByType } = useVotings();
+    const { getSessions } = useSessions();
     const { setVote } = useStore();
     const [presidentialVotings, setPresidentalVotings] = useState<
         IVotingData[]
@@ -59,19 +61,19 @@ const Votes = () => {
     };
 
     return (
-        <div className="votes-view-container">
-            <div className="create-vote-container">
+        <div className="votings-view-container">
+            <div className="create-voting-container">
                 <Button
                     text="Stwórz"
                     link={PATHS.CreateVotingProcedure}
                     className="btn"
                 />
             </div>
-            <div className="all-votes-container">
-                <div className="presidential-votes-tile">
-                    <div className="votes-content">
+            <div className="all-votings-container">
+                <div className="presidential-votings-tile">
+                    <div className="votings-content">
                         <h2>Lista wybrów prezydenckich:</h2>
-                        <div className="votes-data-container">
+                        <div className="votings-data-container">
                             <Box
                                 sx={{
                                     width: '100%',
@@ -134,10 +136,10 @@ const Votes = () => {
                         />
                     </div>
                 </div>
-                <div className="parliamentary-votes-tile">
-                    <div className="votes-content">
+                <div className="parliamentary-votings-tile">
+                    <div className="votings-content">
                         <h2>Lista posiedzeń w Sejmie:</h2>
-                        <div className="votes-data-container">
+                        <div className="votings-data-container">
                             <Box
                                 sx={{
                                     width: '100%',
@@ -160,7 +162,7 @@ const Votes = () => {
                                             key={index}
                                             onClick={() =>
                                                 selectVoting(
-                                                    presidentialVotings[index]
+                                                    sessionsParliament[index]
                                                         ?.id,
                                                     2
                                                 )
@@ -177,12 +179,12 @@ const Votes = () => {
                                                     }
                                                 />
                                                 {sessionsParliament[index]
-                                                    ?.status == 1 ? (
+                                                    ?.statusId == 1 ? (
                                                     <Tile
                                                         // className="activeTile"
                                                         text="Aktywne"
                                                         color="Green"
-                                                        fontSize="1em"
+                                                        fontSize="0.7em"
                                                     />
                                                 ) : null}
                                             </ListItemButton>

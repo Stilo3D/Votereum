@@ -238,6 +238,7 @@ const useData = () => {
                 const token = localStorage.getItem(LOCALSTORAGE.accessToken);
 
                 if (token) {
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     const decodedToken: any = jwtDecode(token);
                     userId = decodedToken.sub;
                 }

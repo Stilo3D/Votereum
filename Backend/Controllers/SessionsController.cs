@@ -1,9 +1,13 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.ApplicationInsights.Extensibility.Implementation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Ocsp;
+using System.Security.Claims;
 using Votereum.Data;
 using Votereum.Models.Requests;
 using Votereum.Models.Responses;
+using Votereum.Services;
 using Votereum.Services.Interfaces;
 using Votereum.Utils;
 
@@ -34,6 +38,131 @@ namespace Votereum.Controllers
             try
             {
                 response = await _sessionService.GetSessions();
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.GetSession)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<SessionResponse> GetSession(int SessionId)
+        {
+            SessionResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.GetSession(userId, SessionId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+        [HttpGet(EndpointsNames.GetSessionVotings)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<SessionVotingsResponse> GetSessionVotings(int SessionId)
+        {
+            SessionVotingsResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.GetSessionVotings(userId, SessionId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.GetSessionVoting)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<SessionVotingResponse> GetSessionVoting(int VotingId)
+        {
+            SessionVotingResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.GetSessionVoting(userId, VotingId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.InsertSessionVoting)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public async Task<ActionResult<BasicResponse>> InsertSessionVoting([FromBody] ParliamentVotingInsertReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = await _sessionService.InsertSessionVoting(userId,req.SessionId, req.TypeID, req.Order, req.Name, req.Description);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.UpdateSessionVoting)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<BasicResponse> UpdateSessionVoting([FromBody] ParliamentVotingInsertReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.UpdateSessionVoting(userId, req.UpdateId, req.SessionId, req.TypeID, req.Order, req.Name, req.Description);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.SetSessionStatus)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<BasicResponse> SetStatus(SetSessionStatusReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId: 0;
+                response = _sessionService.ChangeStatus(userId, req.SessionId, req.StatusId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

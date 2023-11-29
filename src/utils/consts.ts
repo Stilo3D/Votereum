@@ -4,6 +4,7 @@
 //         ? `${url.protocol}//${url.hostname}:44300/api`
 //         : `${url.origin}/api`;
 export const API_URL = 'https://localhost:44300/api';
+// export const API_URL = 'https://192.168.1.5:44300/api';
 
 export const TITLE = 'Votereum';
 
@@ -17,7 +18,7 @@ export const PATHS = {
     Register: '/Register',
     Logout: '/Logout',
     RecoveryPassword: '/RecoveryPassword',
-    CreateVotingProcedure: '/CreateVoting',
+    CreateVotingProcedure: '/CreateVotingProcedure',
     FillPresidentialVotingData: '/FillPresidentialVoting/',
     AddCandidates: '/AddCandidates/',
     DisplayManagerVotingsList: '/VotingsList',
@@ -28,6 +29,10 @@ export const PATHS = {
     Vote: '/Vote/',
     VoteDef: '/Vote/:votingId',
     Manage: '/Manage',
+    SessionDashboard: '/Session-Dashboard/',
+    CreateSessionVoting: '/CreateSessionVoting',
+    AddParliamentVoting: '/AddParliamentVoting/',
+    EditParliamentVoting: '/EditParliamentVoting/',
 };
 
 export const ENDPOINTS = {
@@ -53,6 +58,12 @@ export const ENDPOINTS = {
     GetVotingsByType: '/Voting/GetVotingsByType',
     //Sessions
     GetSessionsParliament: '/Sessions/GetSessions',
+    GetSession: '/Sessions/GetSession',
+    GetSessionVoting: '/Sessions/GetSessionVoting',
+    GetSessionVotings: '/Sessions/GetSessionVotings',
+    CreateSessionVoting: '/Sessions/InsertSessionVoting',
+    UpdateSessionVoting: '/Sessions/UpdateSessionVoting',
+    SetSessionStatus: '/Sessions/SetSessionStatus',
 };
 
 export const LOCALSTORAGE = {

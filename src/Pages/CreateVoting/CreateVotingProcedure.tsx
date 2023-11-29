@@ -64,7 +64,7 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                     if (vote && vote.managerId) {
                         setInitialValues({
                             Title: vote?.name,
-                            Type: vote?.typeID,
+                            Type: vote?.typeId,
                             Description: vote?.description,
                             MgmtPerson: vote?.managerId,
                         });
@@ -134,9 +134,9 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                 <Formik
                     initialValues={initialValues}
                     validationSchema={validationSchema}
-                    onSubmit={(values: CreateVotingProcedureState) =>
-                        handleSubmit(values)
-                    }
+                    onSubmit={(values: CreateVotingProcedureState) => {
+                        handleSubmit(values);
+                    }}
                     enableReinitialize
                 >
                     {() => {
@@ -161,16 +161,16 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                                                 disabled={idUpdate != 0}
                                             >
                                                 <option
-                                                    value="0"
+                                                    value={0}
                                                     disabled
                                                     hidden
                                                 >
                                                     Wybierz opcję
                                                 </option>
-                                                <option value="1">
+                                                <option value={1}>
                                                     Wybory Prezydenckie
                                                 </option>
-                                                <option value="2">
+                                                <option value={2}>
                                                     Posiedzenie sejmu
                                                 </option>
                                             </Field>

@@ -26,7 +26,8 @@ using System.Collections.Generic;
 using Votereum.Models.Dtos;
 using Microsoft.AspNetCore.Routing.Matching;
 using System;
-using Microsoft.CodeAnalysis;
+using static Microsoft.ApplicationInsights.MetricDimensionNames.TelemetryContext;
+using System.Security.Claims;
 
 namespace Votereum.Services
 {
@@ -42,26 +43,32 @@ namespace Votereum.Services
             _configuration = configuration;
             _errorService = errorService;
         }
-        public VotingProcedureResponse GetVoting(int VotingId)
+        public VotingProcedureResponse GetVoting(int UserId, int VotingId)
         {
             VotingProcedureResponse response;
-            var vote = _context.Votings.Include(v => v.Type).FirstOrDefault(vote => vote.Id == VotingId);
-            if (vote == null)
+            var voting = _context.Votings.Include(v => v.Type).FirstOrDefault(vote => vote.Id == VotingId);
+            if (voting == null)
             {
                 return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono głosowania", 404);
             }
-            if (vote.Type == null)
+            if (voting.ManagerId != UserId)
+            {
+                var user = _context.Users.Include(u => u.Role).FirstOrDefault(u => u.Id == UserId);
+                if (user.Role.Id != 1)
+                    return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie posiadasz uprawnień do tego głosowania", 403);
+            }
+            if (voting.Type == null)
             {
                 return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono typu głosowania", 404);
             }
 
             response = new VotingProcedureResponse
             {
-                Id = vote.Id,
-                Name = vote.Name,
-                Description = vote.Description,
-                TypeId = vote.TypeId,
-                ManagerId = vote.ManagerID,
+                Id = voting.Id,
+                Name = voting.Name,
+                Description = voting.Description,
+                TypeId = voting.TypeId,
+                ManagerId = voting.ManagerId,
             };
 
             return response;
@@ -122,7 +129,10 @@ namespace Votereum.Services
                 };
                 response.votings.Add(newVote);
             }
-            else return _errorService.GetErrorResponse<VotingsResponse>("Brak głosowań w bazie danych", 404);
+            else
+            {
+                return _errorService.GetErrorResponse<VotingsResponse>("Nie znaleziono głosowania", 404);
+            }
 
             //}
             return response;
@@ -136,10 +146,14 @@ namespace Votereum.Services
             if (user == null)
                 return _errorService.GetErrorResponse<VotingsResponse>("Użytkownik nie istnieje", 404);
 
-            var votings = _context.Votings.Include(v => v.Type).Where(u => u.ManagerID == UserId).ToList();
-            var orderedVotings = votings.OrderBy(voting => voting.StatusId).ThenByDescending(voting => voting.EndDate);
-
-            foreach (var voting in orderedVotings)
+            var votings = _context.Votings
+                .Include(v => v.Type)
+                .Where(u => u.ManagerId == UserId)
+                .ToList()
+                .OrderBy(voting => voting.StatusId)
+                .ThenByDescending(voting => voting.EndDate);
+            
+            foreach (var voting in votings)
             {
                 response.votings.Add(new VotingData
                 {
@@ -200,14 +214,14 @@ namespace Votereum.Services
                 object[] _input = new object[0];
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
                 //_context.Votings.Add(new Voting { Id = _context.Votings.Count()+1, Name = Name, Description = Description, TypeId = TypeId, ManagerID = UserManageID, StartDate = StartDate, EndDate = EndDate });
-                _ = _context.Votings.Remove(_context.Votings.FirstOrDefault(v => v.Id == votingId));
-                _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerID = ManagerID, StartDate = StartDate, EndDate = EndDate });
+                _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerID, StartDate = StartDate, EndDate = EndDate });
                 _context.SaveChanges();
                 response.Message = "Głosowanie utworzone pomyślnie!";
-                List<string> can = new List<string> { "KAMIŃSKI Paweł", "KONOPKO Sylwia", "WIŚNIEWSKI Robert", "ZAWADZKA Magdalena" };
+                //List<string> can = new List<string> { "KAMIŃSKI Paweł", "KONOPKO Sylwia", "WIŚNIEWSKI Robert", "ZAWADZKA Magdalena" };
+                var can = new string []{ "KAMIŃSKI Paweł", "KONOPKO Sylwia", "WIŚNIEWSKI Robert", "ZAWADZKA Magdalena" };
 
-                //await AddCandidates(can);
-                //await OpenVote();
+                await AddCandidates(can,3);
+                await OpenVote();
             }
             else
             {
@@ -216,21 +230,27 @@ namespace Votereum.Services
             return response;
 
         }
-        public BasicResponse UpdateVoting(int UpdateVoteID, string Name, string Description, int ManagerID)
+        public BasicResponse UpdateVoting(int UserId, int UpdateVoteID, string Name, string Description, int ManagerID)
         {
             BasicResponse response = new BasicResponse();
-            var Vote = _context.Votings.FirstOrDefault(v => v.Id == UpdateVoteID);
+            var voting = _context.Votings.FirstOrDefault(v => v.Id == UpdateVoteID);
             //if (StartDate > EndDate)
             //{
             //    return _errorService.GetErrorResponse<BasicResponse>("Data rozpoczęcia nie może być późniejsza niż zakończenia", 400);
             //}
-            if (Vote == null)
+            if (voting == null)
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono głosowania", 404);
             }
-            Vote.Name = Name;
-            Vote.Description = Description;
-            Vote.ManagerID = ManagerID;
+            if (voting.ManagerId != UserId)
+            {
+                var user = _context.Users.Include(u => u.Role).FirstOrDefault(u => u.Id == UserId);
+                if (user.Role.Id != 1)
+                    return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie posiadasz uprawnień do tego głosowania", 403);
+            }
+            voting.Name = Name;
+            voting.Description = Description;
+            voting.ManagerId = ManagerID;
             //Vote.StartDate = StartDate;
             //Vote.EndDate = EndDate;
             _context.SaveChanges();
@@ -275,7 +295,7 @@ namespace Votereum.Services
             return response;
         }
 
-        public async Task<BasicResponse> AddCandidates(string[] Candidates, int UserId)
+        public async Task<BasicResponse> AddCandidates(string[] Candidates, int? UserId)
         {
             BasicResponse response = new BasicResponse();
             var addCandidatesFun = GetFunction("addCandidates");
@@ -285,7 +305,7 @@ namespace Votereum.Services
             var latestVotingId = await latestVotingIdFun.CallAsync<int>(account.Address, null, null, new object[0]);
             var foundVoting = _context.Votings.FirstOrDefault(voting => voting.Id == latestVotingId);
 
-            if (!(foundVoting?.ManagerID == UserId))
+            if (!(foundVoting?.ManagerId == UserId))
                 return _errorService.GetErrorResponse<BasicResponse>("Brak uprawnień do dodawania kandydatów", 401);
             if (foundVoting.StatusId != 0) throw new Exception();
 
@@ -330,7 +350,7 @@ namespace Votereum.Services
                     TypeName = vote.Type.Name,
                     StartDate = vote.StartDate,
                     StatusId = vote.CheckStatus(),
-                    ManagerId = vote.ManagerID,
+                    ManagerId = vote.ManagerId,
                     EndDate = vote.EndDate,
                 });
             }

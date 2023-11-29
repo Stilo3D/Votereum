@@ -20,6 +20,8 @@ import Manage from './Pages/Manage/Manage';
 import Votes from './Pages/VotingsList/VotingsList';
 import AddCandidates from './Pages/AddCandidates/AddCandidates';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
+import SessionDashboard from './Pages/Session-Dashboard/Session-Dashboard';
+import AddEditParliamentVoting from './Pages/AddEditParliamentVoting/AddEditParliamentVoting';
 import VotingsList_Manager from './Pages/VotingsList_Manager/VotingsList_Manager';
 import FillPresidentialVotingData from './Pages/FillPresidentialVotingData/FillPresidentialVotingData';
 
@@ -113,6 +115,21 @@ function App() {
                                 element={<UserHome />}
                             />
                             <Route path={PATHS.Votes} element={<Votes />} />
+                            <Route
+                                path={PATHS.SessionDashboard + ':sessionId'}
+                                element={<SessionDashboard />}
+                            ></Route>
+                            <Route
+                                path={PATHS.AddParliamentVoting + ':sessionId'}
+                                element={<AddEditParliamentVoting />}
+                            ></Route>
+                            <Route
+                                path={
+                                    PATHS.EditParliamentVoting +
+                                    ':sessionId/:votingId'
+                                }
+                                element={<AddEditParliamentVoting />}
+                            ></Route>
                         </Route>
                         <Route element={<RightsVoteValidity />}>
                             <Route path={PATHS.Vote} element={<Vote />} />
