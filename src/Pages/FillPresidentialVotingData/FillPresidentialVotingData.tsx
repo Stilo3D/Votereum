@@ -34,6 +34,7 @@ const validationSchema = Yup.object().shape({
 });
 interface formProps {
     form: unknown;
+    field: unknown;
 }
 const FillPresidentialVotingData = () => {
     const Navigate = useNavigate();
@@ -202,10 +203,10 @@ const FillPresidentialVotingData = () => {
                                             <Field
                                                 name="StartDate"
                                                 className="input-text textarea"
-                                                as="textarea"
                                             >
                                                 {({
                                                     form,
+                                                    field,
                                                 }: FieldProps<formProps>) => {
                                                     const { setFieldValue } =
                                                         form;
@@ -222,10 +223,15 @@ const FillPresidentialVotingData = () => {
                                                                     val
                                                                 );
                                                                 setFieldValue(
-                                                                    'StartDate',
+                                                                    field.name,
                                                                     val
                                                                 );
                                                             }}
+                                                            onBlur={() =>
+                                                                form.setFieldTouched(
+                                                                    field.name
+                                                                )
+                                                            }
                                                             selected={startDate}
                                                             showTimeSelect
                                                             timeCaption="Czas"
@@ -252,6 +258,7 @@ const FillPresidentialVotingData = () => {
                                             >
                                                 {({
                                                     form,
+                                                    field,
                                                 }: FieldProps<formProps>) => {
                                                     const { setFieldValue } =
                                                         form;
@@ -268,10 +275,15 @@ const FillPresidentialVotingData = () => {
                                                                     val
                                                                 );
                                                                 setFieldValue(
-                                                                    'EndDate',
+                                                                    field.name,
                                                                     val
                                                                 );
                                                             }}
+                                                            onBlur={() =>
+                                                                form.setFieldTouched(
+                                                                    field.name
+                                                                )
+                                                            }
                                                             selected={endDate}
                                                             showTimeSelect
                                                             timeCaption="Czas"
@@ -280,17 +292,6 @@ const FillPresidentialVotingData = () => {
                                                     );
                                                 }}
                                             </Field>
-                                            {/* <DatePicker
-                                                className="input-text"
-                                                locale={pl}
-                                                id="dateTime"
-                                                name="EndDate"
-                                                onChange={handleEndDateChange}
-                                                selected={endDate}
-                                                showTimeSelect
-                                                timeCaption="Czas"
-                                                dateFormat="Pp"
-                                            /> */}
                                             <ErrorMessage
                                                 name="EndDate"
                                                 component="div"
