@@ -20,6 +20,7 @@ using Votereum.Services.Interfaces;
 using Votereum.Models.Dtos;
 using Votereum.Models.Responses.Data;
 using Votereum.Utils;
+using Votereum.Models.Responses.Users;
 
 namespace Votereum.Controllers
 {

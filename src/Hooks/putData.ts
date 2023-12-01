@@ -13,7 +13,7 @@ const putData = () => {
             const response = await axiosAuth.post(
                 ENDPOINTS.CreateVoting,
                 {
-                    TypeID: data.Type,
+                    TypeId: data.Type,
                     Name: data.Title,
                     Description: data.Description,
                     ManagerId: data.MgmtPerson,
@@ -47,7 +47,7 @@ const putData = () => {
             const response = await axiosAuth.post(
                 ENDPOINTS.UpdateVoting,
                 {
-                    TypeID: data.Type,
+                    TypeId: data.Type,
                     Name: data.Title,
                     Description: data.Description,
                     ManagerId: data.MgmtPerson,
@@ -84,7 +84,7 @@ const putData = () => {
                 ENDPOINTS.CreateSessionVoting,
                 {
                     SessionId: data.Session,
-                    TypeID: data.VotingType,
+                    TypeId: data.VotingType,
                     Order: data.Order,
                     Name: data.Title,
                     Description: data.Description,
@@ -119,7 +119,7 @@ const putData = () => {
                 ENDPOINTS.UpdateSessionVoting,
                 {
                     SessionId: data.Session,
-                    TypeID: data.VotingType,
+                    TypeId: data.VotingType,
                     Order: data.Order,
                     Name: data.Title,
                     Description: data.Description,

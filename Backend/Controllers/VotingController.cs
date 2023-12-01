@@ -10,6 +10,7 @@ using Votereum.Models;
 using Votereum.Models.Requests;
 using Votereum.Models.Responses;
 using Votereum.Models.Responses.Data;
+using Votereum.Models.Responses.Votings;
 using Votereum.Services.Interfaces;
 using Votereum.Utils;
 
@@ -129,13 +130,13 @@ namespace Votereum.Controllers
             BasicResponse response;
             try
             {
-                if (req.TypeID == 1)
+                if (req.TypeId == 1)
                 {
-                    response = await _votingService.InsertVoting(req.Name, req.Description, req.TypeID, req.ManagerID);
+                    response = await _votingService.InsertVoting(req.Name, req.Description, req.TypeId, req.ManagerId);
                 }
                 else
                 {
-                    response = await _sessionService.InsertSession(req.Name, req.Description, req.ManagerID);
+                    response = await _sessionService.InsertSession(req.Name, req.Description, req.ManagerId);
                 }
                 if (response.ErrorCode != 0)
                 {
@@ -157,13 +158,13 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                if (req.TypeID == 1)
+                if (req.TypeId == 1)
                 {
-                    response = _votingService.UpdateVoting(userId,req.UpdateId, req.Name, req.Description, req.ManagerID);
+                    response = _votingService.UpdateVoting(userId,req.UpdateId, req.Name, req.Description, req.ManagerId);
                 }
                 else
                 {
-                    response = _sessionService.UpdateSession(userId, req.UpdateId, req.Name, req.Description, req.ManagerID);
+                    response = _sessionService.UpdateSession(userId, req.UpdateId, req.Name, req.Description, req.ManagerId);
                 }
                 if (response.ErrorCode != 0)
                 {

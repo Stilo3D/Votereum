@@ -42,7 +42,7 @@ namespace Votereum.Data
                 .IsUnique();
 
             modelBuilder.Entity<VoteUser>()
-                .HasKey(vu => new { vu.VoteID, vu.UserID });
+                .HasKey(vu => new { vu.VotingId, vu.UserId });
 
         }
 

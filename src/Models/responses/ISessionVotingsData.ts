@@ -7,6 +7,6 @@ export interface ISessionVotingsData {
     statusId: number;
     order: number;
     sessionId: number;
-    typeID: number;
+    typeId: number;
     results: IVoteResult[];
 }

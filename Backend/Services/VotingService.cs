@@ -28,6 +28,7 @@ using Microsoft.AspNetCore.Routing.Matching;
 using System;
 using static Microsoft.ApplicationInsights.MetricDimensionNames.TelemetryContext;
 using System.Security.Claims;
+using Votereum.Models.Responses.Votings;
 
 namespace Votereum.Services
 {
@@ -111,7 +112,7 @@ namespace Votereum.Services
                     Name = vote.Name,
                     Description = vote.Description,
                     TypeId = vote.TypeId,
-                    IsVoted = _context.VoteUsers.Any(vu => vu.UserID == UserId && vu.VoteID == vote.Id),
+                    IsVoted = _context.VoteUsers.Any(vu => vu.UserId == UserId && vu.VotingId == vote.Id),
                     StartDate = vote.StartDate,
                     EndDate = vote.EndDate,
                     StatusId = vote.CheckStatus()
@@ -182,7 +183,7 @@ namespace Votereum.Services
             var account = new Account(_configuration["Contract:privateKey"]);
             return account;
         }
-        public async Task<BasicResponse> InsertVoting(string Name, string Description, int TypeId, int ManagerID)
+        public async Task<BasicResponse> InsertVoting(string Name, string Description, int TypeId, int ManagerId)
         {
             BasicResponse response = new BasicResponse();
             var createVoting = GetFunction("addVoting");
@@ -207,7 +208,7 @@ namespace Votereum.Services
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
 
                 //_context.Votings.Add(new Voting { Id = _context.Votings.Count()+1, Name = Name, Description = Description, TypeId = TypeId, ManagerID = UserManageID, StartDate = StartDate, EndDate = EndDate });
-                _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerID, StartDate = StartDate, EndDate = EndDate });
+                _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerId, StartDate = StartDate, EndDate = EndDate });
                 _context.SaveChanges();
                 response.Message = "Głosowanie utworzone pomyślnie!";
                 //List<string> can = new List<string> { "KAMIŃSKI Paweł", "KONOPKO Sylwia", "WIŚNIEWSKI Robert", "ZAWADZKA Magdalena" };
@@ -223,10 +224,10 @@ namespace Votereum.Services
             return response;
 
         }
-        public BasicResponse UpdateVoting(int UserId, int UpdateVoteID, string Name, string Description, int ManagerID)
+        public BasicResponse UpdateVoting(int UserId, int UpdateVotingId, string Name, string Description, int ManagerId)
         {
             BasicResponse response = new BasicResponse();
-            var voting = _context.Votings.FirstOrDefault(v => v.Id == UpdateVoteID);
+            var voting = _context.Votings.FirstOrDefault(v => v.Id == UpdateVotingId);
             //if (StartDate > EndDate)
             //{
             //    return _errorService.GetErrorResponse<BasicResponse>("Data rozpoczęcia nie może być późniejsza niż zakończenia", 400);
@@ -243,7 +244,7 @@ namespace Votereum.Services
             }
             voting.Name = Name;
             voting.Description = Description;
-            voting.ManagerId = ManagerID;
+            voting.ManagerId = ManagerId;
             //Vote.StartDate = StartDate;
             //Vote.EndDate = EndDate;
             _context.SaveChanges();
@@ -251,11 +252,11 @@ namespace Votereum.Services
             return response;
 
         }
-        public async Task<BasicResponse> Vote(int VoteId, int UserId, int CandidateNumber)
+        public async Task<BasicResponse> Vote(int VotingId, int UserId, int CandidateNumber)
         {
             BasicResponse response = new BasicResponse();
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
-            var vote = _context.Votings.FirstOrDefault(v => v.Id == VoteId);
+            var vote = _context.Votings.FirstOrDefault(v => v.Id == VotingId);
             var voteMethod = GetFunction("vote");
             var account = GetAccount();
             if (user == null)
@@ -270,7 +271,7 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie masz uprawnień do oddania głosu w tym głosowaniu", 400);
             }
-            if (_context.VoteUsers.Any(vu => vu.UserID == UserId && vu.VoteID == vote.Id))
+            if (_context.VoteUsers.Any(vu => vu.UserId == UserId && vu.VotingId == vote.Id))
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Głos został już oddany", 400);
             }
@@ -278,7 +279,7 @@ namespace Votereum.Services
             if (transaction.Status.Value == new HexBigInteger(1))
             {
                 response.Message = "Zagłosowano pomyślnie";
-                _context.VoteUsers.Add(new VoteUser { UserID = UserId, VoteID = VoteId });
+                _context.VoteUsers.Add(new VoteUser { UserId = UserId, VotingId = VotingId });
                 _context.SaveChangesAsync();
             }
             else
