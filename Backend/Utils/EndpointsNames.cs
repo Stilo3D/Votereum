@@ -22,6 +22,8 @@
         public const string UpdateVotingProcedure = "UpdateVotingProcedure"; 
         public const string GetVotingsByType = "GetVotingsByType";
         public const string AddCandidates = "AddCandidates";
+        public const string RunChecking = "RunChecking";
+        public const string StopChecking = "StopChecking";
 
         ///SessionsController
         public const string GetSession = "GetSession";

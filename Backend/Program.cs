@@ -8,6 +8,15 @@ using System.Text;
 using Votereum.Services;
 using Votereum.Services.Interfaces;
 using Votereum.Models.Responses;
+using Serilog.Sinks.MSSqlServer;
+using Serilog;
+using Serilog.Events;
+using Serilog.Sinks.MSSqlServer.Sinks.MSSqlServer.Options;
+using static Serilog.Sinks.MSSqlServer.ColumnOptions;
+using Serilog.Context;
+using System.Security.Claims;
+using System.Data;
+using System.Collections.ObjectModel;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options =>
@@ -30,11 +39,27 @@ builder.Services.AddEndpointsApiExplorer();
 // Add services to the container.
 builder.Services.AddDbContext<VotereumContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DBConnection")), ServiceLifetime.Transient);
+
+// Konfiguracja loggera Serilog
+//Log.Logger = new LoggerConfiguration()
+//    .WriteTo.MSSqlServer(
+//        connectionString: builder.Configuration.GetConnectionString("DBConnection"),
+//        sinkOptions: new MSSqlServerSinkOptions { TableName = "SQLLogs" })
+//    .CreateLogger();
+// Dodaj Serilog do już istniejącego ILogger
+builder.Services.AddLogging(loggingBuilder =>
+{
+    loggingBuilder.AddSerilog();
+});
+
+
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IHTTPService, HTTPService>();
 builder.Services.AddScoped<IVotingService, VotingService>();
 builder.Services.AddScoped<ISessionService, SessionService>();
 builder.Services.AddScoped<IErrorService, ErrorService>();
+builder.Services.AddScoped<VotingStatusCheckService>();
+builder.Services.AddHostedService<VotingStatusCheckService>();
 
 builder.Services.AddAuthentication(options =>
     {
@@ -86,7 +111,6 @@ builder.Services.AddSwaggerGen(c =>
     c.EnableAnnotations();
 });
 
-
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -126,6 +150,7 @@ using (var scope = app.Services.CreateScope())
                 new SessionStatuses {Id=3, Name= "Zawieszone"},
                 new SessionStatuses {Id=4, Name= "Zamknięte"},
             };
+            dbContext.AppStates.Add(new AppState { Name="Sprawdzanie statusu wyborów", ModuleId=1, IsActive=false });
             dbContext.Roles.AddRange(roles);
             dbContext.VotingTypes.AddRange(types);
             dbContext.VotingStatuses.AddRange(votingStatuses);
@@ -179,8 +204,8 @@ using (var scope = app.Services.CreateScope())
                 new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", DateTime=new DateTime(2023,12,11,15,0,0), StatusId=0, ManagerId=3},
                 new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", DateTime=new DateTime(2024,1,15,15,0,0), StatusId=0, ManagerId=3},
             };
-            int count = dbContext.Users.Where(e => e.IsEnvoy == true & (e.RoleId==2 || e.RoleId==3)).Count();
-            dbContext.Users.AddRange(Generator.GenerateEnvoys(460-count)); 
+            int count = dbContext.Users.Where(e => e.IsEnvoy == true & (e.RoleId == 2 || e.RoleId == 3)).Count();
+            dbContext.Users.AddRange(Generator.GenerateEnvoys(460 - count));
             dbContext.Sessions.AddRange(sessions);
             dbContext.SaveChanges();
             dbContext.Votings.AddRange(votes);
@@ -194,6 +219,30 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+var columnOptions = new ColumnOptions
+{
+    AdditionalColumns = new Collection<SqlColumn>
+    {
+        new SqlColumn("UserId",SqlDbType.Int),
+    }
+};
+
+//// Konfiguracja loggera Serilog
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.MSSqlServer(
+        connectionString: builder.Configuration.GetConnectionString("DBConnection"),
+        sinkOptions: new SinkOptions { TableName = "Logs", AutoCreateSqlTable = true }
+                , null, null, LogEventLevel.Information, null, columnOptions: columnOptions, null, null)
+    .MinimumLevel.Override("Microsoft", LogEventLevel.Error)
+    .CreateLogger();
+
+//Log.Logger = new LoggerConfiguration()
+//    .WriteTo.MSSqlServer(
+//        connectionString: builder.Configuration.GetConnectionString("DBConnection"),
+//        sinkOptions: new MSSqlServerSinkOptions { TableName = "Logs", AutoCreateSqlTable = true },
+//        restrictedToMinimumLevel: LogEventLevel.Information)
+//    .MinimumLevel.Override("Microsoft", LogEventLevel.Error)
+//    .CreateLogger();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -210,6 +259,14 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.Use(async (httpContext, next) =>
+{
+    var userId = httpContext.User.Identity.IsAuthenticated ? httpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value : null;
+
+    LogContext.PushProperty("UserId", userId);
+
+    await next.Invoke();
+});
 
 app.MapControllers();
 

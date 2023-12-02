@@ -11,6 +11,7 @@ using Votereum.Models.Requests;
 using Votereum.Models.Responses;
 using Votereum.Models.Responses.Data;
 using Votereum.Models.Responses.Votings;
+using Votereum.Services;
 using Votereum.Services.Interfaces;
 using Votereum.Utils;
 
@@ -24,14 +25,16 @@ namespace Votereum.Controllers
         private readonly IConfiguration _configuration;
         private readonly IVotingService _votingService;
         private readonly ISessionService _sessionService;
+        private readonly VotingStatusCheckService _statusCheckService;
         private readonly IHTTPService _httpService;
 
-        public VotingController(VotereumContext context, IConfiguration configuration, IVotingService votingservice, ISessionService sessionService, IHTTPService httpservice)
+        public VotingController(VotereumContext context, IConfiguration configuration, IVotingService votingservice, ISessionService sessionService, VotingStatusCheckService statusCheckService, IHTTPService httpservice)
         {
             _context = context;
             _configuration = configuration;
             _votingService = votingservice;
             _sessionService = sessionService;
+            _statusCheckService = statusCheckService;
             _httpService = httpservice;
         }
 
@@ -207,6 +210,46 @@ namespace Votereum.Controllers
             try
             {
                 response = await _votingService.GetVotingsByType(VotingType);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.RunChecking)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
+        public async Task<ActionResult<BasicResponse>> RunChecking()
+        {
+            BasicResponse response = new();
+            try
+            {
+                response.Message = _statusCheckService.StartMonitoring();
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.StopChecking)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
+        public async Task<ActionResult<BasicResponse>> StopChecking()
+        {
+            BasicResponse response = new();
+            try
+            {
+                response.Message = _statusCheckService.StopMonitoring();
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

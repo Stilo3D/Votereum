@@ -36,6 +36,8 @@ namespace Votereum.Services
     {
         private readonly VotereumContext _context;
         private readonly IConfiguration _configuration;
+        //private readonly VotingStatusCheckService _statusCheckService;
+
         private readonly IErrorService _errorService;
 
         public VotingService(VotereumContext context, IConfiguration configuration, IErrorService errorService)
@@ -43,6 +45,7 @@ namespace Votereum.Services
             _context = context;
             _configuration = configuration;
             _errorService = errorService;
+            //_statusCheckService = statusCheckService;
         }
         public VotingProcedureResponse GetVoting(int UserId, int VotingId)
         {
@@ -115,7 +118,7 @@ namespace Votereum.Services
                     IsVoted = _context.VoteUsers.Any(vu => vu.UserId == UserId && vu.VotingId == vote.Id),
                     StartDate = vote.StartDate,
                     EndDate = vote.EndDate,
-                    StatusId = vote.CheckStatus()
+                    StatusId = vote.StatusId
                 };
                 foreach ((int candidateId, string name, int Votings) in results.candidatesIds
                     .Zip(results.CandidatesNames, (e1, e2) => (e1, e2))
@@ -166,7 +169,7 @@ namespace Votereum.Services
                     TypeId = vote.TypeId,
                     TypeName = vote.Type.Name,
                     EndDate = vote.EndDate,
-                    StatusId = vote.CheckStatus(),
+                    StatusId = vote.StatusId,
                 });
             }
             return response;
@@ -342,7 +345,7 @@ namespace Votereum.Services
                     TypeId = vote.TypeId,
                     TypeName = vote.Type.Name,
                     StartDate = vote.StartDate,
-                    StatusId = vote.CheckStatus(),
+                    StatusId = vote.StatusId,
                     ManagerId = vote.ManagerId,
                     EndDate = vote.EndDate,
                 });

@@ -23,10 +23,11 @@ namespace Votereum.Data
         public DbSet<VoteUser> VoteUsers { get; set; }
         public DbSet<SessionsParliament> Sessions { get; set; }
         public DbSet<SessionStatuses> SessionStatuses { get; set; } //change to VotingStatuses
+        public DbSet<SQLLogs> SQLLogs { get; set; }
+        public DbSet<AppState> AppStates { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            // Włącz logowanie danych wrażliwych
             optionsBuilder.EnableSensitiveDataLogging();
         }
 
