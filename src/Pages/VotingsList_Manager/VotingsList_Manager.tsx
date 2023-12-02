@@ -95,7 +95,7 @@ const VotingsList_Manager = () => {
                                         }}
                                     >
                                         {voting.endDate
-                                            .toString()
+                                            ?.toString()
                                             .replace('T', ' ')}
                                     </TableCell>
                                 </TableRow>

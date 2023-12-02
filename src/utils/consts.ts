@@ -48,6 +48,8 @@ export const ENDPOINTS = {
     ///Voting
     GetVoting: '/Voting/GetVotingProcedure',
     AddCandidates: '/Voting/AddCandidates',
+    OpenVoting: '/Voting/OpenVoting',
+    CloseVoting: '/Voting/CloseVoting',
     GetUserVotings: 'Voting/GetUserVotings',
     SetUserRole: '/Users/SetUserRole',
     SendVote: 'Voting/Vote',
