@@ -44,8 +44,7 @@ const AddCandidates = () => {
             if (response.succeed) {
                 showSnackbar('Kandydaci dodani pomyślnie', 'success');
                 navigate(PATHS.DisplayManagerVotingsList);
-            } else
-                showSnackbar(response.errorMessage || 'Wystąpił błąd', 'error');
+            } else showSnackbar(response.message || 'Wystąpił błąd', 'error');
         } else showSnackbar('Dodaj przynajmniej dwóch kandydatów', 'error');
 
         setIsLoading(false);

@@ -31,7 +31,7 @@ const useVotings = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -68,7 +68,7 @@ const useVotings = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -94,7 +94,7 @@ const useVotings = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -122,7 +122,7 @@ const useVotings = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -149,7 +149,7 @@ const useVotings = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',

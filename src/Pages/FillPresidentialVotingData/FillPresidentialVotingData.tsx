@@ -31,7 +31,7 @@ const validationSchema = Yup.object().shape({
     EndDate: Yup.date()
         .required('Pole wymagane')
         .when(['StartDate'], (StartDate, schema) => {
-            return StartDate
+            return StartDate instanceof Date
                 ? schema.min(
                       StartDate,
                       'Czas zamknięcia musi być później niż czas startu'
@@ -152,10 +152,10 @@ const FillPresidentialVotingData = () => {
             showSnackbar(response.message || '', 'success');
         } else
             showSnackbar(
-                response.errorMessage || 'Wystąpił nieoczekiwany błąd',
+                response.message || 'Wystąpił nieoczekiwany błąd',
                 'error'
             );
-        if (response.errorMessage) setErrorMessage(response.errorMessage);
+        if (response.message) setErrorMessage(response.message);
         setIsLoading(false);
     };
 

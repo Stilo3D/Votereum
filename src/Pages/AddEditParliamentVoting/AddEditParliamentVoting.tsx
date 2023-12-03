@@ -94,12 +94,12 @@ const AddEditParliamentVoting = () => {
             showSnackbar(response.message || '', 'success');
         } else {
             showSnackbar(
-                response.errorMessage || 'Wystąpił nieoczekiwany błąd',
+                response.message || 'Wystąpił nieoczekiwany błąd',
                 'error'
             );
         }
-        if (response.errorMessage) {
-            setErrorMessage(response.errorMessage);
+        if (response.message) {
+            setErrorMessage(response.message);
         }
         setIsLoading(false);
     };

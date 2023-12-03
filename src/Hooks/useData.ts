@@ -26,7 +26,7 @@ const useData = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -52,7 +52,7 @@ const useData = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -87,7 +87,7 @@ const useData = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -119,7 +119,7 @@ const useData = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -141,7 +141,7 @@ const useData = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -171,7 +171,7 @@ const useData = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -202,7 +202,7 @@ const useData = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -224,7 +224,7 @@ const useData = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -259,7 +259,7 @@ const useData = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',

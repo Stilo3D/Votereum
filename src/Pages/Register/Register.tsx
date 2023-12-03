@@ -42,10 +42,10 @@ export const Register = () => {
         if (response.succeed) {
             showSnackbar('Zarejestrowano pomyślnie', 'success');
         } else {
-            showSnackbar(response.errorMessage || 'Wystąpił błąd', 'error');
+            showSnackbar(response.message || 'Wystąpił błąd', 'error');
         }
-        if (response.errorMessage) {
-            setErrorMessage(response.errorMessage);
+        if (response.message) {
+            setErrorMessage(response.message);
         }
     };
 
