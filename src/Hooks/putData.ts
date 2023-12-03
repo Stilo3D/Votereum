@@ -40,7 +40,7 @@ const putData = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -75,7 +75,7 @@ const putData = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -110,7 +110,7 @@ const putData = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -146,7 +146,7 @@ const putData = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -182,7 +182,7 @@ const putData = () => {
             const axiosError = error as AxiosError;
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',
@@ -222,7 +222,7 @@ const putData = () => {
 
             return {
                 succeed: false,
-                errorMessage:
+                message:
                     axiosError.response !== undefined
                         ? axiosError.response.data
                         : 'Wystapił błąd',

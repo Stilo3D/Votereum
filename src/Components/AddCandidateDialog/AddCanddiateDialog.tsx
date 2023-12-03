@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import './AddCandidateDialog.css';
 import {
     Button,
     Dialog,
@@ -6,8 +7,7 @@ import {
     DialogTitle,
     FormHelperText,
     TextField,
-} from '@material-ui/core';
-import './AddCandidateDialog.css';
+} from '@mui/material';
 
 const AddCandidateDialog: React.FC<AddCandidateDialogProps> = ({
     open,
