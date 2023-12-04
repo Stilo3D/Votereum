@@ -102,24 +102,11 @@ const useVotings = () => {
         }
     };
 
-    const addCandidates = async (data: string[]): Promise<IServerResponse> => {
+    const openVoting = async (id?: number): Promise<IServerResponse> => {
         try {
-            userToState();
-            let userId = user?.id;
-            if (userId == undefined || userId == null) {
-                const token = localStorage.getItem(LOCALSTORAGE.accessToken);
-                if (token) {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    const decodedToken: any = jwtDecode(token);
-                    userId = decodedToken.sub;
-                }
-            }
-            await axiosAuth.post(
-                ENDPOINTS.AddCandidates,
-                {
-                    candidatesList: data,
-                    userId: userId,
-                },
+            const response = await axiosAuth.post(
+                ENDPOINTS.OpenVoting + '?VotingId=' + id,
+                {},
                 {
                     headers: {
                         'Content-Type': 'application/json',
@@ -129,10 +116,37 @@ const useVotings = () => {
                     },
                 }
             );
-            return { succeed: true };
+
+            return { succeed: true, message: response.data.message };
         } catch (error) {
             const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
+    const closeVoting = async (id?: number): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(
+                ENDPOINTS.CloseVoting + '?VotingId=' + id,
+                {},
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
 
+            return { succeed: true, message: response.data.message };
+        } catch (error) {
+            const axiosError = error as AxiosError;
             return {
                 succeed: false,
                 errorMessage:
@@ -147,7 +161,8 @@ const useVotings = () => {
         getVoting,
         getVotings,
         getVotingsByType,
-        addCandidates,
+        openVoting,
+        closeVoting,
     };
 };
 export default useVotings;

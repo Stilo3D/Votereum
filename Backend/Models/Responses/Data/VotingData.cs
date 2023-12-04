@@ -11,6 +11,7 @@ namespace Votereum.Models.Responses.Data
         public string? TypeName { get; set; }
         public bool? IsVoted { get; set; }
         public int StatusId { get; set; } 
+        public string? StatusName { get; set; } 
         public int? ManagerId { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }

@@ -44,7 +44,7 @@ namespace Votereum.Controllers
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
                 if (TypeId == 1)
                 {
-                    response = _votingService.GetVoting(userId,VotingId);
+                    response = _votingService.GetVoting(userId, VotingId);
                 }
                 else
                 {
@@ -150,7 +150,7 @@ namespace Votereum.Controllers
         }
 
         [HttpPost(EndpointsNames.UpdateVotingProcedure)]
-        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
         public ActionResult<BasicResponse> UpdateVotingProcedure([FromBody] VotingProcedureInsertReq req)
         {
             BasicResponse response;
@@ -159,7 +159,7 @@ namespace Votereum.Controllers
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
                 if (req.TypeID == 1)
                 {
-                    response = _votingService.UpdateVoting(userId,req.UpdateId, req.Name, req.Description, req.ManagerID);
+                    response = _votingService.UpdateVoting(userId, req.UpdateId, req.Name, req.Description, req.ManagerID);
                 }
                 else
                 {
@@ -177,6 +177,66 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
+        [HttpPost(EndpointsNames.UpdateVotingProcedureAsManager)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<BasicResponse> UpdateVotingProcedureAsManager([FromBody] UpdateVotingProcedureAsManagerReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _votingService.UpdateVotingAsManager(userId, req.VotingId, req.Name, req.Description, req.StartDate, req.EndDate);
+
+                if (response.ErrorCode != 0)
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.OpenVoting)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public async Task<ActionResult<BasicResponse>> OpenVoting(int VotingId)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = await _votingService.OpenVoting(userId, VotingId);
+
+                if (response.ErrorCode != 0)
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+        [HttpPost(EndpointsNames.CloseVoting)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public async Task<ActionResult<BasicResponse>> CloseVoting(int VotingId)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = await _votingService.CloseVoting(userId, VotingId);
+
+                if (response.ErrorCode != 0)
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+
         [HttpPost(EndpointsNames.AddCandidates)]
         [Authorize(Roles = RoleAccessRights.Manager)]
         public async Task<ActionResult<BasicResponse>> AddCandidates(AddCandidatesReq updateCandidates)
@@ -186,7 +246,7 @@ namespace Votereum.Controllers
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
                 response = await _votingService.AddCandidates(updateCandidates.CandidatesList, userId);
-                
+
                 if (response.ErrorCode != 0)
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
             }

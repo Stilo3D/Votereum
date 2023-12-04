@@ -6,14 +6,14 @@ import { useNavigate } from 'react-router-dom';
 import DeleteCandidate from '../../Components/DeleteCandidate/DeleteCandidate';
 import AddCandidateDialog from '../../Components/AddCandidateDialog/AddCanddiateDialog';
 import { useSnackbar } from '../../Hooks/useSnackbar';
-import useVotings from '../../Hooks/useVotings';
 import { PATHS } from '../../utils/consts';
 import useStore from '../../Zustand/useStore';
 import Loader from '../../Hooks/Loader';
+import putData from '../../Hooks/putData';
 
 const AddCandidates = () => {
     const navigate = useNavigate();
-    const { addCandidates } = useVotings();
+    const { addCandidates } = putData();
     const [candidates, setCandidates] = useState<string[]>([]);
     const [openDialog, setOpenDialog] = useState(false);
     const { isLoading, setIsLoading } = useStore();
