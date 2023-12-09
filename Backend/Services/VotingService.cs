@@ -57,12 +57,13 @@ namespace Votereum.Services
             return response;
         }
 
+        
+
         public async Task<VotingsResponse> GetUserVotings(int UserId)
         {
             VotingsResponse response = new VotingsResponse();
             response.votings = new List<VotingData>();
             var account = GetAccount();
-            //var VotingsData = _context.Votings.Include(v => v.Type).Where(u => (u.TypeId == 1) || (u.TypeId != 1 && user.RoleId == 3)).ToList(); //RoleID=3 dla posła
             var checkActiveVoting = GetFunction("anyVotingActive");
 
             var detectActiveVoting = await checkActiveVoting.CallAsync<bool>(account.Address, null, null, new object[0]);
@@ -118,6 +119,42 @@ namespace Votereum.Services
             }
 
             //}
+            return response;
+        }
+         public async Task<VotingResults> GetVotingResults(int UserId, int VotingId)
+        {
+            VotingResults response = new VotingResults();
+             var account = GetAccount();
+            var getAllResultsFun = GetFunction("getAllResults");
+            var foundVoting = await _context.Votings.FirstOrDefaultAsync(v => v.Id == VotingId);
+            
+            if (foundVoting != null)
+            {
+                object[] _input = new object[0];
+                var results = await getAllResultsFun.CallDeserializingToObjectAsync<VotingResultsDto>(account.Address, null, null, new object[] { VotingId});
+                var sum = results.Votes.Sum();
+                var parsedVoting = new VotingResults
+                {
+                    Name = foundVoting.Name,
+                    StartDate = foundVoting.StartDate,
+                    EndDate = foundVoting.EndDate,
+                };
+
+                foreach ((int candidateId, string name, int Votings) in results.candidatesIds
+                    .Zip(results.CandidatesNames, (e1, e2) => (e1, e2))
+                    .Zip(results.Votes, (e1, e3) => (e1.Item1, e1.Item2, e3)))
+                {
+                    parsedVoting.Results.Add(new VoteResultsData
+                    {
+                        CandidateNr = candidateId,
+                        Name = name,
+                        VotesPercetage = sum > 0 ? (double)Math.Round(((decimal)Votings / sum) * 100, 2) : 0,
+                    }); ;
+                };
+                response = parsedVoting;
+            }
+            else return _errorService.GetErrorResponse<VotingResults>("Nie znaleziono głosowania", 404);            
+           
             return response;
         }
 

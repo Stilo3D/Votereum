@@ -15,6 +15,7 @@ import Tile from '../../Components/Tile/Tile';
 import { useNavigate } from 'react-router-dom';
 import useStore from '../../Zustand/useStore';
 import useSessions from '../../Hooks/useSessions';
+import ReadMoreIcon from '@mui/icons-material/ReadMore';
 
 const Votes = () => {
     const { getVotingsByType } = useVotings();
@@ -57,6 +58,9 @@ const Votes = () => {
         type == 1
             ? navigate(PATHS.UpdateVoting + id)
             : navigate(PATHS.UpdateSession + id);
+    };
+    const openResults = async (id: number) => {
+        navigate(PATHS.DisplayVotingResults + id);
     };
 
     return (
@@ -119,6 +123,17 @@ const Votes = () => {
                                                         fontSize="0.7em"
                                                     />
                                                 ) : null}
+                                                <ReadMoreIcon
+                                                    className="presidential-votings-displayResult"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        openResults(
+                                                            presidentialVotings[
+                                                                index
+                                                            ]?.id
+                                                        );
+                                                    }}
+                                                />
                                             </ListItemButton>
                                         </ListItem>
                                     )}

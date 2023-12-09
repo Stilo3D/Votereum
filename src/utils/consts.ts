@@ -22,6 +22,7 @@ export const PATHS = {
     FillPresidentialVotingData: '/FillPresidentialVoting/',
     AddCandidates: '/AddCandidates/',
     DisplayManagerVotingsList: '/VotingsList',
+    DisplayVotingResults: '/VotingResults/',
     UpdateVoting: '/UpdateVoting/',
     UpdateSession: '/UpdateSession/',
     UsersList: '/UsersList',
@@ -57,7 +58,7 @@ export const ENDPOINTS = {
     UpdateVoting: '/Voting/UpdateVotingProcedure',
     UpdateVotingAsManager: '/Voting/UpdateVotingProcedureAsManager',
     GetManagerVotings: '/Voting/GetManagerUserVotings',
-    GetVotingResults: '/Voting/GetVoteResults',
+    GetVotingResults: '/Voting/GetVotingResults',
     GetVotingsByType: '/Voting/GetVotingsByType',
     //Sessions
     GetSessionsParliament: '/Sessions/GetSessions',
