@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Nethereum.Hex.HexTypes;
+using NUnit.Framework;
 using Votereum.Data;
 using Votereum.Models;
 using Votereum.Models.Dtos;
@@ -57,7 +58,7 @@ namespace Votereum.Services
             return response;
         }
 
-        
+
 
         public async Task<VotingsResponse> GetUserVotings(int UserId)
         {
@@ -100,7 +101,7 @@ namespace Votereum.Services
                     EndDate = vote.EndDate,
                     StatusId = vote.CheckStatus()
                 };
-                foreach ((int candidateId, string name, int Votings) in results.candidatesIds
+                foreach ((int candidateId, string name, int votes) in results.candidatesIds
                     .Zip(results.CandidatesNames, (e1, e2) => (e1, e2))
                     .Zip(results.Votes, (e1, e3) => (e1.Item1, e1.Item2, e3)))
                 {
@@ -108,8 +109,8 @@ namespace Votereum.Services
                     {
                         CandidateNr = candidateId,
                         Name = name,
-                        VotesPercetage = sum > 0 ? (double)Math.Round(((decimal)Votings / sum) * 100, 2) : 0,
-                    }); ;
+                        percentageOfVotes = sum > 0 ? (double)Math.Round(((decimal)votes / sum) * 100, 2) : 0,
+                    }); 
                 };
                 response.votings.Add(newVote);
             }
@@ -121,17 +122,20 @@ namespace Votereum.Services
             //}
             return response;
         }
-         public async Task<VotingResults> GetVotingResults(int UserId, int VotingId)
+        public async Task<VotingResults> GetVotingResults(int UserId, int VotingId)
         {
             VotingResults response = new VotingResults();
-             var account = GetAccount();
+            var account = GetAccount();
             var getAllResultsFun = GetFunction("getAllResults");
             var foundVoting = await _context.Votings.FirstOrDefaultAsync(v => v.Id == VotingId);
-            
+            var user = await _context.Users.FirstOrDefaultAsync(user => user.Id == UserId);
+            if (user?.RoleId! != 1 && foundVoting?.ManagerId != UserId)
+                return _errorService.GetErrorResponse<VotingResults>("Brak wystarczających uprawnień", 401);
+
             if (foundVoting != null)
             {
                 object[] _input = new object[0];
-                var results = await getAllResultsFun.CallDeserializingToObjectAsync<VotingResultsDto>(account.Address, null, null, new object[] { VotingId});
+                var results = await getAllResultsFun.CallDeserializingToObjectAsync<VotingResultsDto>(account.Address, null, null, new object[] { VotingId });
                 var sum = results.Votes.Sum();
                 var parsedVoting = new VotingResults
                 {
@@ -140,7 +144,7 @@ namespace Votereum.Services
                     EndDate = foundVoting.EndDate,
                 };
 
-                foreach ((int candidateId, string name, int Votings) in results.candidatesIds
+                foreach ((int candidateId, string name, int votes) in results.candidatesIds
                     .Zip(results.CandidatesNames, (e1, e2) => (e1, e2))
                     .Zip(results.Votes, (e1, e3) => (e1.Item1, e1.Item2, e3)))
                 {
@@ -148,13 +152,14 @@ namespace Votereum.Services
                     {
                         CandidateNr = candidateId,
                         Name = name,
-                        VotesPercetage = sum > 0 ? (double)Math.Round(((decimal)Votings / sum) * 100, 2) : 0,
+                        percentageOfVotes = sum > 0 ? (double)Math.Round(((decimal)votes / sum) * 100, 2) : 0,
+                        votes = votes
                     }); ;
                 };
                 response = parsedVoting;
             }
-            else return _errorService.GetErrorResponse<VotingResults>("Nie znaleziono głosowania", 404);            
-           
+            else return _errorService.GetErrorResponse<VotingResults>("Nie znaleziono głosowania", 404);
+
             return response;
         }
 
@@ -216,14 +221,14 @@ namespace Votereum.Services
             var createVoting = GetFunction("addVoting");
             var getVotingId = GetFunction("getLatestVotingId");
             var account = GetAccount();
-            var CLEARSMARTCONTRACTSTATE = await GetFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
+            //var CLEARSMARTCONTRACTSTATE = await GetFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
             var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
 
             if (createVotingTx.Status.Value == new HexBigInteger(1))
             {
                 object[] _input = new object[0];
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
-                _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
+                //_context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
                 _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerID });
                 _context.SaveChanges();
                 response.Message = "Głosowanie utworzone pomyślnie!";
@@ -392,7 +397,7 @@ namespace Votereum.Services
             VotingsResponse response = new VotingsResponse();
             response.votings = new List<VotingData>();
 
-            var Votings = _context.Votings.Include(v => v.Type).Where(u => u.TypeId == VotingType).OrderBy(v => v.StatusId).ThenByDescending(v => v.EndDate).ToList(); 
+            var Votings = _context.Votings.Include(v => v.Type).Where(u => u.TypeId == VotingType).OrderBy(v => v.StatusId).ThenByDescending(v => v.EndDate).ToList();
             if (Votings.Count == 0)
                 return _errorService.GetErrorResponse<VotingsResponse>("Nie znaleziono głosowania", 404);
 

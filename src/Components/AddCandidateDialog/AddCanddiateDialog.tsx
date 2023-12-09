@@ -53,7 +53,7 @@ const AddCandidateDialog: React.FC<AddCandidateDialogProps> = ({
             }}
         >
             <DialogTitle>Dodaj kandydata</DialogTitle>
-            <DialogContent>
+            <DialogContent className="custom-dialog_content">
                 <TextField
                     label="Podaj imię i nazwisko"
                     value={candidateName}
@@ -73,14 +73,12 @@ const AddCandidateDialog: React.FC<AddCandidateDialogProps> = ({
                     InputProps={{
                         style: {
                             color: 'white',
-                            border: `1px solid ${mainColor}`,
                             borderRadius: '6px',
                             padding: '0px 5px',
                         },
                     }}
                     InputLabelProps={{
                         style: {
-                            marginLeft: '3%',
                             color: `${mainColor}`,
                         },
                     }}

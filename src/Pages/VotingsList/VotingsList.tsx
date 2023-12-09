@@ -59,9 +59,6 @@ const Votes = () => {
             ? navigate(PATHS.UpdateVoting + id)
             : navigate(PATHS.UpdateSession + id);
     };
-    const openResults = async (id: number) => {
-        navigate(PATHS.DisplayVotingResults + id);
-    };
 
     return (
         <div className="votings-view-container">
@@ -122,18 +119,21 @@ const Votes = () => {
                                                         color="Green"
                                                         fontSize="0.7em"
                                                     />
+                                                ) : presidentialVotings[index]
+                                                      ?.statusId == 3 ? (
+                                                    <ReadMoreIcon
+                                                        className="presidential-votings-displayResult"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            navigate(
+                                                                PATHS.DisplayVotingResults +
+                                                                    presidentialVotings[
+                                                                        index
+                                                                    ]?.id
+                                                            );
+                                                        }}
+                                                    />
                                                 ) : null}
-                                                <ReadMoreIcon
-                                                    className="presidential-votings-displayResult"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        openResults(
-                                                            presidentialVotings[
-                                                                index
-                                                            ]?.id
-                                                        );
-                                                    }}
-                                                />
                                             </ListItemButton>
                                         </ListItem>
                                     )}
