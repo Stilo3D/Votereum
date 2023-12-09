@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ErrorMessage, Field, FieldProps, Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import './FillPresidentialVotingData.css';
-import putData from '../../Hooks/putData';
+import usePutData from '../../Hooks/usePutData';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useSnackbar } from '../../Hooks/useSnackbar';
 import useVotings from '../../Hooks/useVotings';
@@ -49,7 +49,7 @@ type actionsType = 'open' | 'close';
 const FillPresidentialVotingData = () => {
     const Navigate = useNavigate();
     const showSnackbar = useSnackbar();
-    const { updateVotingProcedureAsManager } = putData();
+    const { updateVotingProcedureAsManager } = usePutData();
     const { getVoting, openVoting, closeVoting } = useVotings();
     const [errorMessage, setErrorMessage] = useState('');
     const [getVotingId, setVotingId] = useState<number>();

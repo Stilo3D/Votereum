@@ -227,7 +227,7 @@ namespace Votereum.Services
                 return _errorService.GetErrorResponse<BasicResponse>("Błędna data rozpoczęcia i zakończenia głosowania", 502);
 
             var user = _context.Users.Include(u => u.Role).FirstOrDefault(u => u.Id == UserId);
-            if (user.Id != voting.ManagerId)
+            if (user.Id == voting.ManagerId)
                 return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie posiadasz uprawnień do tego głosowania", 403);
 
             voting.Name = Name;

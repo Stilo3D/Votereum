@@ -9,7 +9,7 @@ import { ICreateParliamentVotingState } from '../Models/CreateParliamentVotingSt
 import { IUpdateVotingProcedure } from '../Models/requests/IUpdateVotingProcedure';
 import jwtDecode from 'jwt-decode';
 
-const putData = () => {
+const usePutData = () => {
     const { user } = useStore();
     const { userToState } = AuthService();
 
@@ -238,4 +238,4 @@ const putData = () => {
         updateParliamentVoting,
     };
 };
-export default putData;
+export default usePutData;
