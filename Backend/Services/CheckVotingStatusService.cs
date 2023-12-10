@@ -5,14 +5,14 @@ using Votereum.Services.Interfaces;
 
 namespace Votereum.Services
 {
-    public class VotingStatusCheckService : BackgroundService
+    public class CheckVotingStatusService : BackgroundService
     {
         private readonly IServiceProvider _serviceProvider;
-        private readonly ILogger<VotingStatusCheckService> _logger;
+        private readonly ILogger<CheckVotingStatusService> _logger;
         private readonly object _contextLock = new object();
         private VotereumContext _context;
 
-        public VotingStatusCheckService(IServiceProvider serviceProvider, ILogger<VotingStatusCheckService> logger)
+        public CheckVotingStatusService(IServiceProvider serviceProvider, ILogger<CheckVotingStatusService> logger)
         {
             _serviceProvider = serviceProvider;
             _logger = logger;

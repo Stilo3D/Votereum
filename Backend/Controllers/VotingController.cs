@@ -25,10 +25,10 @@ namespace Votereum.Controllers
         private readonly IConfiguration _configuration;
         private readonly IVotingService _votingService;
         private readonly ISessionService _sessionService;
-        private readonly VotingStatusCheckService _statusCheckService;
+        private readonly CheckVotingStatusService _statusCheckService;
         private readonly IHTTPService _httpService;
 
-        public VotingController(VotereumContext context, IConfiguration configuration, IVotingService votingservice, ISessionService sessionService, VotingStatusCheckService statusCheckService, IHTTPService httpservice)
+        public VotingController(VotereumContext context, IConfiguration configuration, IVotingService votingservice, ISessionService sessionService, CheckVotingStatusService statusCheckService, IHTTPService httpservice)
         {
             _context = context;
             _configuration = configuration;

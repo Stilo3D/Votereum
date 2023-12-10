@@ -58,8 +58,8 @@ builder.Services.AddScoped<IHTTPService, HTTPService>();
 builder.Services.AddScoped<IVotingService, VotingService>();
 builder.Services.AddScoped<ISessionService, SessionService>();
 builder.Services.AddScoped<IErrorService, ErrorService>();
-builder.Services.AddScoped<VotingStatusCheckService>();
-builder.Services.AddHostedService<VotingStatusCheckService>();
+builder.Services.AddScoped<CheckVotingStatusService>();
+builder.Services.AddHostedService<CheckVotingStatusService>();
 
 builder.Services.AddAuthentication(options =>
     {
