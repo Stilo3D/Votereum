@@ -8,8 +8,8 @@ namespace Votereum.Models.Requests
     {
         public string Name { get; set; }
         public string Description { get; set; }
-        public int TypeID { get; set; }
-        public int ManagerID { get; set; }
+        public int TypeId { get; set; }
+        public int ManagerId { get; set; }
         public int UpdateId { get; set; }
     }
 }

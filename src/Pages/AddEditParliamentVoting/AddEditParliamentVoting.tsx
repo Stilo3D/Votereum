@@ -58,7 +58,7 @@ const AddEditParliamentVoting = () => {
                     if (voting) {
                         setInitialValues({
                             Session: voting?.sessionId,
-                            VotingType: voting?.typeID,
+                            VotingType: voting?.typeId,
                             Order: voting?.order,
                             Title: voting?.name,
                             Description: voting?.description,

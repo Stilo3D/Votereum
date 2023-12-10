@@ -120,7 +120,7 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = await _sessionService.InsertSessionVoting(userId,req.SessionId, req.TypeID, req.Order, req.Name, req.Description);
+                response = await _sessionService.InsertSessionVoting(userId,req.SessionId, req.TypeId, req.Order, req.Name, req.Description);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -141,7 +141,7 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = _sessionService.UpdateSessionVoting(userId, req.UpdateId, req.SessionId, req.TypeID, req.Order, req.Name, req.Description);
+                response = _sessionService.UpdateSessionVoting(userId, req.UpdateId, req.SessionId, req.TypeId, req.Order, req.Name, req.Description);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

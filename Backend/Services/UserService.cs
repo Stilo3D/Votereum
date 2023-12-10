@@ -20,7 +20,7 @@ using Votereum.Services.Interfaces;
 using Votereum.Models.Dtos;
 using Votereum.Models.Responses.Data;
 using System.Drawing.Printing;
-
+using Votereum.Models.Responses.Users;
 
 namespace Votereum.Services
 {
@@ -192,7 +192,7 @@ namespace Votereum.Services
                     Position = user.Position,
                 });
             }
-            result.allUsersNumber = users.Count();
+            result.numberOfEnvoys = users.Count();
             return result;
         }
 
@@ -309,19 +309,19 @@ namespace Votereum.Services
             return result;
         }
 
-        public BasicResponse SetUserRole(int userID, int roleID)
+        public BasicResponse SetUserRole(int userId, int roleId)
         {
             BasicResponse result = new BasicResponse();
-            var user = _context.Users.Include(u => u.Role).FirstOrDefault(user => user.Id == userID);
+            var user = _context.Users.Include(u => u.Role).FirstOrDefault(user => user.Id == userId);
             if (user == null)
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono użytkownika", 404);
             }
-            if (_context.Roles.FirstOrDefault(role => role.Id == roleID) == null)
+            if (_context.Roles.FirstOrDefault(role => role.Id == roleId) == null)
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono roli", 404);
             }
-            user.RoleId = roleID;
+            user.RoleId = roleId;
             _context.SaveChanges();
             result.Message = "Pomyślnie zmieniono role";
             return result;
