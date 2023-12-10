@@ -6,6 +6,7 @@ interface IVotingsList_Presidential {
     typeName: string;
     endDate: string;
     statusId: number;
+    statusName: string;
 }
 
 export default IVotingsList_Presidential;

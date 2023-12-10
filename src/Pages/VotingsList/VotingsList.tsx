@@ -52,9 +52,8 @@ const Votes = () => {
 
     const selectVoting = async (id: number, type: number) => {
         const vote = presidentialVotings.find((element) => element.id === id);
-        if (vote != undefined) {
-            setVote(vote);
-        }
+        if (vote != undefined) setVote(vote);
+
         type == 1
             ? navigate(PATHS.UpdateVoting + id)
             : navigate(PATHS.UpdateSession + id);
@@ -113,9 +112,8 @@ const Votes = () => {
                                                     }
                                                 />
                                                 {presidentialVotings[index]
-                                                    ?.statusId == 1 ? (
+                                                    ?.statusId == 2 ? (
                                                     <Tile
-                                                        // className="activeTile"
                                                         text="Aktywne"
                                                         color="Green"
                                                         fontSize="0.7em"

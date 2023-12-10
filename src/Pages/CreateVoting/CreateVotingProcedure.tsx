@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import Button from '../../Components/Button/Button';
 import { useEffect, useState } from 'react';
 import { ErrorMessage, Field, Form, Formik } from 'formik';
@@ -30,7 +29,9 @@ const validationSchema = Yup.object().shape({
 interface CreateVotingProps {
     typeId: number;
 }
-const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
+const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
+    typeId,
+}: CreateVotingProps) => {
     const Navigate = useNavigate();
     const showSnackbar = useSnackbar();
     const { createVotingProcedure, updateVotingProcedure } = putData();
@@ -39,6 +40,7 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
     const { isLoading, setIsLoading, setVote } = useStore();
     const [managePeople, setManagePeople] = useState<IUsersPartData[]>([]);
     const [errorMessage, setErrorMessage] = useState('');
+    const [disabledFields, setDisabledFields] = useState<boolean>(false);
     const [idUpdate, setIdUpdate] = useState(0);
     const params = useParams<{ votingProcedureId: string }>();
     const [initialValues, setInitialValues] = useState({
@@ -59,17 +61,18 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                 );
                 if (response.succeed) {
                     const data = JSON.stringify(response.data);
-                    const votesData = JSON.parse(data);
-                    const vote: IVotingData = votesData;
-                    if (vote && vote.managerId) {
+                    const votingsData = JSON.parse(data);
+                    const voting: IVotingData = votingsData;
+
+                    if (voting && voting.managerId)
                         setInitialValues({
-                            Title: vote?.name,
-                            Type: vote?.typeId,
-                            Description: vote?.description,
-                            MgmtPerson: vote?.managerId,
+                            Title: voting?.name,
+                            Type: voting?.typeId,
+                            Description: voting?.description,
+                            MgmtPerson: voting?.managerId,
                         });
-                    }
-                    setVote(vote);
+                    voting.statusId == 3 ? setDisabledFields(true) : null;
+                    setVote(voting);
                 }
             }
         };
@@ -79,9 +82,7 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
         ) {
             setIdUpdate(parseInt(params.votingProcedureId));
             getOneVotingProcedure();
-        } else {
-            setIdUpdate(0);
-        }
+        } else setIdUpdate(0);
     }, []);
 
     const handleSubmit = async (values: CreateVotingProcedureState) => {
@@ -146,6 +147,8 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                                     <h1 className="createVotingProcedure-header">
                                         {idUpdate == 0
                                             ? 'Stwórz procedurę głosowania'
+                                            : disabledFields
+                                            ? 'Historyczne głosowanie'
                                             : 'Edytuj procedurę głosowania'}
                                     </h1>
                                     <div className="input-div">
@@ -188,6 +191,7 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                                                 type="text"
                                                 name="Title"
                                                 className="input-text"
+                                                disabled={disabledFields}
                                             />
                                             <ErrorMessage
                                                 name="Title"
@@ -203,6 +207,7 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                                                 name="Description"
                                                 className="input-text textarea"
                                                 as="textarea"
+                                                disabled={disabledFields}
                                             />
                                             <ErrorMessage
                                                 name="Description"
@@ -219,6 +224,7 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                                                 name="MgmtPerson"
                                                 className="input-text"
                                                 as="select"
+                                                disabled={disabledFields}
                                             >
                                                 <option
                                                     value="0"
@@ -263,16 +269,18 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({ typeId }) => {
                                                 onClick={() => Navigate(-1)}
                                                 fontWeight={100}
                                             />
-                                            <Button
-                                                type="submit"
-                                                text={
-                                                    idUpdate == 0
-                                                        ? 'Stwórz'
-                                                        : 'Zapisz'
-                                                }
-                                                className="btn1 submitButton"
-                                                fontWeight={100}
-                                            />
+                                            {!disabledFields && (
+                                                <Button
+                                                    type="submit"
+                                                    text={
+                                                        idUpdate == 0
+                                                            ? 'Stwórz'
+                                                            : 'Zapisz'
+                                                    }
+                                                    className="btn1 submitButton"
+                                                    fontWeight={100}
+                                                />
+                                            )}
                                         </div>
                                     </div>
                                 </Form>

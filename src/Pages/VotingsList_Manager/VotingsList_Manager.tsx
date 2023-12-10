@@ -23,7 +23,7 @@ const VotingsList_Manager = () => {
         const selectedVoting = votings.find((item) => item.id == votingId);
         selectedVoting?.statusId == 0
             ? navigate(PATHS.AddCandidates + votingId)
-            : navigate(PATHS.UpdateVoting + votingId);
+            : navigate(PATHS.FillPresidentialVotingData + votingId);
     };
 
     useEffect(() => {
@@ -70,7 +70,7 @@ const VotingsList_Manager = () => {
                                 >
                                     <TableCell
                                         style={{
-                                            width: '20%',
+                                            width: '18%',
                                         }}
                                     >
                                         {voting.name}
@@ -84,14 +84,10 @@ const VotingsList_Manager = () => {
                                     </TableCell>
                                     <TableCell
                                         style={{
-                                            width: '5%',
+                                            width: '11%',
                                         }}
                                     >
-                                        {voting.statusId == 2
-                                            ? 'Zakończone'
-                                            : voting.statusId == 1
-                                            ? 'Aktywne'
-                                            : 'Do aktywacji'}
+                                        {voting.statusName}
                                     </TableCell>
                                     <TableCell
                                         style={{
@@ -99,7 +95,7 @@ const VotingsList_Manager = () => {
                                         }}
                                     >
                                         {voting.endDate
-                                            .toString()
+                                            ?.toString()
                                             .replace('T', ' ')}
                                     </TableCell>
                                 </TableRow>

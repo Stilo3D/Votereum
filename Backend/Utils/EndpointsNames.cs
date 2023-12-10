@@ -20,10 +20,13 @@
         public const string Vote = "Vote";
         public const string InsertVotingProcedure = "InsertVotingProcedure";
         public const string UpdateVotingProcedure = "UpdateVotingProcedure"; 
+        public const string UpdateVotingProcedureAsManager = "UpdateVotingProcedureAsManager"; 
         public const string GetVotingsByType = "GetVotingsByType";
         public const string AddCandidates = "AddCandidates";
         public const string RunChecking = "RunChecking";
         public const string StopChecking = "StopChecking";
+        public const string OpenVoting = "OpenVoting";
+        public const string CloseVoting = "CloseVoting";
 
         ///SessionsController
         public const string GetSession = "GetSession";
