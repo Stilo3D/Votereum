@@ -60,7 +60,8 @@ const UserHome = () => {
                                     <Tile
                                         text={
                                             vote.statusId == 0 ||
-                                            vote.statusId == 2
+                                            vote.statusId == 1 ||
+                                            vote.statusId == 3
                                                 ? 'Zamknięte'
                                                 : 'Otwarte'
                                         }
@@ -80,14 +81,16 @@ const UserHome = () => {
                             <div className="vote-button">
                                 {vote.isVoted ||
                                 vote.statusId == 0 ||
-                                vote.statusId == 2 ? (
+                                vote.statusId == 1 ||
+                                vote.statusId == 3 ? (
                                     <Tile
                                         text={
                                             vote.isVoted
                                                 ? 'Głos Oddany'
-                                                : vote.statusId == 2
+                                                : vote.statusId == 3
                                                 ? 'Głosowanie zakończone'
-                                                : vote.statusId == 0
+                                                : vote.statusId == 0 ||
+                                                  vote.statusId == 1
                                                 ? 'Głosowanie nierozpoczęte'
                                                 : ''
                                         }

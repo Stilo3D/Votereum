@@ -192,7 +192,7 @@ namespace Votereum.Services
                     Position = user.Position,
                 });
             }
-            result.numberOfEnvoys = users.Count();
+            result.numberOfUsers = users.Count();
             return result;
         }
 
