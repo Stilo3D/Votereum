@@ -85,3 +85,13 @@
 .activeTile {
     margin: 1vw;
 }
+
+.presidential-votings-displayResult {
+    height: 6% !important;
+    width: 6% !important;
+}
+.presidential-votings-displayResult:hover {
+    background-color: rgba(128, 128, 128, 0.08) !important;
+    transform: scale(1.2) !important;
+    transition: transform 0.3s ease-in-out;
+}

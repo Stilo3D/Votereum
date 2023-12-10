@@ -39,7 +39,7 @@ form {
 
 .input-text {
     -moz-appearance: none;
-    appearance: none; /* hide arrow in the browsers */
+    appearance: none;
 }
 
 .createVoting-link-addCandidate {
@@ -58,7 +58,7 @@ form {
 
 .createVoting-div-addCandidate {
     display: flex;
-    justify-content: end;
+    justify-content: flex-end;
     margin-bottom: 0.5em;
     margin-top: 0.5em;
 }

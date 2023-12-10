@@ -24,6 +24,7 @@ import SessionDashboard from './Pages/Session-Dashboard/Session-Dashboard';
 import AddEditParliamentVoting from './Pages/AddEditParliamentVoting/AddEditParliamentVoting';
 import VotingsList_Manager from './Pages/VotingsList_Manager/VotingsList_Manager';
 import FillPresidentialVotingData from './Pages/FillPresidentialVotingData/FillPresidentialVotingData';
+import VotingResults from './Pages/VotingResults/VotingResults';
 
 function App() {
     const { login, setAddress, isLogged, currentAddress, setCurrent } =
@@ -98,6 +99,10 @@ function App() {
                             <Route
                                 path={PATHS.AddCandidates + ':votingId'}
                                 element={<AddCandidates />}
+                            />
+                            <Route
+                                path={PATHS.DisplayVotingResults + ':votingId'}
+                                element={<VotingResults />}
                             />
                             <Route
                                 path={

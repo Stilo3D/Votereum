@@ -11,6 +11,7 @@ namespace Votereum.Models.Responses.Data
         [Required]
         public string Name { get; set; }
         [Required]
-        public double VotesPercetage {  get; set; }  
+        public double percentageOfVotes {  get; set; }  
+        public int? votes {  get; set; }  
     }
 }

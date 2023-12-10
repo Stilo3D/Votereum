@@ -277,5 +277,24 @@ namespace Votereum.Controllers
             }
             return _httpService.HttpOK(response);
         }
+        [HttpGet(EndpointsNames.GetVotingResults)]
+        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
+        public async Task<ActionResult<VotingResults>> GetVotingResults(int VotingId)
+        {
+            VotingResults response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+
+                response = await _votingService.GetVotingResults(userId , VotingId);
+                if (response.ErrorCode != 0)                
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);                
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
     }
 }

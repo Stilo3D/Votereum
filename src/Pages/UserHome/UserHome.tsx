@@ -73,11 +73,11 @@ const UserHome = () => {
                                     <Progress
                                         key={result.candidateNr}
                                         nameValue={result.name}
-                                        value={result.votesPercetage}
+                                        value={result.percentageOfVotes}
                                     />
                                 ))}
                             </div>
-                            <div className="voting-button">
+                            <div className="vote-button">
                                 {vote.isVoted ||
                                 vote.statusId == 0 ||
                                 vote.statusId == 2 ? (
@@ -102,14 +102,6 @@ const UserHome = () => {
                                     />
                                 ) : (
                                     <>
-                                        <Button
-                                            text="Edytuj"
-                                            link={PATHS.AddCandidates + vote.id}
-                                            onClick={() =>
-                                                handleSubmit(vote.id)
-                                            }
-                                            className="btn changeVotingBtn"
-                                        />
                                         <Button
                                             text="Przejdź do głosowania"
                                             link={PATHS.Vote + vote.id}
