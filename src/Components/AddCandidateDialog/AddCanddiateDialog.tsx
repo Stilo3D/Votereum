@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import './AddCandidateDialog.css';
 import {
     Button,
     Dialog,
@@ -6,8 +7,7 @@ import {
     DialogTitle,
     FormHelperText,
     TextField,
-} from '@material-ui/core';
-import './AddCandidateDialog.css';
+} from '@mui/material';
 
 const AddCandidateDialog: React.FC<AddCandidateDialogProps> = ({
     open,
@@ -53,11 +53,13 @@ const AddCandidateDialog: React.FC<AddCandidateDialogProps> = ({
             }}
         >
             <DialogTitle>Dodaj kandydata</DialogTitle>
-            <DialogContent>
+            <DialogContent className="custom-dialog_content">
                 <TextField
                     label="Podaj imię i nazwisko"
                     value={candidateName}
-                    onChange={(e) => setCandidateName(e.target.value)}
+                    onChange={(e: {
+                        target: { value: React.SetStateAction<string> };
+                    }) => setCandidateName(e.target.value)}
                     onBlur={() => {
                         if (candidateName.length < 3) {
                             setHelper(true);
@@ -71,14 +73,12 @@ const AddCandidateDialog: React.FC<AddCandidateDialogProps> = ({
                     InputProps={{
                         style: {
                             color: 'white',
-                            border: `1px solid ${mainColor}`,
                             borderRadius: '6px',
                             padding: '0px 5px',
                         },
                     }}
                     InputLabelProps={{
                         style: {
-                            marginLeft: '3%',
                             color: `${mainColor}`,
                         },
                     }}

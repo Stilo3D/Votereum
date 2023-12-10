@@ -336,6 +336,19 @@ const FillPresidentialVotingData = () => {
                                                 onClick={() => Navigate(-1)}
                                                 fontWeight={100}
                                             />
+                                            {fieldsDisabled && (
+                                                <Button
+                                                    text="Wyniki"
+                                                    className="btn1 submitButton"
+                                                    onClick={() =>
+                                                        Navigate(
+                                                            PATHS.DisplayVotingResults +
+                                                                voting?.id
+                                                        )
+                                                    }
+                                                    fontWeight={100}
+                                                />
+                                            )}
                                             {openable == true && (
                                                 <Button
                                                     onClick={() =>

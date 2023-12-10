@@ -26,6 +26,7 @@
         public const string RunChecking = "RunChecking";
         public const string StopChecking = "StopChecking";
         public const string OpenVoting = "OpenVoting";
+        public const string GetVotingResults = "GetVotingResults";
         public const string CloseVoting = "CloseVoting";
 
         ///SessionsController
