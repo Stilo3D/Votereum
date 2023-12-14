@@ -12,7 +12,8 @@ const RightsVoteValidity = () => {
     if (vote == null && vote == undefined) {
         navigate(PATHS.UserHome);
     } else if (
-        voteCopy?.statusId == 2 ||
+        voteCopy?.statusId == 3 ||
+        voteCopy?.statusId == 1 ||
         voteCopy?.isVoted ||
         voteCopy?.statusId == 0
     ) {

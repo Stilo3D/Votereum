@@ -10,6 +10,8 @@ using Votereum.Models;
 using Votereum.Models.Requests;
 using Votereum.Models.Responses;
 using Votereum.Models.Responses.Data;
+using Votereum.Models.Responses.Votings;
+using Votereum.Services;
 using Votereum.Services.Interfaces;
 using Votereum.Utils;
 
@@ -23,14 +25,16 @@ namespace Votereum.Controllers
         private readonly IConfiguration _configuration;
         private readonly IVotingService _votingService;
         private readonly ISessionService _sessionService;
+        private readonly CheckVotingStatusService _statusCheckService;
         private readonly IHTTPService _httpService;
 
-        public VotingController(VotereumContext context, IConfiguration configuration, IVotingService votingservice, ISessionService sessionService, IHTTPService httpservice)
+        public VotingController(VotereumContext context, IConfiguration configuration, IVotingService votingservice, ISessionService sessionService, CheckVotingStatusService statusCheckService, IHTTPService httpservice)
         {
             _context = context;
             _configuration = configuration;
             _votingService = votingservice;
             _sessionService = sessionService;
+            _statusCheckService = statusCheckService;
             _httpService = httpservice;
         }
 
@@ -129,13 +133,13 @@ namespace Votereum.Controllers
             BasicResponse response;
             try
             {
-                if (req.TypeID == 1)
+                if (req.TypeId == 1)
                 {
-                    response = await _votingService.InsertVoting(req.Name, req.Description, req.TypeID, req.ManagerID);
+                    response = await _votingService.InsertVoting(req.Name, req.Description, req.TypeId, req.ManagerId);
                 }
                 else
                 {
-                    response = await _sessionService.InsertSession(req.Name, req.Description, req.ManagerID);
+                    response = await _sessionService.InsertSession(req.Name, req.Description, req.ManagerId);
                 }
                 if (response.ErrorCode != 0)
                 {
@@ -157,13 +161,13 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                if (req.TypeID == 1)
+                if (req.TypeId == 1)
                 {
-                    response = _votingService.UpdateVoting(userId, req.UpdateId, req.Name, req.Description, req.ManagerID);
+                    response = _votingService.UpdateVoting(userId,req.UpdateId, req.Name, req.Description, req.ManagerId);
                 }
                 else
                 {
-                    response = _sessionService.UpdateSession(userId, req.UpdateId, req.Name, req.Description, req.ManagerID);
+                    response = _sessionService.UpdateSession(userId, req.UpdateId, req.Name, req.Description, req.ManagerId);
                 }
                 if (response.ErrorCode != 0)
                 {
@@ -270,6 +274,65 @@ namespace Votereum.Controllers
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
                 }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.RunChecking)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
+        public async Task<ActionResult<BasicResponse>> RunChecking()
+        {
+            BasicResponse response = new();
+            try
+            {
+                response.Message = _statusCheckService.StartMonitoring();
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.StopChecking)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
+        public async Task<ActionResult<BasicResponse>> StopChecking()
+        {
+            BasicResponse response = new();
+            try
+            {
+                response.Message = _statusCheckService.StopMonitoring();
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+        [HttpGet(EndpointsNames.GetVotingResults)]
+        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
+        public async Task<ActionResult<VotingResults>> GetVotingResults(int VotingId)
+        {
+            VotingResults response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+
+                response = await _votingService.GetVotingResults(userId , VotingId);
+                if (response.ErrorCode != 0)                
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);                
             }
             catch (Exception ex)
             {

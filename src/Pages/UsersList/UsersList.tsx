@@ -98,7 +98,7 @@ const UsersList = () => {
                 newSelectedValues[element.id] = element.roleId;
             });
             setIsOnlyEnvoys(false);
-            setAllUsersNumber(usersData.allUsersNumber);
+            setAllUsersNumber(usersData.numberOfUsers);
             setSelectedValues(newSelectedValues);
             setData(users);
         }

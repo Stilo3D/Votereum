@@ -15,6 +15,7 @@ import Tile from '../../Components/Tile/Tile';
 import { useNavigate } from 'react-router-dom';
 import useStore from '../../Zustand/useStore';
 import useSessions from '../../Hooks/useSessions';
+import ReadMoreIcon from '@mui/icons-material/ReadMore';
 
 const Votes = () => {
     const { getVotingsByType } = useVotings();
@@ -117,6 +118,20 @@ const Votes = () => {
                                                         text="Aktywne"
                                                         color="Green"
                                                         fontSize="0.7em"
+                                                    />
+                                                ) : presidentialVotings[index]
+                                                      ?.statusId == 3 ? (
+                                                    <ReadMoreIcon
+                                                        className="presidential-votings-displayResult"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            navigate(
+                                                                PATHS.DisplayVotingResults +
+                                                                    presidentialVotings[
+                                                                        index
+                                                                    ]?.id
+                                                            );
+                                                        }}
                                                     />
                                                 ) : null}
                                             </ListItemButton>

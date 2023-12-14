@@ -4,6 +4,7 @@ using Votereum.Data;
 using Votereum.Models;
 using Votereum.Models.Responses;
 using Votereum.Models.Responses.Data;
+using Votereum.Models.Responses.Votings;
 using Votereum.Services.Interfaces;
 
 namespace Votereum.Services
@@ -126,12 +127,12 @@ namespace Votereum.Services
             return response;
         }
 
-        public async Task<BasicResponse> InsertSession(string Name, string Description, int ManagerID)
+        public async Task<BasicResponse> InsertSession(string Name, string Description, int ManagerId)
         {
             BasicResponse response = new();
             try
             {
-                var manager = await _context.Users.FirstOrDefaultAsync(u => u.Id == ManagerID);
+                var manager = await _context.Users.FirstOrDefaultAsync(u => u.Id == ManagerId);
                 if (manager == null)
                 {
                     return _errorService.GetErrorResponse<BasicResponse>("Manager o danym ID nie istnieje", 404);
@@ -141,7 +142,7 @@ namespace Votereum.Services
                     Name = Name,
                     Description = Description,
                     StatusId = 0,
-                    ManagerId = ManagerID,
+                    ManagerId = ManagerId,
                     DateTime = DateTime.UtcNow.AddDays(2),
                 };
                 _context.Sessions.Add(newSession);
@@ -156,17 +157,17 @@ namespace Votereum.Services
             }
         }
 
-        public BasicResponse UpdateSession(int UserId, int UpdateVoteID, string Name, string Description, int ManagerID)
+        public BasicResponse UpdateSession(int UserId, int UpdateVotingId, string Name, string Description, int ManagerId)
         {
             BasicResponse response = new();
             try
             {
-                var manager = _context.Users.FirstOrDefault(u => u.Id == ManagerID);
+                var manager = _context.Users.FirstOrDefault(u => u.Id == ManagerId);
                 if (manager == null)
                 {
                     return _errorService.GetErrorResponse<BasicResponse>("Manager o danym ID nie istnieje", 404);
                 }
-                var session = _context.Sessions.FirstOrDefault(u => u.Id == UpdateVoteID);
+                var session = _context.Sessions.FirstOrDefault(u => u.Id == UpdateVotingId);
                 if (session == null)
                 {
                     return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
@@ -179,7 +180,7 @@ namespace Votereum.Services
                 }
                 session.Name = Name;
                 session.Description = Description;
-                session.ManagerId = ManagerID;
+                session.ManagerId = ManagerId;
                 _context.SaveChanges();
                 response.Message = "Posiedzenie zapisane pomyślnie!";
                 return response; ;
@@ -224,7 +225,7 @@ namespace Votereum.Services
                     Id = voting.Id,
                     Name = voting.Name,
                     Description = voting.Description,
-                    TypeID = voting.TypeId,
+                    TypeId = voting.TypeId,
                     Order = voting.Order,
                     //TypeName = voting.Type.Name,
                     EndDate = voting.EndDate,
@@ -262,18 +263,18 @@ namespace Votereum.Services
                 Id = voting.Id,
                 Name = voting.Name,
                 Description = voting.Description,
-                TypeID = voting.TypeId,
+                TypeId = voting.TypeId,
                 SessionId = voting.SessionId,
                 Order = voting.Order,
             };
             return response;
         }
 
-        public async Task<BasicResponse> InsertSessionVoting(int UserId, int SessionId, int TypeID, int Order, string Name, string Description)
+        public async Task<BasicResponse> InsertSessionVoting(int UserId, int SessionId, int TypeId, int Order, string Name, string Description)
         {
             BasicResponse response = new BasicResponse();
             var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
-            var type = _context.VotingTypes.FirstOrDefault(t => t.Id == TypeID);
+            var type = _context.VotingTypes.FirstOrDefault(t => t.Id == TypeId);
             if (session == null)
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
@@ -298,12 +299,12 @@ namespace Votereum.Services
                     voting.Order++;
                 }
             }
-            _context.ParlamentVotings.Add(new ParliamentVoting { SessionId = SessionId, TypeId = TypeID, Order = Order, Name = Name, Description = Description });
+            _context.ParlamentVotings.Add(new ParliamentVoting { SessionId = SessionId, TypeId = TypeId, Order = Order, Name = Name, Description = Description });
             _context.SaveChanges();
             response.Message = " Dodano głosowanie pomyślnie!";
             return response;
         }
-        public BasicResponse UpdateSessionVoting(int UserId, int UpdateVotingID, int SessionId, int TypeID, int Order, string Name, string Description)
+        public BasicResponse UpdateSessionVoting(int UserId, int UpdateVotingId, int SessionId, int TypeId, int Order, string Name, string Description)
         {
             BasicResponse response = new BasicResponse();
             var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
@@ -316,7 +317,7 @@ namespace Votereum.Services
                 return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
             }
 
-            var voting = _context.ParlamentVotings.FirstOrDefault(pv => pv.Id == UpdateVotingID);
+            var voting = _context.ParlamentVotings.FirstOrDefault(pv => pv.Id == UpdateVotingId);
             if (voting == null)
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono głosowania", 404);
@@ -332,7 +333,7 @@ namespace Votereum.Services
             voting.Order = Order;
             voting.Name = Name;
             voting.Description = Description;
-            voting.TypeId = TypeID;
+            voting.TypeId = TypeId;
             _context.SaveChanges();
             response.Message = "Głosowanie zapisane pomyślnie!";
             return response;

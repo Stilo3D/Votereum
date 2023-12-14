@@ -1,6 +1,6 @@
 ﻿using Votereum.Models.Responses.Data;
 
-namespace Votereum.Models.Responses
+namespace Votereum.Models.Responses.Users
 {
     public class UserResponse : BasicResponse
     {

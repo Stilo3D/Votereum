@@ -76,6 +76,44 @@ const useVotings = () => {
         }
     };
 
+    const getVotingResults = async (id: number): Promise<IServerResponse> => {
+        try {
+            userToState();
+            let userId = user?.id;
+            if (userId == undefined || userId == null) {
+                const token = localStorage.getItem(LOCALSTORAGE.accessToken);
+
+                if (token) {
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    const decodedToken: any = jwtDecode(token);
+                    userId = decodedToken.sub;
+                }
+            }
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetVotingResults + '?votingId=' + id,
+                {
+                    headers: {
+                        authorization:
+                            'Bearer ' +
+                            localStorage.getItem(LOCALSTORAGE.accessToken),
+                    },
+                }
+            );
+            const rawData = response.data;
+
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            const axiosError = error as AxiosError;
+            return {
+                succeed: false,
+                errorMessage:
+                    axiosError.response !== undefined
+                        ? axiosError.response.data
+                        : 'Wystapił błąd',
+            };
+        }
+    };
+
     const getVotingsByType = async (id: number): Promise<IServerResponse> => {
         try {
             const response = await axiosAuth.get(
@@ -161,6 +199,7 @@ const useVotings = () => {
         getVoting,
         getVotings,
         getVotingsByType,
+        getVotingResults,
         openVoting,
         closeVoting,
     };

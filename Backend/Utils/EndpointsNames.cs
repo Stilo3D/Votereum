@@ -23,7 +23,10 @@
         public const string UpdateVotingProcedureAsManager = "UpdateVotingProcedureAsManager"; 
         public const string GetVotingsByType = "GetVotingsByType";
         public const string AddCandidates = "AddCandidates";
+        public const string RunChecking = "RunChecking";
+        public const string StopChecking = "StopChecking";
         public const string OpenVoting = "OpenVoting";
+        public const string GetVotingResults = "GetVotingResults";
         public const string CloseVoting = "CloseVoting";
 
         ///SessionsController

@@ -5,8 +5,8 @@ namespace Votereum.Models
     public class VoteUser
     {
         [Key]
-        public int VoteID { get; set; }
+        public int VotingId { get; set; }
         [Key]
-        public int UserID { get; set; }
+        public int UserId { get; set; }
     }
 }

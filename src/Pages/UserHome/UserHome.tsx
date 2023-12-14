@@ -60,7 +60,8 @@ const UserHome = () => {
                                     <Tile
                                         text={
                                             vote.statusId == 0 ||
-                                            vote.statusId == 2
+                                            vote.statusId == 1 ||
+                                            vote.statusId == 3
                                                 ? 'Zamknięte'
                                                 : 'Otwarte'
                                         }
@@ -73,21 +74,23 @@ const UserHome = () => {
                                     <Progress
                                         key={result.candidateNr}
                                         nameValue={result.name}
-                                        value={result.votesPercetage}
+                                        value={result.percentageOfVotes}
                                     />
                                 ))}
                             </div>
-                            <div className="voting-button">
+                            <div className="vote-button">
                                 {vote.isVoted ||
                                 vote.statusId == 0 ||
-                                vote.statusId == 2 ? (
+                                vote.statusId == 1 ||
+                                vote.statusId == 3 ? (
                                     <Tile
                                         text={
                                             vote.isVoted
                                                 ? 'Głos Oddany'
-                                                : vote.statusId == 2
+                                                : vote.statusId == 3
                                                 ? 'Głosowanie zakończone'
-                                                : vote.statusId == 0
+                                                : vote.statusId == 0 ||
+                                                  vote.statusId == 1
                                                 ? 'Głosowanie nierozpoczęte'
                                                 : ''
                                         }
@@ -102,14 +105,6 @@ const UserHome = () => {
                                     />
                                 ) : (
                                     <>
-                                        <Button
-                                            text="Edytuj"
-                                            link={PATHS.AddCandidates + vote.id}
-                                            onClick={() =>
-                                                handleSubmit(vote.id)
-                                            }
-                                            className="btn changeVotingBtn"
-                                        />
                                         <Button
                                             text="Przejdź do głosowania"
                                             link={PATHS.Vote + vote.id}

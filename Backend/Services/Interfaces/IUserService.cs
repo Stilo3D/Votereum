@@ -17,6 +17,7 @@ using Votereum.Models.Responses;
 using Votereum.Services;
 using Votereum.Models.Dtos;
 using Votereum.Models.Responses.Data;
+using Votereum.Models.Responses.Users;
 
 namespace Votereum.Services.Interfaces
 {
@@ -30,6 +31,6 @@ namespace Votereum.Services.Interfaces
         Task<RolesResponse> GetRoles();
         Task<AuthResponse> Login(UserLogin user);
         Task<UserResponse> Register(User user);
-        BasicResponse SetUserRole(int userID, int roleID);
+        BasicResponse SetUserRole(int userId, int roleId);
     }
 }
