@@ -48,6 +48,7 @@ export const ENDPOINTS = {
     GetManagers: '/Users/GetManagers',
     ///Voting
     GetVoting: '/Voting/GetVotingProcedure',
+    GetActiveVoting: '/Voting/GetActiveVoting',
     AddCandidates: '/Voting/AddCandidates',
     OpenVoting: '/Voting/OpenVoting',
     CloseVoting: '/Voting/CloseVoting',
@@ -68,6 +69,12 @@ export const ENDPOINTS = {
     CreateSessionVoting: '/Sessions/InsertSessionVoting',
     UpdateSessionVoting: '/Sessions/UpdateSessionVoting',
     SetSessionStatus: '/Sessions/SetSessionStatus',
+};
+
+export const KEYS = {
+    ManagerVotings: 'ManagerVotings',
+    ActiveVoting: 'ActiveVoting',
+    PresidentialVotings: 'PresidentialVotings',
 };
 
 export const LOCALSTORAGE = {
