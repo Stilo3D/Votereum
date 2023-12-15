@@ -39,14 +39,16 @@ const VotingResults = () => {
     }, [votingId]);
 
     useEffect(() => {
+        let maxVotesNumber = 0;
         voting?.results.map((votes) => {
             if (
                 votes.votes != undefined &&
                 bestScore !== undefined &&
-                bestScore < votes?.votes
+                maxVotesNumber < votes?.votes
             )
-                setBestScore(votes?.votes);
+                maxVotesNumber = votes?.votes;
         });
+        setBestScore(maxVotesNumber);
     }, [voting]);
 
     return (
