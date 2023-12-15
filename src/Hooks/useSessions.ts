@@ -4,13 +4,12 @@ import { ENDPOINTS } from '../utils/consts';
 import { parseApiErrors } from '../utils/parseAPIErrors';
 
 const useSessions = () => {
-    const getSessions = async (): Promise<IServerResponse> => {
+    const getSessions = async () => {
         try {
             const response = await axiosAuth.get(
                 ENDPOINTS.GetSessionsParliament
             );
-            const rawData = response.data;
-            return { succeed: true, data: rawData };
+            return response.data.sessions;
         } catch (error) {
             return parseApiErrors(error);
         }

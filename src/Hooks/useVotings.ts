@@ -2,8 +2,11 @@ import { IServerResponse } from '../Models/IServerResponse';
 import axiosAuth from '../Setup/axios/AuthInstance';
 import { ENDPOINTS } from '../utils/consts';
 import { parseApiErrors } from '../utils/parseAPIErrors';
+import { useSnackbar } from './useSnackbar';
 
 const useVotings = () => {
+    const showSnackbar = useSnackbar();
+
     const getVoting = async (
         type: number,
         id: number
@@ -18,13 +21,22 @@ const useVotings = () => {
             return parseApiErrors(error);
         }
     };
-    const getVotings = async (): Promise<IServerResponse> => {
+
+    const getActiveVoting = async () => {
         try {
-            const response = await axiosAuth.get(ENDPOINTS.GetUserVotings);
-            const rawData = response.data;
-            return { succeed: true, data: rawData };
+            const response = await axiosAuth.get(ENDPOINTS.GetActiveVoting);
+            return response.data.voting;
         } catch (error) {
             return parseApiErrors(error);
+        }
+    };
+    const getVotings = async () => {
+        try {
+            const response = await axiosAuth.get(ENDPOINTS.GetUserVotings);
+            return response.data.votings;
+        } catch (error) {
+            const errors = parseApiErrors(error);
+            showSnackbar(errors.message, 'error');
         }
     };
 
@@ -40,13 +52,12 @@ const useVotings = () => {
         }
     };
 
-    const getVotingsByType = async (id: number): Promise<IServerResponse> => {
+    const getVotingsByType = async (typeId: number) => {
         try {
             const response = await axiosAuth.get(
-                ENDPOINTS.GetVotingsByType + '?VotingType=' + id
+                ENDPOINTS.GetVotingsByType + '?VotingType=' + typeId
             );
-            const rawData = response.data;
-            return { succeed: true, data: rawData };
+            return response.data.votings;
         } catch (error) {
             return parseApiErrors(error);
         }
@@ -80,6 +91,7 @@ const useVotings = () => {
         getVotings,
         getVotingsByType,
         getVotingResults,
+        getActiveVoting,
         openVoting,
         closeVoting,
     };

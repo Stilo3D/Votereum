@@ -112,15 +112,15 @@ const useData = () => {
             return parseApiErrors(error);
         }
     };
-    const getManagerVotings = async (): Promise<IServerResponse> => {
+    const getManagerVotings = async () => {
         try {
             const response = await axiosAuth.get(ENDPOINTS.GetManagerVotings);
-            const rawData = response.data;
-            return { succeed: true, data: rawData };
+            return response.data.votings;
         } catch (error) {
             return parseApiErrors(error);
         }
     };
+
     return {
         getUsersData,
         getUserData,

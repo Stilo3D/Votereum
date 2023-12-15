@@ -87,6 +87,26 @@ namespace Votereum.Controllers
             }
             return _httpService.HttpOK(response);
         }
+        
+        [HttpGet(EndpointsNames.GetActiveVoting)]
+        [Authorize(Roles = RoleAccessRights.All)]
+        public async Task<ActionResult<VotingResponse>> GetActiveVotingProcedure()
+        {
+            VotingResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = await _votingService.GetActiveVotingProcedure(userId);
+
+                if (response.ErrorCode != 0)                
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);                
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
 
         [HttpGet(EndpointsNames.GetManagerUserVotings)]
         [Authorize(Roles = RoleAccessRights.Manager)]

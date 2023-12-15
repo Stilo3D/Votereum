@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import './VotingsList_Manager.css';
 import useData from '../../Hooks/useData';
 import Table from '@mui/material/Table';
@@ -9,42 +8,33 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
-import { PATHS } from '../../utils/consts';
+import { KEYS, PATHS } from '../../utils/consts';
 import { useNavigate } from 'react-router-dom';
 import IVotingsList_Presidential from '../../Models/responses/IVotingsList_Presidential';
+import { useQuery } from 'react-query';
 
 const VotingsList_Manager = () => {
     const { getManagerVotings } = useData();
+    const { data: managerVotings } = useQuery<IVotingsList_Presidential[]>(
+        KEYS.ManagerVotings,
+        () => getManagerVotings()
+    );
     const darkTheme = createTheme({ palette: { mode: 'dark' } });
-    const [votings, setVotings] = useState<IVotingsList_Presidential[]>([]);
     const navigate = useNavigate();
 
     const openVoting = (votingId: number) => {
-        const selectedVoting = votings.find((item) => item.id == votingId);
+        const selectedVoting = managerVotings?.find(
+            (item) => item.id == votingId
+        );
         selectedVoting?.statusId == 0
             ? navigate(PATHS.AddCandidates + votingId)
             : navigate(PATHS.FillPresidentialVotingData + votingId);
     };
 
-    useEffect(() => {
-        const getManagerVotingsList = async () => {
-            const response = await getManagerVotings();
-            if (response.succeed) {
-                const data = JSON.stringify(response.data);
-                const allData = JSON.parse(data);
-                const votingsData: IVotingsList_Presidential[] =
-                    allData.votings;
-                setVotings(votingsData);
-            }
-        };
-        getManagerVotingsList();
-    }, []);
-
     return (
         <div className="form-container table">
             <ThemeProvider theme={darkTheme}>
                 <h1 className="header">Lista Twoich głosowań</h1>
-
                 <TableContainer component={Paper} elevation={0}>
                     <Table sx={{ minHeight: 50 }} aria-label="simple table">
                         <TableHead>
@@ -65,7 +55,7 @@ const VotingsList_Manager = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {votings?.map((voting) => (
+                            {managerVotings?.map((voting) => (
                                 <TableRow
                                     key={voting.id}
                                     className="singleRow"
