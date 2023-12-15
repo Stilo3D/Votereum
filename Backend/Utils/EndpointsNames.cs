@@ -16,6 +16,7 @@
         ///VotingsController
         public const string GetVotingProcedure = "GetVotingProcedure";
         public const string GetUserVotings = "GetUserVotings";
+        public const string GetActiveVoting = "GetActiveVoting";
         public const string GetManagerUserVotings = "GetManagerUserVotings";
         public const string Vote = "Vote";
         public const string InsertVotingProcedure = "InsertVotingProcedure";

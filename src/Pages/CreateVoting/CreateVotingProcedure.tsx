@@ -5,7 +5,7 @@ import * as Yup from 'yup';
 import { PATHS } from '../../utils/consts';
 import './CreateVotingProcedure.css';
 import { CreateVotingProcedureState } from '../../Models/CreateVotingProcedureState';
-import putData from '../../Hooks/putData';
+import usePutData from '../../Hooks/usePutData';
 import useData from '../../Hooks/useData';
 import { IUsersPartData } from '../../Models/responses/IUsersPartData';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -34,7 +34,7 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
 }: CreateVotingProps) => {
     const Navigate = useNavigate();
     const showSnackbar = useSnackbar();
-    const { createVotingProcedure, updateVotingProcedure } = putData();
+    const { createVotingProcedure, updateVotingProcedure } = usePutData();
     const { getManagementPeople } = useData();
     const { getVoting } = useVotings();
     const { isLoading, setIsLoading, setVote } = useStore();
@@ -99,12 +99,12 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
             showSnackbar(response.message || '', 'success');
         } else {
             showSnackbar(
-                response.errorMessage || 'Wystąpił nieoczekiwany błąd',
+                response.message || 'Wystąpił nieoczekiwany błąd',
                 'error'
             );
         }
-        if (response.errorMessage) {
-            setErrorMessage(response.errorMessage);
+        if (response.message) {
+            setErrorMessage(response.message);
         }
         setIsLoading(false);
     };
