@@ -29,10 +29,13 @@ const VotingsList_Manager = () => {
     useEffect(() => {
         const getManagerVotingsList = async () => {
             const response = await getManagerVotings();
-            const data = JSON.stringify(response.data);
-            const allData = JSON.parse(data);
-            const votingsData: IVotingsList_Presidential[] = allData.votings;
-            setVotings(votingsData);
+            if (response.succeed) {
+                const data = JSON.stringify(response.data);
+                const allData = JSON.parse(data);
+                const votingsData: IVotingsList_Presidential[] =
+                    allData.votings;
+                setVotings(votingsData);
+            }
         };
         getManagerVotingsList();
     }, []);

@@ -232,7 +232,7 @@ namespace Votereum.Services
             {
                 object[] _input = new object[0];
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
-                //_context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
+                _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
                 _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerId });
                 _context.SaveChanges();
                 response.Message = "Głosowanie utworzone pomyślnie!";
@@ -273,7 +273,7 @@ namespace Votereum.Services
                 return _errorService.GetErrorResponse<BasicResponse>("Błędna data rozpoczęcia i zakończenia głosowania", 502);
 
             var user = _context.Users.Include(u => u.Role).FirstOrDefault(u => u.Id == UserId);
-            if (user.Id == voting.ManagerId)
+            if (user.Id != voting.ManagerId)
                 return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie posiadasz uprawnień do tego głosowania", 403);
 
             voting.Name = Name;

@@ -1,15 +1,12 @@
-/* eslint-disable no-unused-vars */
 import { useNavigate } from 'react-router-dom';
 import { ILogin } from '../Models/requests/ILogin';
 import { IServerResponse } from '../Models/IServerResponse';
 import axiosAuth from '../Setup/axios/AuthInstance';
-import { AxiosError } from 'axios';
 import { ENDPOINTS, LOCALSTORAGE, PATHS } from '../utils/consts';
-// import { UserContext } from "../Zustand/useStore";
-//import { useContext } from 'react';
 import { IRegister } from '../Models/requests/IRegister';
 import jwtDecode from 'jwt-decode';
 import useUserStore from '../Zustand/useStore';
+import { parseApiErrors } from '../utils/parseAPIErrors';
 
 const useAuth = () => {
     const navigate = useNavigate();
@@ -22,11 +19,9 @@ const useAuth = () => {
             }
 
             const response = await axiosAuth.post(ENDPOINTS.Login, formData);
-            //console.log(response);
             const accessToken = response.data.accessToken;
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const decodedToken: any = jwtDecode(accessToken);
-            //console.log(decodedToken);
             const expiresInUnixTimestamp = decodedToken.exp;
             const expires = new Date(expiresInUnixTimestamp * 1000);
 
@@ -47,36 +42,21 @@ const useAuth = () => {
 
             return { succeed: true };
         } catch (error) {
-            const axiosError = error as AxiosError;
-            return {
-                succeed: false,
-                message:
-                    axiosError.response !== undefined
-                        ? axiosError.response.data
-                        : 'Wystapił błąd',
-            };
+            return parseApiErrors(error);
         }
     };
     const Register = async (data: IRegister): Promise<IServerResponse> => {
         try {
             data.IDCardNumber = data.IDCardNumber.replace(/\s+/g, '');
-            for (const prop in data) {
+            for (const prop in data)
                 formData.append(prop, data[prop as keyof IRegister]);
-            }
+
             await axiosAuth.post(ENDPOINTS.Register, formData);
             navigate(PATHS.Login + '?from=register');
 
             return { succeed: true };
         } catch (error) {
-            const axiosError = error as AxiosError;
-
-            return {
-                succeed: false,
-                message:
-                    axiosError.response !== undefined
-                        ? axiosError.response.data
-                        : 'Wystapił błąd',
-            };
+            return parseApiErrors(error);
         }
     };
 
@@ -85,11 +65,8 @@ const useAuth = () => {
         localStorage.removeItem(LOCALSTORAGE.expirationToken);
         logout();
 
-        if (onLogin) {
-            navigate(PATHS.Login);
-        } else {
-            navigate(PATHS.Home);
-        }
+        if (onLogin) navigate(PATHS.Login);
+        else navigate(PATHS.Home);
     };
 
     return {
