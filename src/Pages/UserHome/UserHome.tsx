@@ -1,8 +1,6 @@
-/* eslint-disable no-debugger */
 import Button from '../../Components/Button/Button';
-import { PATHS } from '../../utils/consts';
+import { KEYS, PATHS } from '../../utils/consts';
 import './UserHome.css';
-import { useEffect, useState } from 'react';
 import { IVotingData } from '../../Models/responses/IVotingData';
 import Tile from '../../Components/Tile/Tile';
 import Progress from '../../Components/Progress/Progress';
@@ -12,112 +10,91 @@ import UserAvatar from '../../Components/Avatar/Avatar';
 import useVotings from '../../Hooks/useVotings';
 import EmptyList from '../../Assets/EmptyList.png';
 import textOnPages from '../../utils/textOnPages';
+import { useQuery } from 'react-query';
 
 const UserHome = () => {
-    const { getVotings } = useVotings();
+    const { getActiveVoting } = useVotings();
+    const { data: voting, isLoading } = useQuery<IVotingData>(
+        KEYS.ActiveVoting,
+        () => getActiveVoting()
+    );
     const navigate = useNavigate();
-    // eslint-disable-next-line no-unused-vars
     const { setVote, user } = useStore();
-    const [data, setData] = useState<IVotingData[]>([]);
 
-    const [activeVotingExists, setActiveVotingExists] = useState(false);
-    useEffect(() => {
-        const getVotes = async () => {
-            const response = await getVotings();
-            if (response.succeed) {
-                setActiveVotingExists(true);
-                const data = JSON.stringify(response.data);
-                const votesData = JSON.parse(data);
-                const votes: IVotingData[] = votesData.votings;
-                setData(votes);
-            } else {
-                setActiveVotingExists(false);
-            }
-        };
-
-        getVotes();
-    }, []);
     const handleSubmit = (id: number) => {
-        const vote = data.find((element) => element.id === id);
-        if (vote != undefined) {
-            setVote(vote);
-        }
+        if (voting != undefined) setVote(voting);
         navigate(PATHS.Vote + id);
     };
 
     return (
         <div className="container-wrapper">
             <div className="votes-container">
-                {activeVotingExists ? (
-                    data?.map((vote) => (
-                        <div key={vote.id} className="vote-title">
-                            <div className="vote-header-container">
-                                <div className="title-content">
-                                    <h2>{vote.name}</h2>
-                                    <p>{vote.description}</p>
-                                </div>
-                                <div className="tile-container">
-                                    <Tile
-                                        text={
-                                            vote.statusId == 0 ||
-                                            vote.statusId == 1 ||
-                                            vote.statusId == 3
-                                                ? 'Zamknięte'
-                                                : 'Otwarte'
-                                        }
-                                        color="Purple"
-                                    />
-                                </div>
+                {voting ? (
+                    <div key={voting.id} className="vote-title">
+                        <div className="vote-header-container">
+                            <div className="title-content">
+                                <h2>{voting.name}</h2>
+                                <p>{voting.description}</p>
                             </div>
-                            <div className="results-container">
-                                {vote.results?.map((result) => (
-                                    <Progress
-                                        key={result.candidateNr}
-                                        nameValue={result.name}
-                                        value={result.percentageOfVotes}
-                                    />
-                                ))}
-                            </div>
-                            <div className="vote-button">
-                                {vote.isVoted ||
-                                vote.statusId == 0 ||
-                                vote.statusId == 1 ||
-                                vote.statusId == 3 ? (
-                                    <Tile
-                                        text={
-                                            vote.isVoted
-                                                ? 'Głos Oddany'
-                                                : vote.statusId == 3
-                                                ? 'Głosowanie zakończone'
-                                                : vote.statusId == 0 ||
-                                                  vote.statusId == 1
-                                                ? 'Głosowanie nierozpoczęte'
-                                                : ''
-                                        }
-                                        color={
-                                            vote.statusId == 0 ||
-                                            vote.statusId == 2
-                                                ? 'Red'
-                                                : vote.isVoted
-                                                ? 'Green'
-                                                : '#06847c'
-                                        }
-                                    />
-                                ) : (
-                                    <>
-                                        <Button
-                                            text="Przejdź do głosowania"
-                                            link={PATHS.Vote + vote.id}
-                                            onClick={() =>
-                                                handleSubmit(vote.id)
-                                            }
-                                            className="btn"
-                                        />
-                                    </>
-                                )}
+                            <div className="tile-container">
+                                <Tile
+                                    text={
+                                        voting.statusId == 0 ||
+                                        voting.statusId == 1 ||
+                                        voting.statusId == 3
+                                            ? 'Zamknięte'
+                                            : 'Otwarte'
+                                    }
+                                    color="Purple"
+                                />
                             </div>
                         </div>
-                    ))
+                        <div className="results-container">
+                            {voting.results?.map((result) => (
+                                <Progress
+                                    key={result.candidateNr}
+                                    nameValue={result.name}
+                                    value={result.percentageOfVotes}
+                                />
+                            ))}
+                        </div>
+                        <div className="vote-button">
+                            {voting.isVoted ||
+                            voting.statusId == 0 ||
+                            voting.statusId == 1 ||
+                            voting.statusId == 3 ? (
+                                <Tile
+                                    text={
+                                        voting.isVoted
+                                            ? 'Głos Oddany'
+                                            : voting.statusId == 3
+                                            ? 'Głosowanie zakończone'
+                                            : voting.statusId == 0 ||
+                                              voting.statusId == 1
+                                            ? 'Głosowanie nierozpoczęte'
+                                            : ''
+                                    }
+                                    color={
+                                        voting.statusId == 0 ||
+                                        voting.statusId == 2
+                                            ? 'Red'
+                                            : voting.isVoted
+                                            ? 'Green'
+                                            : '#06847c'
+                                    }
+                                />
+                            ) : (
+                                <>
+                                    <Button
+                                        text="Przejdź do głosowania"
+                                        link={PATHS.Vote + voting.id}
+                                        onClick={() => handleSubmit(voting.id)}
+                                        className="btn"
+                                    />
+                                </>
+                            )}
+                        </div>
+                    </div>
                 ) : (
                     <>
                         <div className="vote-title">
@@ -150,22 +127,26 @@ const UserHome = () => {
                             </div>
                             <div className="voting-button">
                                 <>
-                                    {user?.role == 'Manager' ? (
-                                        <Button
-                                            text="Zarządzaj"
-                                            link={
-                                                PATHS.DisplayManagerVotingsList
-                                            }
-                                            className="btn changeVotingBtn"
-                                        />
-                                    ) : null}
-                                    {user?.role == 'Admin' ? (
-                                        <Button
-                                            text="Zarządzaj"
-                                            link={PATHS.Votes}
-                                            className="btn changeVotingBtn"
-                                        />
-                                    ) : null}
+                                    {!isLoading && (
+                                        <>
+                                            {user?.role == 'Manager' ? (
+                                                <Button
+                                                    text="Zarządzaj"
+                                                    link={
+                                                        PATHS.DisplayManagerVotingsList
+                                                    }
+                                                    className="btn changeVotingBtn"
+                                                />
+                                            ) : null}
+                                            {user?.role == 'Admin' ? (
+                                                <Button
+                                                    text="Zarządzaj"
+                                                    link={PATHS.Votes}
+                                                    className="btn changeVotingBtn"
+                                                />
+                                            ) : null}
+                                        </>
+                                    )}
                                 </>
                             </div>
                         </div>

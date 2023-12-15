@@ -9,6 +9,7 @@ namespace Votereum.Services.Interfaces
     {
         VotingProcedureResponse GetVoting(int UserId, int VotingId);
         Task<VotingsResponse> GetUserVotings(int UserId);
+        Task<VotingResponse> GetActiveVotingProcedure(int UserId);
         VotingsResponse GetManagerUserVotings(int UserId);
         Task<BasicResponse> InsertVoting(string Name, string Description, int TypeId, int ManagerId);
         Task<BasicResponse> OpenVoting(int UserId, int VotingId);

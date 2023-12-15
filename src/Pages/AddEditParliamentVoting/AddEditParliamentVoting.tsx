@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import useStore from '../../Zustand/useStore';
 import { useSnackbar } from '../../Hooks/useSnackbar';
-import putData from '../../Hooks/putData';
+import usePutData from '../../Hooks/usePutData';
 import Loader from '../../Hooks/Loader';
 import { ErrorMessage, Field, Form, Formik } from 'formik';
 import Button from '../../Components/Button/Button';
@@ -31,7 +31,7 @@ const validationSchema = Yup.object().shape({
 const AddEditParliamentVoting = () => {
     const Navigate = useNavigate();
     const showSnackbar = useSnackbar();
-    const { createParliamentVoting, updateParliamentVoting } = putData();
+    const { createParliamentVoting, updateParliamentVoting } = usePutData();
     const { getSessionVoting } = useSessions();
     const { isLoading, setIsLoading, setSessionVote } = useStore();
     const [errorMessage, setErrorMessage] = useState('');
@@ -94,12 +94,12 @@ const AddEditParliamentVoting = () => {
             showSnackbar(response.message || '', 'success');
         } else {
             showSnackbar(
-                response.errorMessage || 'Wystąpił nieoczekiwany błąd',
+                response.message || 'Wystąpił nieoczekiwany błąd',
                 'error'
             );
         }
-        if (response.errorMessage) {
-            setErrorMessage(response.errorMessage);
+        if (response.message) {
+            setErrorMessage(response.message);
         }
         setIsLoading(false);
     };

@@ -25,10 +25,10 @@ import AddEditParliamentVoting from './Pages/AddEditParliamentVoting/AddEditParl
 import VotingsList_Manager from './Pages/VotingsList_Manager/VotingsList_Manager';
 import FillPresidentialVotingData from './Pages/FillPresidentialVotingData/FillPresidentialVotingData';
 import VotingResults from './Pages/VotingResults/VotingResults';
+import { UnauthorizedLogoutInterceptor } from './Setup/axios/AuthInstance';
 
 function App() {
-    const { login, setAddress, isLogged, currentAddress, setCurrent } =
-        useUserStore();
+    const { login, isLogged } = useUserStore();
     const { startTokenValidityCheck } = AuthService();
     const darkTheme = createTheme({ palette: { mode: 'dark' } });
     useEffect(() => {
@@ -56,95 +56,103 @@ function App() {
         };
     }, []);
 
-    useEffect(() => {
-        if (currentAddress != '') {
-            setAddress(location.pathname);
-        } else {
-            setCurrent(location.pathname);
-        }
-    }, [location.pathname]);
-
     return (
         <ThemeProvider theme={darkTheme}>
             <SnackbarProvider>
-                <div className="app">
-                    <NavBar />
-                    <Routes>
-                        <Route
-                            path={PATHS.Home}
-                            element={isLogged ? <UserHome /> : <Home />}
-                        />
-                        <Route path={PATHS.Login} element={<Login />} />
-                        <Route path={PATHS.Register} element={<Register />} />
-                        <Route element={<ProtectedRoutes />}>
+                <UnauthorizedLogoutInterceptor>
+                    <div className="app">
+                        <NavBar />
+                        <Routes>
                             <Route
-                                path={PATHS.CreateVotingProcedure}
-                                element={<CreateVoting typeId={0} />}
+                                path={PATHS.Home}
+                                element={isLogged ? <UserHome /> : <Home />}
                             />
+                            <Route path={PATHS.Login} element={<Login />} />
                             <Route
-                                path={
-                                    PATHS.FillPresidentialVotingData +
-                                    ':votingProcedureId'
-                                }
-                                element={<FillPresidentialVotingData />}
+                                path={PATHS.Register}
+                                element={<Register />}
                             />
-                            <Route
-                                path={PATHS.UpdateVoting + ':votingProcedureId'}
-                                element={<CreateVoting typeId={1} />}
-                            />
-                            <Route
-                                path={PATHS.DisplayManagerVotingsList}
-                                element={<VotingsList_Manager />}
-                            />
-                            <Route
-                                path={PATHS.AddCandidates + ':votingId'}
-                                element={<AddCandidates />}
-                            />
-                            <Route
-                                path={PATHS.DisplayVotingResults + ':votingId'}
-                                element={<VotingResults />}
-                            />
-                            <Route
-                                path={
-                                    PATHS.UpdateSession + ':votingProcedureId'
-                                }
-                                element={<CreateVoting typeId={2} />}
-                            />
-                            <Route
-                                path={PATHS.Manage}
-                                element={<Manage />}
-                            ></Route>
-                            <Route
-                                path={PATHS.UsersList}
-                                element={<UserList />}
-                            />
-                            <Route
-                                path={PATHS.UserHome}
-                                element={<UserHome />}
-                            />
-                            <Route path={PATHS.Votes} element={<Votes />} />
-                            <Route
-                                path={PATHS.SessionDashboard + ':sessionId'}
-                                element={<SessionDashboard />}
-                            ></Route>
-                            <Route
-                                path={PATHS.AddParliamentVoting + ':sessionId'}
-                                element={<AddEditParliamentVoting />}
-                            ></Route>
-                            <Route
-                                path={
-                                    PATHS.EditParliamentVoting +
-                                    ':sessionId/:votingId'
-                                }
-                                element={<AddEditParliamentVoting />}
-                            ></Route>
-                        </Route>
-                        <Route element={<RightsVoteValidity />}>
-                            <Route path={PATHS.Vote} element={<Vote />} />
-                            <Route path={PATHS.VoteDef} element={<Vote />} />
-                        </Route>
-                    </Routes>
-                </div>
+                            <Route element={<ProtectedRoutes />}>
+                                <Route
+                                    path={PATHS.CreateVotingProcedure}
+                                    element={<CreateVoting typeId={0} />}
+                                />
+                                <Route
+                                    path={
+                                        PATHS.FillPresidentialVotingData +
+                                        ':votingProcedureId'
+                                    }
+                                    element={<FillPresidentialVotingData />}
+                                />
+                                <Route
+                                    path={
+                                        PATHS.UpdateVoting +
+                                        ':votingProcedureId'
+                                    }
+                                    element={<CreateVoting typeId={1} />}
+                                />
+                                <Route
+                                    path={PATHS.DisplayManagerVotingsList}
+                                    element={<VotingsList_Manager />}
+                                />
+                                <Route
+                                    path={PATHS.AddCandidates + ':votingId'}
+                                    element={<AddCandidates />}
+                                />
+                                <Route
+                                    path={
+                                        PATHS.DisplayVotingResults + ':votingId'
+                                    }
+                                    element={<VotingResults />}
+                                />
+                                <Route
+                                    path={
+                                        PATHS.UpdateSession +
+                                        ':votingProcedureId'
+                                    }
+                                    element={<CreateVoting typeId={2} />}
+                                />
+                                <Route
+                                    path={PATHS.Manage}
+                                    element={<Manage />}
+                                ></Route>
+                                <Route
+                                    path={PATHS.UsersList}
+                                    element={<UserList />}
+                                />
+                                <Route
+                                    path={PATHS.UserHome}
+                                    element={<UserHome />}
+                                />
+                                <Route path={PATHS.Votes} element={<Votes />} />
+                                <Route
+                                    path={PATHS.SessionDashboard + ':sessionId'}
+                                    element={<SessionDashboard />}
+                                ></Route>
+                                <Route
+                                    path={
+                                        PATHS.AddParliamentVoting + ':sessionId'
+                                    }
+                                    element={<AddEditParliamentVoting />}
+                                ></Route>
+                                <Route
+                                    path={
+                                        PATHS.EditParliamentVoting +
+                                        ':sessionId/:votingId'
+                                    }
+                                    element={<AddEditParliamentVoting />}
+                                ></Route>
+                            </Route>
+                            <Route element={<RightsVoteValidity />}>
+                                <Route path={PATHS.Vote} element={<Vote />} />
+                                <Route
+                                    path={PATHS.VoteDef}
+                                    element={<Vote />}
+                                />
+                            </Route>
+                        </Routes>
+                    </div>
+                </UnauthorizedLogoutInterceptor>
             </SnackbarProvider>
         </ThemeProvider>
     );

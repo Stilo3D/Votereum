@@ -9,11 +9,11 @@ import { useSnackbar } from '../../Hooks/useSnackbar';
 import { PATHS } from '../../utils/consts';
 import useStore from '../../Zustand/useStore';
 import Loader from '../../Hooks/Loader';
-import putData from '../../Hooks/putData';
+import usePutData from '../../Hooks/usePutData';
 
 const AddCandidates = () => {
     const navigate = useNavigate();
-    const { addCandidates } = putData();
+    const { addCandidates } = usePutData();
     const [candidates, setCandidates] = useState<string[]>([]);
     const [openDialog, setOpenDialog] = useState(false);
     const { isLoading, setIsLoading } = useStore();
@@ -44,8 +44,7 @@ const AddCandidates = () => {
             if (response.succeed) {
                 showSnackbar('Kandydaci dodani pomyślnie', 'success');
                 navigate(PATHS.DisplayManagerVotingsList);
-            } else
-                showSnackbar(response.errorMessage || 'Wystąpił błąd', 'error');
+            } else showSnackbar(response.message || 'Wystąpił błąd', 'error');
         } else showSnackbar('Dodaj przynajmniej dwóch kandydatów', 'error');
 
         setIsLoading(false);

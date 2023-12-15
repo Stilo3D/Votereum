@@ -114,7 +114,7 @@ namespace Votereum.Services
                         CandidateNr = candidateId,
                         Name = name,
                         percentageOfVotes = sum > 0 ? (double)Math.Round(((decimal)votes / sum) * 100, 2) : 0,
-                    }); 
+                    });
                 };
                 response.votings.Add(newVote);
             }
@@ -124,6 +124,61 @@ namespace Votereum.Services
             }
 
             //}
+            return response;
+        }
+        public async Task<VotingResponse> GetActiveVotingProcedure(int UserId)
+        {
+            VotingResponse response = new VotingResponse();
+            var account = GetAccount();
+            var checkActiveVoting = GetFunction("anyVotingActive");
+
+            var detectActiveVoting = await checkActiveVoting.CallAsync<bool>(account.Address, null, null, new object[0]);
+
+            if (!detectActiveVoting)
+                return _errorService.GetErrorResponse<VotingResponse>("Brak aktywnego głosowania", 404);
+
+            var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
+            var activeVoting = GetFunction("getLatestVotingId");
+            var getAllResults = GetFunction("getAllResults");
+            var votingId = await activeVoting.CallAsync<int>(account.Address, null, null, new object[0]);
+            var voting = await _context.Votings.FirstOrDefaultAsync(v => v.Id == votingId);
+
+            if (user == null)
+                return _errorService.GetErrorResponse<VotingResponse>("Użytkownik nie istnieje", 404);
+
+            if (voting != null)
+            {
+                object[] _input = new object[0];
+
+                var results = await getAllResults.CallDeserializingToObjectAsync<VotingResultsDto>(account.Address, null, null, new object[] { voting.Id });
+                var sum = results.Votes.Sum();
+                var newVote = new VotingData
+                {
+                    Id = voting.Id,
+                    Name = voting.Name,
+                    Description = voting.Description,
+                    TypeId = voting.TypeId,
+                    IsVoted = _context.VoteUsers.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id),
+                    StatusId = voting.StatusId
+                };
+
+                foreach ((int candidateId, string name, int votes) in results.candidatesIds
+                    .Zip(results.CandidatesNames, (e1, e2) => (e1, e2))
+                    .Zip(results.Votes, (e1, e3) => (e1.Item1, e1.Item2, e3)))
+                {
+                    newVote.Results?.Add(new VoteResultsData
+                    {
+                        CandidateNr = candidateId,
+                        Name = name,
+                        percentageOfVotes = sum > 0 ? (double)Math.Round(((decimal)votes / sum) * 100, 2) : 0,
+                    });
+                };
+
+                response.voting = newVote;
+            }
+            else
+                return _errorService.GetErrorResponse<VotingResponse>("Nie znaleziono głosowania", 404);
+
             return response;
         }
         public async Task<VotingResults> GetVotingResults(int UserId, int VotingId)
