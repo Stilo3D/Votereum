@@ -81,14 +81,9 @@ const UsersList = () => {
         const response = await setUserRole(request);
         if (response.succeed) {
             showSnackbar(response.data as string, 'success');
-            if (isOnlyEnvoys) {
-                getEnvoys();
-            } else {
-                getUsers();
-            }
-        } else {
-            showSnackbar('Wystąpił nieoczekiwany błąd', 'error');
-        }
+            if (isOnlyEnvoys) getEnvoys();
+            else getUsers();
+        } else showSnackbar('Wystąpił nieoczekiwany błąd', 'error');
     };
 
     const getUsers = async () => {
@@ -260,7 +255,11 @@ const UsersList = () => {
                                     }}
                                 >
                                     {/* ComboBox */}
-                                    <FormControl style={{ minWidth: '100%' }}>
+                                    <FormControl
+                                        style={{
+                                            minWidth: '80%',
+                                        }}
+                                    >
                                         <InputLabel id="combo-label">
                                             Wybierz opcję
                                         </InputLabel>
