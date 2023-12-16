@@ -17,6 +17,7 @@
 
 .votes-container {
     background-color: #000000;
+    position: relative;
     /* box-shadow: 0 0 10px rgba(0, 0, 0, 0);
     border-radius: 10px;
     border: 3px solid #444; */
@@ -26,6 +27,7 @@
     margin-left: 2vw;
     margin-right: 4vw;
     margin-top: 10vh;
+    display: flex;
 }
 
 .vote-title {
@@ -134,6 +136,17 @@ img.Profile {
 
 .vote-button {
     float: right;
-    margin-bottom: 0;
-    margin-top: 12vh;
+    margin-bottom: 0px;
+    text-align: end;
+    align-items: flex-end;
+    margin-top: 3vh;
+}
+
+.title-header,
+.title-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

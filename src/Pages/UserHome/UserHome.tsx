@@ -11,30 +11,47 @@ import useVotings from '../../Hooks/useVotings';
 import EmptyList from '../../Assets/EmptyList.png';
 import textOnPages from '../../utils/textOnPages';
 import { useQuery } from 'react-query';
+import { useEffect, useState } from 'react';
 
 const UserHome = () => {
     const { getActiveVoting } = useVotings();
-    const { data: voting, isLoading } = useQuery<IVotingData>(
+    const { data: votingData, isLoading } = useQuery(
         KEYS.ActiveVoting,
-        () => getActiveVoting()
+        async () => await getActiveVoting()
     );
     const navigate = useNavigate();
     const { setVote, user } = useStore();
+    const [voting, setVoting] = useState<IVotingData>();
+    const [activeVotingExists, setActiveVotingExists] =
+        useState<boolean>(false);
 
     const handleSubmit = (id: number) => {
         if (voting != undefined) setVote(voting);
         navigate(PATHS.Vote + id);
     };
 
+    useEffect(() => {
+        if (votingData?.succeed && votingData !== undefined) {
+            //safely parse data if active voting exists
+            const data = JSON.stringify(votingData?.data);
+            const votingParsedData = JSON.parse(data);
+            const vData: IVotingData = votingParsedData.voting;
+            setVoting(vData);
+            setActiveVotingExists(true);
+        } else setActiveVotingExists(false);
+    }, [votingData]);
+
     return (
         <div className="container-wrapper">
             <div className="votes-container">
-                {voting ? (
+                {voting != null && activeVotingExists ? (
                     <div key={voting.id} className="vote-title">
                         <div className="vote-header-container">
                             <div className="title-content">
-                                <h2>{voting.name}</h2>
-                                <p>{voting.description}</p>
+                                <h2 className="title-header">{voting.name}</h2>
+                                <p className="title-description">
+                                    {voting.description}
+                                </p>
                             </div>
                             <div className="tile-container">
                                 <Tile
