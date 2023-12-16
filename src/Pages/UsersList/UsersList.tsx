@@ -23,6 +23,14 @@ import { ISetRole } from '../../Models/requests/ISetRole';
 import { TextField } from '@mui/material';
 import { useSnackbar } from '../../Hooks/useSnackbar';
 
+const MenuProps = {
+    PaperProps: {
+        style: {
+            maxHeight: 350,
+        },
+    },
+};
+
 const UsersList = () => {
     const { getFilteredUsersData, getEnvoysData, getRolesData, setUserRole } =
         useData();
@@ -314,6 +322,12 @@ const UsersList = () => {
                 component="div"
                 count={allUsersNumber}
                 rowsPerPage={rowsPerPage}
+                labelRowsPerPage={'Liczba osób na stronie'}
+                labelDisplayedRows={({ from, to, count = allUsersNumber }) => {
+                    return `${from}–${to} z ${
+                        count !== -1 ? count : `more than ${to}`
+                    }`;
+                }}
                 page={page}
                 onPageChange={handleChangePage}
                 onRowsPerPageChange={handleChangeRowsPerPage}
@@ -325,6 +339,7 @@ const UsersList = () => {
                     onChange={(e) =>
                         handleChangePage(e, e.target.value as number)
                     }
+                    MenuProps={MenuProps}
                 >
                     {Array.from(
                         { length: Math.ceil(allUsersNumber / rowsPerPage) },
