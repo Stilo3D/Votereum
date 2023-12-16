@@ -63,8 +63,8 @@ const useAuth = () => {
     const Logout = (onLogin?: boolean) => {
         localStorage.removeItem(LOCALSTORAGE.accessToken);
         localStorage.removeItem(LOCALSTORAGE.expirationToken);
-        logout();
 
+        logout();
         if (onLogin) navigate(PATHS.Login);
         else navigate(PATHS.Home);
     };
