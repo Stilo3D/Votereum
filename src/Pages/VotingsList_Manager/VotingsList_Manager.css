@@ -11,11 +11,18 @@
 
 .singleRow {
     background-color: black;
-    height: 7vh !important;
 }
 
 .singleRow:hover {
     background-color: rgb(40, 40, 40);
     transition: 500ms;
     cursor: pointer;
+}
+
+.manager-votings-cell {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
