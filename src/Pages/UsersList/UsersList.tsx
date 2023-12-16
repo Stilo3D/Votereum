@@ -324,7 +324,7 @@ const UsersList = () => {
                 labelRowsPerPage={'Liczba osób na stronie'}
                 labelDisplayedRows={({ from, to, count = allUsersNumber }) => {
                     return `${from}–${to} z ${
-                        count !== -1 ? count : `more than ${to}`
+                        count !== -1 ? count : `więcej niż ${to}`
                     }`;
                 }}
                 page={page}
