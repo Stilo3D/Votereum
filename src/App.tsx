@@ -26,6 +26,7 @@ import VotingsList_Manager from './Pages/VotingsList_Manager/VotingsList_Manager
 import FillPresidentialVotingData from './Pages/FillPresidentialVotingData/FillPresidentialVotingData';
 import VotingResults from './Pages/VotingResults/VotingResults';
 import { UnauthorizedLogoutInterceptor } from './Setup/axios/AuthInstance';
+import EnvoysDashboard from './Pages/Envoys-Dashboard/Envoys-Dashboard';
 
 function App() {
     const { login, isLogged } = useUserStore();
@@ -128,6 +129,10 @@ function App() {
                                 <Route
                                     path={PATHS.SessionDashboard + ':sessionId'}
                                     element={<SessionDashboard />}
+                                ></Route>
+                                <Route
+                                    path={PATHS.EnvoysDashboard}
+                                    element={<EnvoysDashboard />}
                                 ></Route>
                                 <Route
                                     path={

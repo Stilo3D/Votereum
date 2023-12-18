@@ -146,9 +146,10 @@ using (var scope = app.Services.CreateScope())
             {
                 new SessionStatuses {Id=0, Name= "Nierozpoczęte"},
                 new SessionStatuses {Id=1, Name= "Przygotowane"},
-                new SessionStatuses {Id=2, Name= "Otwarte"},
-                new SessionStatuses {Id=3, Name= "Zawieszone"},
-                new SessionStatuses {Id=4, Name= "Zamknięte"},
+                new SessionStatuses {Id=2, Name= "Sprawdzanie obecności"},
+                new SessionStatuses {Id=3, Name= "Otwarte"},
+                new SessionStatuses {Id=4, Name= "Zawieszone"},
+                new SessionStatuses {Id=5, Name= "Zamknięte"},
             };
             dbContext.AppStates.Add(new AppState { Name="Sprawdzanie statusu wyborów", ModuleId=1, IsActive=false });
             dbContext.Roles.AddRange(roles);
@@ -167,7 +168,7 @@ using (var scope = app.Services.CreateScope())
                 new User("12345678902", "Rafał", "Kurzyna", "Manage123#", "MAN 123123", 2,"Przewodniczący Państwowej Komisji Wyborczej", true),
                 new User("23456789012", "Przemysław", "Kuczyński", "Envoy123#", "ENV 123456", 3,null, true, true),
                 new User("23456789013", "Rafał", "Kurzyna", "Envoy123#", "ENV 123456", 3,null, true, true),
-                new User("59090381675", "Poseł", "Wioseł", "Haslo123#", "USR 123456", 3,null, true),
+                new User("59090381675", "Poseł", "Wioseł", "Haslo123#", "USR 123456", 4,null, true),
                 //Normal users to test
                 new User("59090381676", "Łukasz", "Malinowski", "Haslo123#", "ENV 123456", 3,null, true,true),
                 new User("68110135319", "Marcin", "Kowalski", "Haslo123#", "ENV 123456", 3,null, true, true),
@@ -199,10 +200,15 @@ using (var scope = app.Services.CreateScope())
             };
             List<SessionsParliament> sessions = new List<SessionsParliament>
             {
-                new SessionsParliament{ Name="1. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,13,15,0,0), StatusId=0, ManagerId=3},
+                new SessionsParliament{ Name="1. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,13,15,0,0), StatusId=1, ManagerId=3},
                 new SessionsParliament{ Name="2. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,27,15,0,0), StatusId=0, ManagerId=3},
                 new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", DateTime=new DateTime(2023,12,11,15,0,0), StatusId=0, ManagerId=3},
                 new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", DateTime=new DateTime(2024,1,15,15,0,0), StatusId=0, ManagerId=3},
+            };
+            List<SessionDates> dates = new List<SessionDates>
+            {
+                new SessionDates{ Date=DateTime.Now.Date, SessionId=1, IsActive=true},
+                new SessionDates{ Date=DateTime.Now.Date.AddDays(1), SessionId=1, IsActive=false},
             };
             int count = dbContext.Users.Where(e => e.IsEnvoy == true & (e.RoleId == 2 || e.RoleId == 3)).Count();
             dbContext.Users.AddRange(Generator.GenerateEnvoys(460 - count));
@@ -210,6 +216,7 @@ using (var scope = app.Services.CreateScope())
             dbContext.SaveChanges();
             dbContext.Votings.AddRange(votes);
             dbContext.ParlamentVotings.AddRange(ParVotings);
+            dbContext.SessionDates.AddRange(dates);
             dbContext.SaveChanges();
         }
     }

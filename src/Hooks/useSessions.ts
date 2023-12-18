@@ -26,6 +26,16 @@ const useSessions = () => {
         }
     };
 
+    const getActualSession = async (): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.get(ENDPOINTS.GetActualSession);
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
     const getSessionVoting = async (id: number): Promise<IServerResponse> => {
         try {
             const response = await axiosAuth.get(
@@ -43,6 +53,32 @@ const useSessions = () => {
                 ENDPOINTS.GetSessionVotings + '?SessionId=' + id
             );
             const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const getPresentEnvoysList = async (
+        id: number
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetPresentEnvoys + '?SessionId=' + id
+            );
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const confirmPresence = async (id: number): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(ENDPOINTS.ConfirmPresence, {
+                SessionId: id,
+            });
+            const rawData = await response.data.message;
             return { succeed: true, data: rawData };
         } catch (error) {
             return parseApiErrors(error);
@@ -67,8 +103,11 @@ const useSessions = () => {
     return {
         getSessions,
         getSession,
+        getActualSession,
         getSessionVoting,
         getSessionVotings,
+        getPresentEnvoysList,
+        confirmPresence,
         setSessionStatus,
     };
 };
