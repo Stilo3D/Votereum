@@ -1,5 +1,3 @@
-/* eslint-disable no-console */
-/* eslint-disable no-unused-vars */
 import { LOCALSTORAGE } from '../utils/consts';
 import jwtDecode from 'jwt-decode';
 import useUserStore from '../Zustand/useStore';
@@ -8,6 +6,7 @@ import useAuth from '../Hooks/useAuth';
 const AuthService = () => {
     const { login } = useUserStore();
     const { Logout } = useAuth();
+
     const checkTokenValidity = () => {
         const token = localStorage.getItem(LOCALSTORAGE.accessToken);
         const tokenExpiration = localStorage.getItem(
@@ -18,18 +17,13 @@ const AuthService = () => {
             const expirationTime = new Date(tokenExpiration).getTime();
 
             if (currentTime >= expirationTime) {
-                console.log('Token wygasł.');
-                // showSnackbar('Zostałeś wylogowany', 'error');
+                //console.log('Token wygasł.');
                 Logout(true);
-                //window.location.href = PATHS.Home;
                 return false;
             } else {
                 return true;
             }
-        } else {
-            Logout(false);
-            return false;
-        }
+        } else return false;
     };
 
     const startTokenValidityCheck = () => {
@@ -38,6 +32,7 @@ const AuthService = () => {
         const intervalId = setInterval(checkTokenValidity, interval);
         return () => clearInterval(intervalId);
     };
+
     const userToState = () => {
         const token = localStorage.getItem(LOCALSTORAGE.accessToken);
         if (token) {

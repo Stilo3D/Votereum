@@ -60,31 +60,36 @@ const VotingsList_Manager = () => {
                                     key={voting.id}
                                     className="singleRow"
                                     onClick={() => openVoting(voting.id)}
+                                    style={{}}
                                 >
                                     <TableCell
                                         style={{
-                                            width: '18%',
+                                            width: '15vw',
                                         }}
                                     >
-                                        {voting.name}
+                                        <div className="manager-votings-cell">
+                                            {voting.name}
+                                        </div>
                                     </TableCell>
                                     <TableCell
                                         style={{
-                                            width: '25%',
+                                            width: '30vw',
                                         }}
                                     >
-                                        {voting.description}
+                                        <div className="manager-votings-cell">
+                                            {voting.description}{' '}
+                                        </div>
                                     </TableCell>
                                     <TableCell
                                         style={{
-                                            width: '11%',
+                                            width: '7vw',
                                         }}
                                     >
                                         {voting.statusName}
                                     </TableCell>
                                     <TableCell
                                         style={{
-                                            width: '10%',
+                                            width: '15vw',
                                         }}
                                     >
                                         {voting.endDate

@@ -323,7 +323,7 @@ namespace Votereum.Services
             }
             user.RoleId = roleId;
             _context.SaveChanges();
-            result.Message = "Pomyślnie zmieniono role";
+            result.Message = "Pomyślnie zmieniono rolę";
             return result;
         }
         private bool UserExists(string id)

@@ -8,25 +8,26 @@ import { ErrorMessage, Field, Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import { PATHS } from '../../utils/consts';
 import * as React from 'react';
+import { useSnackbar } from '../../Hooks/useSnackbar';
 
 const validationSchema = Yup.object().shape({
     Pesel: Yup.string()
         .matches(/^[0-9]{11}$/, 'PESEL musi zawierać 11 cyfr')
         .required('Pole wymagane'),
-    Password: Yup.string()
-        .min(8, 'Hasło musi mieć przynajmniej 8 znaków')
-        .required('Pole wymagane'),
+    Password: Yup.string().required('Pole wymagane'),
 });
 
 const Login = () => {
     const { Login } = useAuth();
     const [errorMessage, setErrorMessage] = useState('');
+    const showSnackbar = useSnackbar();
 
     const handleSubmit = async (values: LoginState) => {
         const response = await Login(values);
 
         if (response.message) {
             setErrorMessage(response.message);
+            showSnackbar(response.message, 'error');
         }
     };
 

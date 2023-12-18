@@ -22,10 +22,11 @@ const useVotings = () => {
         }
     };
 
-    const getActiveVoting = async () => {
+    const getActiveVoting = async (): Promise<IServerResponse> => {
         try {
             const response = await axiosAuth.get(ENDPOINTS.GetActiveVoting);
-            return response.data.voting;
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
         } catch (error) {
             return parseApiErrors(error);
         }

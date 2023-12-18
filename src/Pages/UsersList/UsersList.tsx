@@ -23,6 +23,14 @@ import { ISetRole } from '../../Models/requests/ISetRole';
 import { TextField } from '@mui/material';
 import { useSnackbar } from '../../Hooks/useSnackbar';
 
+const MenuProps = {
+    PaperProps: {
+        style: {
+            maxHeight: 350,
+        },
+    },
+};
+
 const UsersList = () => {
     const { getFilteredUsersData, getEnvoysData, getRolesData, setUserRole } =
         useData();
@@ -73,14 +81,9 @@ const UsersList = () => {
         const response = await setUserRole(request);
         if (response.succeed) {
             showSnackbar(response.data as string, 'success');
-            if (isOnlyEnvoys) {
-                getEnvoys();
-            } else {
-                getUsers();
-            }
-        } else {
-            showSnackbar('Wystąpił nieoczekiwany błąd', 'error');
-        }
+            if (isOnlyEnvoys) getEnvoys();
+            else getUsers();
+        } else showSnackbar('Wystąpił nieoczekiwany błąd', 'error');
     };
 
     const getUsers = async () => {
@@ -252,7 +255,11 @@ const UsersList = () => {
                                     }}
                                 >
                                     {/* ComboBox */}
-                                    <FormControl style={{ minWidth: '100%' }}>
+                                    <FormControl
+                                        style={{
+                                            minWidth: '80%',
+                                        }}
+                                    >
                                         <InputLabel id="combo-label">
                                             Wybierz opcję
                                         </InputLabel>
@@ -314,6 +321,12 @@ const UsersList = () => {
                 component="div"
                 count={allUsersNumber}
                 rowsPerPage={rowsPerPage}
+                labelRowsPerPage={'Liczba osób na stronie'}
+                labelDisplayedRows={({ from, to, count = allUsersNumber }) => {
+                    return `${from}–${to} z ${
+                        count !== -1 ? count : `więcej niż ${to}`
+                    }`;
+                }}
                 page={page}
                 onPageChange={handleChangePage}
                 onRowsPerPageChange={handleChangeRowsPerPage}
@@ -325,6 +338,7 @@ const UsersList = () => {
                     onChange={(e) =>
                         handleChangePage(e, e.target.value as number)
                     }
+                    MenuProps={MenuProps}
                 >
                     {Array.from(
                         { length: Math.ceil(allUsersNumber / rowsPerPage) },
