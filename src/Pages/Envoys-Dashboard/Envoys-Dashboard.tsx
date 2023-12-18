@@ -7,6 +7,8 @@ import { useNavigate } from 'react-router-dom';
 const EnvoysDashboard = () => {
     const [sessionData, setSessionData] = useState<ISessionData>();
     const { getActualSession } = useSessions();
+    const [statusId, setStatusId] = useState<number>(0);
+    // eslint-disable-next-line no-unused-vars
     const navigate = useNavigate();
     useEffect(() => {
         const getActualSessionData = async () => {
@@ -16,18 +18,21 @@ const EnvoysDashboard = () => {
                 const sessionsData = JSON.parse(data);
                 const session: ISessionData = sessionsData;
                 setSessionData(session);
+                if (statusId != session.id) {
+                    setStatusId(session.statusId);
+                }
             }
         };
         getActualSessionData();
         const intervalId = setInterval(() => {
             getActualSessionData();
-        }, 2000);
+        }, 2000000);
         return () => clearInterval(intervalId);
     }, []);
 
-    useEffect(() => {
-        navigate(0);
-    }, [sessionData?.id]);
+    // useEffect(() => {
+    //     navigate(0);
+    // }, [statusId]);
 
     return (
         <div className="session-dashboard-container">

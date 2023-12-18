@@ -29,6 +29,10 @@ const PresenceDashboard = (session: ISessionData) => {
             }
         };
         getPresentEnvoysListData();
+        const intervalId = setInterval(() => {
+            getPresentEnvoysListData();
+        }, 2000);
+        return () => clearInterval(intervalId);
     }, []);
 
     const changeStatusClick = async () => {
