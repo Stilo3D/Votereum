@@ -1,51 +1,52 @@
+/* eslint-disable no-unused-vars */
 import { useEffect, useState } from 'react';
 import { ISessionData } from '../../Models/responses/ISessionData';
 import NotStarted from './NotStarted/NotStarted';
 import useSessions from '../../Hooks/useSessions';
 import { useNavigate } from 'react-router-dom';
+import { KEYS } from '../../utils/consts';
+import { useQuery } from 'react-query';
 
 const EnvoysDashboard = () => {
-    const [sessionData, setSessionData] = useState<ISessionData>();
+    const [session, setSession] = useState<ISessionData>();
     const { getActualSession } = useSessions();
     const [statusId, setStatusId] = useState<number>(0);
-    // eslint-disable-next-line no-unused-vars
     const navigate = useNavigate();
+    const { data: sessionData } = useQuery(
+        KEYS.EnvoysDashboard,
+        async () => await getActualSession(),
+        {
+            refetchInterval: 2000,
+        }
+    );
     useEffect(() => {
-        const getActualSessionData = async () => {
-            const response = await getActualSession();
-            if (response.succeed) {
-                const data = JSON.stringify(response.data);
-                const sessionsData = JSON.parse(data);
-                const session: ISessionData = sessionsData;
-                setSessionData(session);
-                if (statusId != session.id) {
-                    setStatusId(session.statusId);
-                }
-            }
-        };
-        getActualSessionData();
-        const intervalId = setInterval(() => {
-            getActualSessionData();
-        }, 2000000);
-        return () => clearInterval(intervalId);
-    }, []);
+        if (sessionData?.succeed && sessionData !== undefined) {
+            const data = JSON.stringify(sessionData?.data);
+            const sessionsData = JSON.parse(data);
+            const session: ISessionData = sessionsData;
+            setSession(session);
+        }
+    }, [sessionData]);
 
-    // useEffect(() => {
-    //     navigate(0);
-    // }, [statusId]);
+    useEffect(() => {
+        if (sessionData && session?.statusId !== statusId) {
+            setStatusId(session?.statusId || 0);
+            navigate(0);
+        }
+    }, [statusId]);
 
     return (
         <div className="session-dashboard-container">
             <div className="session-info-container">
-                <h1>{sessionData?.name}</h1>
-                <p>{sessionData?.description}</p>
+                <h1>{session?.name}</h1>
+                <p>{session?.description}</p>
             </div>
-            {sessionData?.statusId == 1 || sessionData?.statusId == 2 ? (
+            {session?.statusId == 1 || session?.statusId == 2 ? (
                 <div className="session-container">
-                    <NotStarted {...sessionData} />
+                    <NotStarted {...session} />
                 </div>
             ) : (
-                sessionData?.statusId == 1
+                session?.statusId == 1
             )}
         </div>
     );

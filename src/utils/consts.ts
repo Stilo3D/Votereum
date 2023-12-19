@@ -79,6 +79,7 @@ export const KEYS = {
     ManagerVotings: 'ManagerVotings',
     ActiveVoting: 'ActiveVoting',
     PresidentialVotings: 'PresidentialVotings',
+    EnvoysDashboard: 'EnvoysDashboard',
 };
 
 export const LOCALSTORAGE = {
