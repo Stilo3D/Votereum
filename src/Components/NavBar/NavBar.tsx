@@ -44,15 +44,24 @@ const NavBar = () => {
                     <Link className="OneLink" to={PATHS.Manage}>
                         Zarządzaj
                     </Link>
+                ) : user?.role == 'Manager' ? (
+                    <Link
+                        className="OneLink"
+                        to={PATHS.DisplayManagerVotingsList}
+                    >
+                        Głosowania
+                    </Link>
                 ) : (
-                    user?.role == 'Manager' && (
-                        <Link
-                            className="OneLink"
-                            to={PATHS.DisplayManagerVotingsList}
-                        >
-                            Głosowania
+                    user?.role == 'Envoy' && (
+                        <Link className="OneLink" to={PATHS.EnvoysDashboard}>
+                            Aktualne posiedzenie sejmu
                         </Link>
                     )
+                )}
+                {user?.role == 'Manager' && (
+                    <Link className="OneLink" to={PATHS.SessionDashboard + '1'}>
+                        Aktualne posiedzenie sejmu
+                    </Link>
                 )}
                 {isLogged == false ? (
                     <div className="Button">

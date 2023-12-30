@@ -4,6 +4,8 @@ import { ISessionData } from '../../Models/responses/ISessionData';
 import './Session-Dashboard.css';
 import NotStartedDashboard from './NotStarted-Dashboard/NotStarted-Dashboard';
 import { useParams } from 'react-router-dom';
+import PreparedDashboard from './Prepared-Dashboard/Prepared-Dashboard';
+import PresenceDashboard from './Presence-Dashboard/Presence-Dashboard';
 
 const SessionDashboard = () => {
     const [sessionData, setSessionData] = useState<ISessionData>();
@@ -34,8 +36,12 @@ const SessionDashboard = () => {
                 <div className="session-container">
                     <NotStartedDashboard {...sessionData} />
                 </div>
+            ) : sessionData?.statusId == 1 ? (
+                <PreparedDashboard {...sessionData} />
             ) : (
-                sessionData?.statusId == 1
+                sessionData?.statusId == 2 && (
+                    <PresenceDashboard {...sessionData} />
+                )
             )}
         </div>
     );

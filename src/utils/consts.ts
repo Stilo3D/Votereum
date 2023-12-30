@@ -34,6 +34,7 @@ export const PATHS = {
     CreateSessionVoting: '/CreateSessionVoting',
     AddParliamentVoting: '/AddParliamentVoting/',
     EditParliamentVoting: '/EditParliamentVoting/',
+    EnvoysDashboard: '/EnvoysDashboard',
 };
 
 export const ENDPOINTS = {
@@ -64,8 +65,11 @@ export const ENDPOINTS = {
     //Sessions
     GetSessionsParliament: '/Sessions/GetSessions',
     GetSession: '/Sessions/GetSession',
+    GetCurrentSession: '/Sessions/GetCurrentSession',
     GetSessionVoting: '/Sessions/GetSessionVoting',
     GetSessionVotings: '/Sessions/GetSessionVotings',
+    GetPresentEnvoys: '/Sessions/GetPresentEnvoys',
+    ConfirmPresence: '/Sessions/ConfirmPresence',
     CreateSessionVoting: '/Sessions/InsertSessionVoting',
     UpdateSessionVoting: '/Sessions/UpdateSessionVoting',
     SetSessionStatus: '/Sessions/SetSessionStatus',
@@ -75,6 +79,8 @@ export const KEYS = {
     ManagerVotings: 'ManagerVotings',
     ActiveVoting: 'ActiveVoting',
     PresidentialVotings: 'PresidentialVotings',
+    EnvoysDashboard: 'EnvoysDashboard',
+    PresenceDashboard: 'PresenceDashboard',
 };
 
 export const LOCALSTORAGE = {

@@ -9,7 +9,6 @@ namespace Votereum.Services
     {
         private readonly IServiceProvider _serviceProvider;
         private readonly ILogger<CheckVotingStatusService> _logger;
-        private readonly object _contextLock = new object();
         private VotereumContext _context;
 
         public CheckVotingStatusService(IServiceProvider serviceProvider, ILogger<CheckVotingStatusService> logger)

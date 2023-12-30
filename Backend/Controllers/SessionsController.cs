@@ -7,9 +7,11 @@ using System.Security.Claims;
 using Votereum.Data;
 using Votereum.Models.Requests;
 using Votereum.Models.Responses;
+using Votereum.Models.Responses.Sessions;
 using Votereum.Services;
 using Votereum.Services.Interfaces;
 using Votereum.Utils;
+using static Microsoft.ApplicationInsights.MetricDimensionNames.TelemetryContext;
 
 namespace Votereum.Controllers
 {
@@ -70,6 +72,27 @@ namespace Votereum.Controllers
             }
             return _httpService.HttpOK(response);
         }
+
+        [HttpGet(EndpointsNames.GetCurrentSession)]
+        [Authorize(Roles = RoleAccessRights.Envoy)]
+        public ActionResult<SessionResponse> GetCurrentSession()
+        {
+            SessionResponse response;
+            try
+            {
+                response = _sessionService.GetCurrentSession();
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
         [HttpGet(EndpointsNames.GetSessionVotings)]
         [Authorize(Roles = RoleAccessRights.Manager)]
         public ActionResult<SessionVotingsResponse> GetSessionVotings(int SessionId)
@@ -100,6 +123,48 @@ namespace Votereum.Controllers
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
                 response = _sessionService.GetSessionVoting(userId, VotingId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.GetPresentEnvoys)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public async Task<ActionResult<PresentEnvoysResponse>> GetPresentEnvoys(int SessionId)
+        {
+            PresentEnvoysResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = await _sessionService.GetPresentEnvoys(userId,SessionId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.ConfirmPresence)]
+        [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
+        public async Task<ActionResult<BasicResponse>> ConfirmAttedance(ConfirmAttendanceReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = await _sessionService.ConfirmPresence(userId, req.SessionId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -156,7 +221,7 @@ namespace Votereum.Controllers
 
         [HttpPost(EndpointsNames.SetSessionStatus)]
         [Authorize(Roles = RoleAccessRights.Manager)]
-        public ActionResult<BasicResponse> SetStatus(SetSessionStatusReq req)
+        public async Task<ActionResult<BasicResponse>> SetStatus(SetSessionStatusReq req)
         {
             BasicResponse response;
             try
@@ -173,6 +238,22 @@ namespace Votereum.Controllers
                 return _httpService.HttpResult(500, ex.Message);
             }
             return _httpService.HttpOK(response);
+        }
+
+        //Endpoint test
+        [HttpGet("AddAttendance")]
+        public async Task<ActionResult> AddAttedance(int SessionId, int amountEnvoys)
+        {
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                await _sessionService.AddAttedance(SessionId, amountEnvoys);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return Ok();
         }
     }
 }
