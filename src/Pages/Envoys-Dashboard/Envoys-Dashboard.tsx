@@ -9,12 +9,12 @@ import { useQuery } from 'react-query';
 
 const EnvoysDashboard = () => {
     const [session, setSession] = useState<ISessionData>();
-    const { getActualSession } = useSessions();
+    const { getCurrentSession } = useSessions();
     const [statusId, setStatusId] = useState<number>(0);
     const navigate = useNavigate();
     const { data: sessionData } = useQuery(
         KEYS.EnvoysDashboard,
-        async () => await getActualSession(),
+        async () => await getCurrentSession(),
         {
             refetchInterval: 2000,
         }
@@ -46,7 +46,7 @@ const EnvoysDashboard = () => {
                     <NotStarted {...session} />
                 </div>
             ) : (
-                session?.statusId == 1
+                session?.statusId == 3 && 'tu logika dla aktywnego posiedzenia'
             )}
         </div>
     );

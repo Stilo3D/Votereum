@@ -26,9 +26,9 @@ const useSessions = () => {
         }
     };
 
-    const getActualSession = async (): Promise<IServerResponse> => {
+    const getCurrentSession = async (): Promise<IServerResponse> => {
         try {
-            const response = await axiosAuth.get(ENDPOINTS.GetActualSession);
+            const response = await axiosAuth.get(ENDPOINTS.GetCurrentSession);
             const rawData = response.data;
             return { succeed: true, data: rawData };
         } catch (error) {
@@ -103,7 +103,7 @@ const useSessions = () => {
     return {
         getSessions,
         getSession,
-        getActualSession,
+        getCurrentSession,
         getSessionVoting,
         getSessionVotings,
         getPresentEnvoysList,

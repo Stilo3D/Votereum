@@ -23,7 +23,7 @@ namespace Votereum.Data
         public DbSet<VoteUser> VoteUsers { get; set; }
         public DbSet<SessionsParliament> Sessions { get; set; }
         public DbSet<SessionStatuses> SessionStatuses { get; set; } //change to VotingStatuses
-        public DbSet<AttendanceEnvoys> AttendanceEnvoys { get; set; }
+        public DbSet<EnvoysAttendance> EnvoysAttendance { get; set; }
         public DbSet<SessionDates> SessionDates { get; set; }
         public DbSet<SQLLogs> SQLLogs { get; set; }
         public DbSet<AppState> AppStates { get; set; }
@@ -46,8 +46,13 @@ namespace Votereum.Data
 
             modelBuilder.Entity<VoteUser>()
                 .HasKey(vu => new { vu.VotingId, vu.UserId });
+            modelBuilder.Entity<EnvoysAttendance>()
+                .HasOne(ea => ea.Envoy)
+                .WithMany(u => u.Attendances)
+                .HasForeignKey(ea => ea.EnvoyId)
+                .OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<AttendanceEnvoys>()
+            modelBuilder.Entity<EnvoysAttendance>()
                 .HasKey(ae => new { ae.EnvoyId, ae.SessionDateId });
 
         }

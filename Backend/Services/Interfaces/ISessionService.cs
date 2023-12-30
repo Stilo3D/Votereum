@@ -7,7 +7,7 @@ namespace Votereum.Services.Interfaces
     public interface ISessionService
     {
         SessionResponse GetSession(int UserId, int SessionId);
-        SessionResponse GetActualSession();
+        SessionResponse GetCurrentSession();
         Task<SessionsResponse> GetSessions();
         VotingProcedureResponse GetSessionForEdit(int UserId,int SessionId);
         SessionVotingsResponse GetSessionVotings(int UserId, int SessionId);

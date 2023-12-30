@@ -12,22 +12,23 @@ const NotStarted = (session: ISessionData) => {
     const ConfirmPresence = async () => {
         const response = await confirmPresence(session.id);
         if (response.succeed) {
-            showSnackbar(
-                'Zaznaczono obecność jeżeli trwa posiedzenie',
-                'success'
-            );
+            showSnackbar('Twoja obecność została zgłoszona', 'success');
+        } else {
+            showSnackbar('Nie można potwierdzić obecności', 'error');
         }
     };
 
     return (
         <div className="not-started-envoys-container">
             <div className="info-envoy">
-                <p>Bedąc posłem masz obowiązek uczestniczyć w obradach</p>
-                <p>
+                <p className="txt">
+                    Bedąc posłem masz obowiązek uczestniczyć w obradach
+                </p>
+                <p className="txt">
                     Powierdzenie obecności musi być dokonane w trakcie
                     sprawdzania obecności przez marszałka
                 </p>
-                <p>
+                <p className="txt">
                     Kliknięcie przycisku jest możliwe dopóki nie jest aktywne
                     posiedzenie
                 </p>

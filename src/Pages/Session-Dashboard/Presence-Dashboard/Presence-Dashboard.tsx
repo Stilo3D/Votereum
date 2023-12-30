@@ -9,31 +9,34 @@ import useSessions from '../../../Hooks/useSessions';
 import { IPresentEnvoysListData } from '../../../Models/responses/IPresentEnvoysListData';
 import './Presence-Dashboard.css';
 import Button from '../../../Components/Button/Button';
+import { useQuery } from 'react-query';
+import { KEYS } from '../../../utils/consts';
 // eslint-disable-next-line no-unused-vars
 const PresenceDashboard = (session: ISessionData) => {
     const navigate = useNavigate();
     const [envoysList, setEnvoysList] = useState<IPresentEnvoysListData[]>([]);
-    const [numberPresentEnvoys, setNumberPresentEnvoys] = useState(0);
+    const [presentEnvoysNumber, setPresentEnvoysNumber] = useState(0);
     const [isQuorum, setIsQuorum] = useState(false);
     const { getPresentEnvoysList, setSessionStatus } = useSessions();
+    const { data: presentEnvoysData } = useQuery(
+        KEYS.PresenceDashboard,
+        async () => await getPresentEnvoysList(session.id),
+        {
+            refetchInterval: 2000,
+        }
+    );
     useEffect(() => {
-        const getPresentEnvoysListData = async () => {
-            const response = await getPresentEnvoysList(session.id);
-            if (response.succeed) {
-                const data = JSON.stringify(response.data);
-                const envoysData = JSON.parse(data);
-                const envoys: IPresentEnvoysListData[] = envoysData.envoys;
-                setEnvoysList(envoys);
-                setNumberPresentEnvoys(envoysData.numberOfPresent);
-                setIsQuorum(envoysData.isQuorum);
-            }
-        };
-        getPresentEnvoysListData();
-        const intervalId = setInterval(() => {
-            getPresentEnvoysListData();
-        }, 2000);
-        return () => clearInterval(intervalId);
-    }, []);
+        // const getPresentEnvoysListData = async () => {
+        //     const response = await getPresentEnvoysList(session.id);
+        if (presentEnvoysData?.succeed && presentEnvoysData !== undefined) {
+            const data = JSON.stringify(presentEnvoysData.data);
+            const envoysData = JSON.parse(data);
+            const envoys: IPresentEnvoysListData[] = envoysData.envoys;
+            setEnvoysList(envoys);
+            setPresentEnvoysNumber(envoysData.numberOfPresent);
+            setIsQuorum(envoysData.isQuorum);
+        }
+    }, [presentEnvoysData]);
 
     const changeStatusClick = async () => {
         const result = window.confirm(
@@ -99,7 +102,7 @@ const PresenceDashboard = (session: ISessionData) => {
                                 : 'numberEnvoys red-text'
                         }
                     >
-                        Ilość obecnych posłów {numberPresentEnvoys}/460
+                        Ilość obecnych posłów {presentEnvoysNumber}/460
                     </h2>
                     <div className="button-session-submit">
                         <Button

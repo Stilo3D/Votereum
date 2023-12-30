@@ -73,14 +73,14 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpGet(EndpointsNames.GetActualSession)]
+        [HttpGet(EndpointsNames.GetCurrentSession)]
         [Authorize(Roles = RoleAccessRights.Envoy)]
-        public ActionResult<SessionResponse> GetActualSession()
+        public ActionResult<SessionResponse> GetCurrentSession()
         {
             SessionResponse response;
             try
             {
-                response = _sessionService.GetActualSession();
+                response = _sessionService.GetCurrentSession();
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -248,7 +248,6 @@ namespace Votereum.Controllers
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
                 await _sessionService.AddAttedance(SessionId, amountEnvoys);
- 
             }
             catch (Exception ex)
             {

@@ -38,7 +38,7 @@
         public const string InsertSessionVoting = "InsertSessionVoting";
         public const string UpdateSessionVoting = "UpdateSessionVoting";
         public const string SetSessionStatus = "SetSessionStatus";
-        public const string GetActualSession = "GetActualSession";
+        public const string GetCurrentSession = "GetCurrentSession";
         public const string ConfirmPresence = "ConfirmPresence";
         public const string GetPresentEnvoys = "GetPresentEnvoys";
 

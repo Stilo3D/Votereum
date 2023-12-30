@@ -63,7 +63,7 @@ namespace Votereum.Services
             return response;
         }
 
-        public SessionResponse GetActualSession()
+        public SessionResponse GetCurrentSession()
         {
             SessionResponse response = new();
             var session = _context.Sessions.Include(s => s.Status).FirstOrDefault(s => (s.StatusId > 0 && s.StatusId < 5));
@@ -168,10 +168,6 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<SessionVotingsResponse>("Status jest nieprawidłowy", 404);
             }
-            if (session.Manager == null)
-            {
-                return _errorService.GetErrorResponse<SessionVotingsResponse>("Manager o danym ID nie istnieje", 404);
-            }
             var votings = _context.ParlamentVotings.Where(v => v.SessionId == SessionId).ToList().OrderBy(v => v.Order);
             if (votings == null)
             {
@@ -203,7 +199,7 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<PresentEnvoysResponse>("Na dzisiejszy dzień nie są zaplanowane posiedzenia", 404);
             }
-            var AttedanceEnvoysList = _context.AttendanceEnvoys.Include(ae => ae.Envoy).Where(ae => ae.SessionDateId == SessionDate.Id).ToList();
+            var AttedanceEnvoysList = _context.EnvoysAttendance.Include(ae => ae.Envoy).Where(ae => ae.SessionDateId == SessionDate.Id).ToList();
             foreach (var attendance in AttedanceEnvoysList)
             {
                 response.Envoys.Add(new PresentEnvoy
@@ -237,9 +233,9 @@ namespace Votereum.Services
                 {
                     return _errorService.GetErrorResponse<BasicResponse>("Na dzisiejszy dzień nie są zaplanowane posiedzenia", 404);
                 }
-                if (session.StatusId == 2 & !_context.AttendanceEnvoys.Where(ae => ae.EnvoyId == UserId & ae.SessionDateId == SessionDate.Id).Any())
+                if (session.StatusId == 2 & !_context.EnvoysAttendance.Where(ae => ae.EnvoyId == UserId & ae.SessionDateId == SessionDate.Id).Any())
                 {
-                    _context.AttendanceEnvoys.Add(new AttendanceEnvoys
+                    _context.EnvoysAttendance.Add(new EnvoysAttendance
                     {
                         EnvoyId = UserId,
                         SessionDateId = SessionDate.Id,
@@ -475,9 +471,9 @@ namespace Votereum.Services
                 var SessionDate = _context.SessionDates.Include(sd => sd.Session).FirstOrDefault(sd => sd.Date.Equals(DateTime.Now.Date) && sd.SessionId == SessionId);
                 foreach (var envoy in envoys)
                 {
-                    if (!_context.AttendanceEnvoys.Where(ae => ae.EnvoyId == envoy.Id && ae.SessionDateId == SessionDate.Id).Any())
+                    if (!_context.EnvoysAttendance.Where(ae => ae.EnvoyId == envoy.Id && ae.SessionDateId == SessionDate.Id).Any())
                     {
-                        _context.AttendanceEnvoys.Add(new AttendanceEnvoys
+                        _context.EnvoysAttendance.Add(new EnvoysAttendance
                         {
                             EnvoyId = envoy.Id,
                             SessionDateId = SessionDate.Id,

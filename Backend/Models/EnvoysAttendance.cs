@@ -1,6 +1,6 @@
 ﻿namespace Votereum.Models
 {
-    public class AttendanceEnvoys
+    public class EnvoysAttendance
     {
         public int EnvoyId { get; set; }
         public int SessionDateId { get; set; }

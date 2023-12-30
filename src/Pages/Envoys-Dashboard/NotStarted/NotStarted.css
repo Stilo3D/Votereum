@@ -5,12 +5,12 @@
     /* justify-content: center; */
     height: 100vh;
 }
-p{
+.txt{
     margin: 0;
 }
 .info-envoy{
-    margin-top: 1vh;
-    margin-bottom: 2vh;
+    margin-top: 1vh  !important;
+    margin-bottom: 2vh  !important;
     text-align: center;
     color: red;
 }

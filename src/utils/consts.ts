@@ -65,7 +65,7 @@ export const ENDPOINTS = {
     //Sessions
     GetSessionsParliament: '/Sessions/GetSessions',
     GetSession: '/Sessions/GetSession',
-    GetActualSession: '/Sessions/GetActualSession',
+    GetCurrentSession: '/Sessions/GetCurrentSession',
     GetSessionVoting: '/Sessions/GetSessionVoting',
     GetSessionVotings: '/Sessions/GetSessionVotings',
     GetPresentEnvoys: '/Sessions/GetPresentEnvoys',
@@ -80,6 +80,7 @@ export const KEYS = {
     ActiveVoting: 'ActiveVoting',
     PresidentialVotings: 'PresidentialVotings',
     EnvoysDashboard: 'EnvoysDashboard',
+    PresenceDashboard: 'PresenceDashboard',
 };
 
 export const LOCALSTORAGE = {
