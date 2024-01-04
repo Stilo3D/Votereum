@@ -143,7 +143,7 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = await _sessionService.GetPresentEnvoys(userId,SessionId);
+                response = await _sessionService.GetPresentEnvoys(userId, SessionId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -185,7 +185,7 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = await _sessionService.InsertSessionVoting(userId,req.SessionId, req.TypeId, req.Order, req.Name, req.Description);
+                response = await _sessionService.InsertSessionVoting(userId, req.SessionId, req.TypeId, req.Order, req.Name, req.Description);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -226,8 +226,77 @@ namespace Votereum.Controllers
             BasicResponse response;
             try
             {
-                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId: 0;
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
                 response = _sessionService.ChangeStatus(userId, req.SessionId, req.StatusId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.GetSchedulePoints)]
+        [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
+        public ActionResult<ScheduleResponse> GetSchedulePoints(int SessionId)
+        {
+            ScheduleResponse response;
+            try
+            {
+                response = _sessionService.GetSchedulePoints(SessionId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.AddEditSchedulePoint)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<BasicResponse> AddEditSchedulePoint(AddSchedulePointReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                if (req.Id == 0)
+                {
+                    response = _sessionService.AddSchedulePoint(req.SessionId, req.Order, req.Content, userId);
+                }
+                else
+                {
+                    response = _sessionService.EditSchedulePoint(req.Id, req.Order, req.Content, userId);
+                }
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpDelete(EndpointsNames.DeleteSchedulePoint)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<BasicResponse> DeleteSchedulePoint(int PointId)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.DeleteSchedulePoint(PointId, userId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

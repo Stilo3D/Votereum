@@ -100,6 +100,32 @@ const useSessions = () => {
             return parseApiErrors(error);
         }
     };
+
+    const getSchedule = async (id: number): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetSchedule + '?SessionId=' + id
+            );
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const deleteSchedulePoint = async (
+        id: number
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.delete(
+                ENDPOINTS.DeleteSchedulePoint + '?PointId=' + id
+            );
+            const message = await response.data.message;
+            return { succeed: true, message: message };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
     return {
         getSessions,
         getSession,
@@ -109,6 +135,8 @@ const useSessions = () => {
         getPresentEnvoysList,
         confirmPresence,
         setSessionStatus,
+        getSchedule,
+        deleteSchedulePoint,
     };
 };
 
