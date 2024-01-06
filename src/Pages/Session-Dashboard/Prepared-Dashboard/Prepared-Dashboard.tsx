@@ -14,9 +14,7 @@ const PreparedDashboard = (session: ISessionData) => {
         );
         if (result) {
             const response = await setSessionStatus(session.id, null);
-            if (response.succeed) {
-                navigate(0);
-            }
+            if (response.succeed) navigate(0);
         }
     };
     return (

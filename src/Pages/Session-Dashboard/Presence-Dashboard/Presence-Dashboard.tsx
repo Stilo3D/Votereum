@@ -1,7 +1,5 @@
-/* eslint-disable no-unused-vars */
 import React, { useEffect, useState } from 'react';
 import { ISessionData } from '../../../Models/responses/ISessionData';
-// eslint-disable-next-line no-unused-vars
 import { Box, ListItem, ListItemButton, ListItemText } from '@mui/material';
 import { FixedSizeList } from 'react-window';
 import { useNavigate } from 'react-router-dom';
@@ -11,32 +9,29 @@ import './Presence-Dashboard.css';
 import Button from '../../../Components/Button/Button';
 import { useQuery } from 'react-query';
 import { KEYS } from '../../../utils/consts';
-// eslint-disable-next-line no-unused-vars
+import { IPresenceData } from '../../../Models/responses/IPresenceData';
+
 const PresenceDashboard = (session: ISessionData) => {
     const navigate = useNavigate();
     const [envoysList, setEnvoysList] = useState<IPresentEnvoysListData[]>([]);
     const [presentEnvoysNumber, setPresentEnvoysNumber] = useState(0);
     const [isQuorum, setIsQuorum] = useState(false);
     const { getPresentEnvoysList, setSessionStatus } = useSessions();
-    const { data: presentEnvoysData } = useQuery(
+    const { data: presenceData } = useQuery<IPresenceData>(
         KEYS.PresenceDashboard,
         async () => await getPresentEnvoysList(session.id),
         {
-            refetchInterval: 2000,
+            refetchInterval: 1000,
         }
     );
+
     useEffect(() => {
-        // const getPresentEnvoysListData = async () => {
-        //     const response = await getPresentEnvoysList(session.id);
-        if (presentEnvoysData?.succeed && presentEnvoysData !== undefined) {
-            const data = JSON.stringify(presentEnvoysData.data);
-            const envoysData = JSON.parse(data);
-            const envoys: IPresentEnvoysListData[] = envoysData.envoys;
-            setEnvoysList(envoys);
-            setPresentEnvoysNumber(envoysData.numberOfPresent);
-            setIsQuorum(envoysData.isQuorum);
+        if (presenceData !== undefined) {
+            setEnvoysList(presenceData.envoys);
+            setPresentEnvoysNumber(presenceData.numberOfPresent);
+            setIsQuorum(presenceData.isQuorum);
         }
-    }, [presentEnvoysData]);
+    }, [presenceData]);
 
     const changeStatusClick = async () => {
         const result = window.confirm(
@@ -44,9 +39,7 @@ const PresenceDashboard = (session: ISessionData) => {
         );
         if (result) {
             const response = await setSessionStatus(session.id, null);
-            if (response.succeed) {
-                navigate(0);
-            }
+            if (response.succeed) navigate(0);
         }
     };
 
@@ -54,7 +47,7 @@ const PresenceDashboard = (session: ISessionData) => {
         <div className="presence-list-container">
             <div className="list-tile">
                 <div className="list-content">
-                    <h2>Posłowie którzy potwierdzili obecność:</h2>
+                    <h2>Posłowie, którzy potwierdzili obecność:</h2>
                     <div className="session-votings-data-container">
                         <Box
                             sx={{
@@ -85,7 +78,7 @@ const PresenceDashboard = (session: ISessionData) => {
                                                     envoysList[index]?.name +
                                                     ' ' +
                                                     envoysList[index]?.surname +
-                                                    '  ID: ' +
+                                                    ' |  Identyfikator: ' +
                                                     envoysList[index]?.id
                                                 }
                                             />
@@ -107,7 +100,7 @@ const PresenceDashboard = (session: ISessionData) => {
                     <div className="button-session-submit">
                         <Button
                             type="button"
-                            text="Zakończ sprawdzanie i aktywuj posiedzenie"
+                            text="Rozpocznij posiedzenie"
                             onClick={() => changeStatusClick()}
                             className="btn"
                             disabled={!isQuorum}

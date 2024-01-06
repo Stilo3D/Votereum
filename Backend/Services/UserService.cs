@@ -251,7 +251,8 @@ namespace Votereum.Services
                 new Claim("name",userDB.Name),
                 new Claim("surName",userDB.Surname),
                 new Claim("roleName",userDB.Role.RoleName),
-                new Claim("rolePolishName",userDB.Role.PolishName)
+                new Claim("rolePolishName",userDB.Role.PolishName),
+                new Claim("isEnvoy",userDB.IsEnvoy.ToString(), ClaimValueTypes.Boolean)
             };
 
             var token = new JwtSecurityToken(

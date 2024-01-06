@@ -59,15 +59,12 @@ const useSessions = () => {
         }
     };
 
-    const getPresentEnvoysList = async (
-        id: number
-    ): Promise<IServerResponse> => {
+    const getPresentEnvoysList = async (id: number) => {
         try {
             const response = await axiosAuth.get(
                 ENDPOINTS.GetPresentEnvoys + '?SessionId=' + id
             );
-            const rawData = response.data;
-            return { succeed: true, data: rawData };
+            return response.data;
         } catch (error) {
             return parseApiErrors(error);
         }
