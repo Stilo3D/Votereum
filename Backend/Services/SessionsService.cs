@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NBitcoin.Secp256k1;
+using Org.BouncyCastle.Asn1.X509;
 using System.Linq;
 using Votereum.Data;
 using Votereum.Models;
@@ -460,6 +461,162 @@ namespace Votereum.Services
             }
             response.Message = "Status został zmieniony";
             return response;
+        }
+
+        public ScheduleResponse GetSchedulePoints(int UserId, int SessionId)
+        {
+            ScheduleResponse response = new ScheduleResponse();
+            try
+            {
+                var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
+                if(session?.ManagerId != UserId)
+                    return _errorService.GetErrorResponse<ScheduleResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
+
+                var schedule = _context.SchedulePoints.Where(s => s.SessionId == SessionId).OrderBy(s => s.Order).ToList();
+                if (!schedule.Any())
+                {
+                    return _errorService.GetErrorResponse<ScheduleResponse>("Nie znaleziono punktów harmogramu", 404);
+                }
+                response.SchedulePoints = schedule;
+                return response;
+            }
+            catch (Exception ex)
+            {
+                return _errorService.GetErrorResponse<ScheduleResponse>(ex.Message, 500);
+            }
+        }
+
+        public BasicResponse AddSchedulePoint(int SessionId, int Order, string Content, int UserId)
+        {
+            BasicResponse response = new BasicResponse();
+            try
+            {
+                var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
+                if (session != null)
+                {
+                    if (session.ManagerId == UserId)
+                    {
+                        if (_context.SchedulePoints.Any(pv => pv.SessionId == SessionId && pv.Order == Order))
+                        {
+                            var points = _context.SchedulePoints.Where(pv => pv.SessionId == SessionId & pv.Order >= Order).ToList();
+                            foreach (var point in points)
+                            {
+                                point.Order++;
+                            }
+                        }
+
+                        _context.SchedulePoints.Add(new SchedulePoint
+                        {
+                            SessionId = SessionId,
+                            Order = Order,
+                            Content = Content,
+                        });
+                        _context.SaveChanges();
+                        response.Message = "Punkt harmonogramu został dodany";
+                        return response;
+                    }
+                    else
+                    {
+                        return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
+                    }
+                }
+                else
+                {
+                    return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _errorService.GetErrorResponse<ScheduleResponse>(ex.Message, 500);
+            }
+        }
+
+        public BasicResponse EditSchedulePoint(int Id, int Order, string Content, int UserId)
+        {
+            BasicResponse response = new BasicResponse();
+            try
+            {
+                var point = _context.SchedulePoints.Include(p => p.Session).FirstOrDefault(s => s.Id == Id);
+                if (point != null)
+                {
+                    if (point.Session.ManagerId == UserId)
+                    {
+                        var conflictingPoint = _context.SchedulePoints.FirstOrDefault(pv => pv.SessionId == point.SessionId && pv.Order == Order && pv.Id != Id);
+
+                        if (conflictingPoint != null)
+                        {
+                            if (point.Order < Order)
+                            {
+                                var pointsToMove = _context.SchedulePoints.Where(pv => pv.SessionId == point.SessionId && pv.Order > point.Order && pv.Order <= Order).ToList();
+                                foreach (var p in pointsToMove)
+                                {
+                                    p.Order--;
+                                }
+                            }
+                            else if (point.Order > Order)
+                            {
+                                var pointsToMove = _context.SchedulePoints.Where(pv => pv.SessionId == point.SessionId && pv.Order < point.Order && pv.Order >= Order).ToList();
+                                foreach (var p in pointsToMove)
+                                {
+                                    p.Order++;
+                                }
+                            }
+                        }
+                        point.Content = Content;
+                        point.Order = Order;
+                        _context.SaveChanges();
+
+                        response.Message = "Punkt harmonogramu został zaktualizowany";
+                        return response;
+                    }
+                    else
+                    {
+                        return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
+                    }
+                }
+                else
+                {
+                    return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _errorService.GetErrorResponse<ScheduleResponse>(ex.Message, 500);
+            }
+        }
+        public BasicResponse DeleteSchedulePoint(int PointId, int UserId)
+        {
+            BasicResponse response = new BasicResponse();
+            try
+            {
+                var point = _context.SchedulePoints.Include(p => p.Session).FirstOrDefault(s => s.Id == PointId);
+                if (point == null)
+                {
+                    return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono punktu harmonogramu", 404);
+                }
+                if (point.Session.ManagerId == UserId)
+                {
+                    int removedOrder = point.Order;
+                    _context.SchedulePoints.Remove(point);
+
+                    foreach (var existPoint in _context.SchedulePoints.Where(p => p.Order > removedOrder))
+                    {
+                        existPoint.Order -= 1;
+                    }
+
+                    _context.SaveChanges();
+                    response.Message = "Punkt harmonogramu został usunięty";
+                    return response;
+                }
+                else
+                {
+                    return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego punktu harmonogramu", 403);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _errorService.GetErrorResponse<ScheduleResponse>(ex.Message, 500);
+            }
         }
 
         public async Task AddAttedance(int SessionId, int amountEnvoys = 460)

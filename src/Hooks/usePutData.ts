@@ -5,6 +5,7 @@ import { ICreateVotingProcedure } from '../Models/requests/ICreateVotingProcedur
 import { ICreateParliamentVotingState } from '../Models/CreateParliamentVotingState';
 import { IUpdateVotingProcedure } from '../Models/requests/IUpdateVotingProcedure';
 import { parseApiErrors } from '../utils/parseAPIErrors';
+import { ICreateSchedulePointState } from '../Models/CreateSchedulePointState';
 
 const usePutData = () => {
     const createVotingProcedure = async (
@@ -112,6 +113,26 @@ const usePutData = () => {
             return parseApiErrors(error);
         }
     };
+
+    const addEditSchedulePoint = async (
+        data: ICreateSchedulePointState
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(
+                ENDPOINTS.AddEditSchedulePoint,
+                {
+                    Id: data.Id,
+                    SessionId: data.Session,
+                    Order: data.Order,
+                    Content: data.Content,
+                }
+            );
+            const message = await response.data.message;
+            return { succeed: true, message: message };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
     return {
         createVotingProcedure,
         updateVotingProcedure,
@@ -119,6 +140,7 @@ const usePutData = () => {
         createParliamentVoting,
         updateVotingProcedureAsManager,
         updateParliamentVoting,
+        addEditSchedulePoint,
     };
 };
 export default usePutData;

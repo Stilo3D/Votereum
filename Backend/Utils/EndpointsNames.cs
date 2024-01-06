@@ -31,16 +31,19 @@
         public const string CloseVoting = "CloseVoting";
 
         ///SessionsController
-        public const string GetSession = "GetSession";
         public const string GetSessions = "GetSessions";
-        public const string GetSessionVoting = "GetSessionVoting";
+        public const string GetSession = "GetSession";
+        public const string GetCurrentSession = "GetCurrentSession";
         public const string GetSessionVotings = "GetSessionVotings";
+        public const string GetSessionVoting = "GetSessionVoting";
+        public const string GetPresentEnvoys = "GetPresentEnvoys";
+        public const string ConfirmPresence = "ConfirmPresence";
         public const string InsertSessionVoting = "InsertSessionVoting";
         public const string UpdateSessionVoting = "UpdateSessionVoting";
         public const string SetSessionStatus = "SetSessionStatus";
-        public const string GetCurrentSession = "GetCurrentSession";
-        public const string ConfirmPresence = "ConfirmPresence";
-        public const string GetPresentEnvoys = "GetPresentEnvoys";
+        public const string GetSchedulePoints = "GetSchedulePoints";
+        public const string AddEditSchedulePoint = "AddEditSchedulePoint";
+        public const string DeleteSchedulePoint = "DeleteSchedulePoint";
 
     }
 }

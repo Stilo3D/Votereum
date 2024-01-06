@@ -56,5 +56,5 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-top: 3vh;
+    margin-top: 1vh !important;
 }

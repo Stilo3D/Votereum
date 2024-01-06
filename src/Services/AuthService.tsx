@@ -45,6 +45,7 @@ const AuthService = () => {
                 surname: decodedToken.surName,
                 role: decodedToken.roleName,
                 roleName: decodedToken.rolePolishName,
+                isEnvoy: decodedToken.isEnvoy,
             });
         }
     };

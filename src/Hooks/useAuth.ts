@@ -30,13 +30,14 @@ const useAuth = () => {
                 LOCALSTORAGE.expirationToken,
                 expires.toString()
             );
-
+            console.log(decodedToken);
             login({
                 id: decodedToken.sub,
                 name: decodedToken.name,
                 surname: decodedToken.surName,
                 role: decodedToken.roleName,
                 roleName: decodedToken.rolePolishName,
+                isEnvoy: decodedToken.isEnvoy,
             });
             navigate(PATHS.UserHome);
 
