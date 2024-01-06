@@ -14,13 +14,14 @@ const useSessions = () => {
             return parseApiErrors(error);
         }
     };
-    const getSession = async (id: number): Promise<IServerResponse> => {
+    const getSession = async (id: number) => {
         try {
             const response = await axiosAuth.get(
                 ENDPOINTS.GetSession + '?SessionId=' + id
             );
-            const rawData = response.data;
-            return { succeed: true, data: rawData };
+            return response.data;
+            //const rawData = response.data;
+            //return { succeed: true, data: rawData };
         } catch (error) {
             return parseApiErrors(error);
         }
@@ -47,13 +48,12 @@ const useSessions = () => {
             return parseApiErrors(error);
         }
     };
-    const getSessionVotings = async (id: number): Promise<IServerResponse> => {
+    const getSessionVotings = async (id: number) => {
         try {
             const response = await axiosAuth.get(
                 ENDPOINTS.GetSessionVotings + '?SessionId=' + id
             );
-            const rawData = response.data;
-            return { succeed: true, data: rawData };
+            return response.data.votings;
         } catch (error) {
             return parseApiErrors(error);
         }
@@ -101,13 +101,12 @@ const useSessions = () => {
         }
     };
 
-    const getSchedule = async (id: number): Promise<IServerResponse> => {
+    const getSchedule = async (id: number) => {
         try {
             const response = await axiosAuth.get(
                 ENDPOINTS.GetSchedule + '?SessionId=' + id
             );
-            const rawData = response.data;
-            return { succeed: true, data: rawData };
+            return response.data.schedulePoints;
         } catch (error) {
             return parseApiErrors(error);
         }

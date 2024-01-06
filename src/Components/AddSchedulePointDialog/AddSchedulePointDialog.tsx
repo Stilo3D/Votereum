@@ -16,7 +16,7 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
     onAddPoint,
     onEditPoint,
     startOrder,
-    isEdit,
+    editingMode,
     idUpdate,
     editContent,
     editOrder,
@@ -173,7 +173,7 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
                     variant="contained"
                     color="primary"
                     className="AddPointDialog-button-save"
-                    onClick={isEdit ? handleEditPoint : handleAddPoint}
+                    onClick={editingMode ? handleEditPoint : handleAddPoint}
                 >
                     Zapisz
                 </Button>
@@ -190,7 +190,7 @@ interface AddSchedulePointDialogProps {
     // eslint-disable-next-line no-unused-vars
     onEditPoint: (content: string, order: number, id: number) => void;
     startOrder: number;
-    isEdit: boolean;
+    editingMode: boolean;
     idUpdate: number;
     editContent: string;
     editOrder: number;

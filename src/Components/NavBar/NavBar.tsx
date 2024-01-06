@@ -8,8 +8,6 @@ import useAuth from '../../Hooks/useAuth';
 import UserAvatar from '../Avatar/Avatar';
 
 const NavBar = () => {
-    //const { Logout } = useAuth();
-    //const { role } = useContext(UserContext);
     const { user, isLogged } = useUserStore();
     const { Logout } = useAuth();
     return (
@@ -24,16 +22,6 @@ const NavBar = () => {
                         Panel główny
                     </Link>
                 ) : null}
-                {/* {user?.role === 'Admin' && (
-                    <Link className="OneLink" to={PATHS.CreateVoting}>
-                        Stwórz Głosowanie
-                    </Link>
-                )} */}
-                {/* {user?.role !== 'Visitor' && (
-                    <Link className="OneLink" to={'/xd'}>
-                        Konto
-                    </Link>
-                )} */}
                 {user?.role === 'Visitor' && (
                     <Link className="OneLink" to={'/xd'}>
                         O nas

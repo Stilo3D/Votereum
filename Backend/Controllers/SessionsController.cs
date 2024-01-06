@@ -74,7 +74,7 @@ namespace Votereum.Controllers
         }
 
         [HttpGet(EndpointsNames.GetCurrentSession)]
-        [Authorize(Roles = RoleAccessRights.Envoy)]
+        [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
         public ActionResult<SessionResponse> GetCurrentSession()
         {
             SessionResponse response;
@@ -247,7 +247,8 @@ namespace Votereum.Controllers
             ScheduleResponse response;
             try
             {
-                response = _sessionService.GetSchedulePoints(SessionId);
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.GetSchedulePoints(userId, SessionId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

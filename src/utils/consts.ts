@@ -81,6 +81,9 @@ export const ENDPOINTS = {
 export const KEYS = {
     ManagerVotings: 'ManagerVotings',
     ActiveVoting: 'ActiveVoting',
+    SessionSchedule: 'SessionSchedule',
+    SessionVotings: 'SessionVotings',
+    PreparedSession: 'PreparedSession',
     PresidentialVotings: 'PresidentialVotings',
     EnvoysDashboard: 'EnvoysDashboard',
     PresenceDashboard: 'PresenceDashboard',

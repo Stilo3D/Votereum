@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ISessionData } from '../../../Models/responses/ISessionData';
-import { PATHS } from '../../../utils/consts';
+import { KEYS, PATHS } from '../../../utils/consts';
 import Button from '../../../Components/Button/Button';
 import {
     Box,
@@ -20,18 +20,14 @@ import usePutData from '../../../Hooks/usePutData';
 import { useSnackbar } from '../../../Hooks/useSnackbar';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import { useQuery } from 'react-query';
 
-// eslint-disable-next-line no-unused-vars
 const NotStartedDashboard = (session: ISessionData) => {
     const navigate = useNavigate();
-    const [sessionVotings, setSessionVotings] = useState<ISessionVotingsData[]>(
-        []
-    );
-    const [isEdit, setIsEdit] = useState(false);
+    const [editingMode, setToEditingMode] = useState(false);
     const [idUpdate, setIdUpdate] = useState(0);
     const [editContent, setEditContent] = useState('');
     const [editOrder, setEditOrder] = useState(0);
-    const [schedules, setSchedules] = useState<IScheduleData[]>([]);
     const {
         getSessionVotings,
         getSchedule,
@@ -41,37 +37,16 @@ const NotStartedDashboard = (session: ISessionData) => {
     const { addEditSchedulePoint } = usePutData();
     const [openDialog, setOpenDialog] = useState(false);
     const showSnackbar = useSnackbar();
-
-    const getScheduleData = async () => {
-        const response = await getSchedule(session.id);
-        if (response.succeed) {
-            const data = JSON.stringify(response.data);
-            const scheduleData = JSON.parse(data);
-            const schedules: IScheduleData[] = scheduleData.schedulePoints;
-            setSchedules(schedules);
-        }
-    };
-
-    useEffect(() => {
-        const getSessionVotingsData = async () => {
-            const response = await getSessionVotings(session.id);
-            if (response.succeed) {
-                const data = JSON.stringify(response.data);
-                const votingData = JSON.parse(data);
-                const votings: ISessionVotingsData[] = votingData.votings;
-                setSessionVotings(votings);
-            }
-        };
-
-        getSessionVotingsData();
-        getScheduleData();
-    }, []);
+    const { data: schedules, refetch } = useQuery<IScheduleData[]>(
+        KEYS.SessionSchedule,
+        () => getSchedule(session.id)
+    );
+    const { data: sessionVotings } = useQuery<ISessionVotingsData[]>({
+        queryKey: KEYS.SessionVotings,
+        queryFn: () => getSessionVotings(session.id),
+    });
 
     const selectVoting = async (id: number) => {
-        const vote = sessionVotings.find((element) => element.id === id);
-        if (vote != undefined) {
-            // setVote(vote);
-        }
         navigate(PATHS.EditParliamentVoting + session.id + '/' + id);
     };
     const changeStatusClick = async () => {
@@ -80,9 +55,7 @@ const NotStartedDashboard = (session: ISessionData) => {
         );
         if (result) {
             const response = await setSessionStatus(session.id, null);
-            if (response.succeed) {
-                navigate(0);
-            }
+            if (response.succeed) navigate(0);
         }
     };
 
@@ -102,14 +75,13 @@ const NotStartedDashboard = (session: ISessionData) => {
             Order: order,
         });
         if (response.succeed) {
-            getScheduleData();
+            refetch();
             showSnackbar(response.message || '', 'success');
-        } else {
+        } else
             showSnackbar(
                 response.message || 'Wystąpił nieoczekiwany błąd',
                 'error'
             );
-        }
     };
 
     const handleEditPoint = async (
@@ -124,7 +96,7 @@ const NotStartedDashboard = (session: ISessionData) => {
             Order: order,
         });
         if (response.succeed) {
-            getScheduleData();
+            refetch();
             showSnackbar(response.message || '', 'success');
         } else {
             showSnackbar(
@@ -135,7 +107,7 @@ const NotStartedDashboard = (session: ISessionData) => {
     };
 
     const AddClick = () => {
-        setIsEdit(false);
+        setToEditingMode(false);
         setIdUpdate(0);
         setEditContent('');
         setEditOrder(0);
@@ -149,7 +121,7 @@ const NotStartedDashboard = (session: ISessionData) => {
         if (result) {
             const response = await deleteSchedulePoint(pointId);
             if (response.succeed) {
-                getScheduleData();
+                refetch();
                 showSnackbar(response.message || '', 'success');
             } else {
                 showSnackbar(
@@ -162,182 +134,196 @@ const NotStartedDashboard = (session: ISessionData) => {
 
     return (
         <div className="not-started-container">
-            <div className="creating-button-container">
-                <div className="createVoting-div-addSchedulePoint">
-                    <AddScheduleDialog
-                        open={openDialog}
-                        onClose={handleCloseDialog}
-                        onAddPoint={handleAddPoint}
-                        onEditPoint={handleEditPoint}
-                        isEdit={isEdit}
-                        idUpdate={idUpdate}
-                        editContent={editContent}
-                        editOrder={editOrder}
-                        startOrder={schedules.length + 1}
-                    />
-                </div>
-                <div className="create-session-voting-container">
-                    <Button
-                        text="Dodaj Głosowanie"
-                        link={PATHS.AddParliamentVoting + session.id}
-                        className="btn"
-                    />
-                </div>
-            </div>
-            <div className="full-notstarted-dashboard">
-                <div className="session-schedule-tile">
-                    <div className="votings-content">
-                        <h2>Harmonogram obrad:</h2>
-                        <div className="session-votings-data-container">
-                            <Box
-                                sx={{
-                                    width: '100%',
-                                    height: 400,
-                                    display: 'flex',
-                                    justifyContent: 'center',
-                                    bgcolor: 'background.paper',
-                                }}
-                                onClick={() => AddClick()}
-                            >
-                                <FixedSizeList
-                                    height={400}
-                                    width={'100%'}
-                                    itemSize={70}
-                                    itemCount={schedules.length}
-                                    overscanCount={5}
-                                >
-                                    {({ index, style }) => (
-                                        <ListItem
-                                            style={style}
-                                            key={index}
-                                            // onClick={() =>
-                                            //     selectVoting(
-                                            //         sessionVotings[index]?.id
-                                            //     )
-                                            // }
-                                            component="div"
-                                            disablePadding
-                                        >
-                                            <ListItem>
-                                                <ListItemText
-                                                    primary={
-                                                        schedules[index]
-                                                            ?.order +
-                                                        '. ' +
-                                                        schedules[index]
-                                                            ?.content
-                                                    }
-                                                />
-                                            </ListItem>
-                                            <IconButton
-                                                edge="end"
-                                                aria-label="delete"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    setIsEdit(true);
-                                                    setIdUpdate(
-                                                        schedules[index]?.id
-                                                    );
-                                                    setEditContent(
-                                                        schedules[index]
-                                                            ?.content
-                                                    );
-                                                    setEditOrder(
-                                                        schedules[index]?.order
-                                                    );
-                                                    handleOpenDialog();
-                                                }}
-                                                sx={{
-                                                    marginRight: '1vw',
-                                                    backgroundColor: 'green',
-                                                    color: 'black',
-                                                }}
-                                            >
-                                                <EditIcon />
-                                            </IconButton>
-                                            <IconButton
-                                                edge="end"
-                                                aria-label="delete"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleDeleteSchedulePoint(
-                                                        schedules[index]?.id
-                                                    );
-                                                }}
-                                                sx={{
-                                                    marginRight: '2vw',
-                                                    backgroundColor: 'red',
-                                                    color: 'black',
-                                                }}
-                                            >
-                                                <DeleteIcon />
-                                            </IconButton>
-                                        </ListItem>
-                                    )}
-                                </FixedSizeList>
-                            </Box>
+            {schedules !== undefined && (
+                <>
+                    <div className="creating-button-container">
+                        <div className="createVoting-div-addSchedulePoint">
+                            <AddScheduleDialog
+                                open={openDialog}
+                                onClose={handleCloseDialog}
+                                onAddPoint={handleAddPoint}
+                                onEditPoint={handleEditPoint}
+                                editingMode={editingMode}
+                                idUpdate={idUpdate}
+                                editContent={editContent}
+                                editOrder={editOrder}
+                                startOrder={schedules.length + 1}
+                            />
+                        </div>
+                        <div className="create-session-voting-container">
+                            <Button
+                                text="Dodaj Głosowanie"
+                                link={PATHS.AddParliamentVoting + session.id}
+                                className="btn"
+                            />
                         </div>
                     </div>
-                </div>
-                <div className="session-votings-tile">
-                    <div className="votings-content">
-                        <h2>Lista głosowań na posiedzeniu:</h2>
-                        <div className="session-votings-data-container">
-                            <Box
-                                sx={{
-                                    width: '100%',
-                                    height: 400,
-                                    display: 'flex',
-                                    justifyContent: 'center',
-                                    bgcolor: 'background.paper',
-                                }}
-                            >
-                                <FixedSizeList
-                                    height={400}
-                                    width={'100%'}
-                                    itemSize={70}
-                                    itemCount={sessionVotings.length}
-                                    overscanCount={5}
-                                >
-                                    {({ index, style }) => (
-                                        <ListItem
-                                            style={style}
-                                            key={index}
-                                            onClick={() =>
-                                                selectVoting(
-                                                    sessionVotings[index]?.id
-                                                )
-                                            }
-                                            component="div"
-                                            disablePadding
+                    <div className="full-notstarted-dashboard">
+                        <div className="session-schedule-tile">
+                            <div className="votings-content">
+                                <h2>Harmonogram obrad:</h2>
+                                <div className="session-votings-data-container">
+                                    <Box
+                                        sx={{
+                                            width: '100%',
+                                            height: 400,
+                                            display: 'flex',
+                                            justifyContent: 'center',
+                                            bgcolor: 'background.paper',
+                                        }}
+                                        onClick={() => AddClick()}
+                                    >
+                                        <FixedSizeList
+                                            height={400}
+                                            width={'100%'}
+                                            itemSize={70}
+                                            itemCount={schedules.length}
+                                            overscanCount={5}
                                         >
-                                            <ListItemButton>
-                                                <ListItemText
-                                                    primary={
-                                                        sessionVotings[index]
-                                                            ?.order +
-                                                        '. ' +
-                                                        sessionVotings[index]
-                                                            ?.name
-                                                    }
-                                                />
-                                            </ListItemButton>
-                                        </ListItem>
-                                    )}
-                                </FixedSizeList>
-                            </Box>
+                                            {({ index, style }) => (
+                                                <ListItem
+                                                    style={style}
+                                                    key={index}
+                                                    component="div"
+                                                    disablePadding
+                                                >
+                                                    <ListItem>
+                                                        <ListItemText
+                                                            primary={
+                                                                schedules[index]
+                                                                    ?.order +
+                                                                '. ' +
+                                                                schedules[index]
+                                                                    ?.content
+                                                            }
+                                                        />
+                                                    </ListItem>
+                                                    <IconButton
+                                                        edge="end"
+                                                        aria-label="delete"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setToEditingMode(
+                                                                true
+                                                            );
+                                                            setIdUpdate(
+                                                                schedules[index]
+                                                                    ?.id
+                                                            );
+                                                            setEditContent(
+                                                                schedules[index]
+                                                                    ?.content
+                                                            );
+                                                            setEditOrder(
+                                                                schedules[index]
+                                                                    ?.order
+                                                            );
+                                                            handleOpenDialog();
+                                                        }}
+                                                        sx={{
+                                                            marginRight: '1vw',
+                                                            backgroundColor:
+                                                                'green',
+                                                            color: 'black',
+                                                        }}
+                                                    >
+                                                        <EditIcon />
+                                                    </IconButton>
+                                                    <IconButton
+                                                        edge="end"
+                                                        aria-label="delete"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            handleDeleteSchedulePoint(
+                                                                schedules[index]
+                                                                    ?.id
+                                                            );
+                                                        }}
+                                                        sx={{
+                                                            marginRight: '2vw',
+                                                            backgroundColor:
+                                                                'red',
+                                                            color: 'black',
+                                                        }}
+                                                    >
+                                                        <DeleteIcon />
+                                                    </IconButton>
+                                                </ListItem>
+                                            )}
+                                        </FixedSizeList>
+                                    </Box>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="session-votings-tile">
+                            <div className="votings-content">
+                                <h2>Lista głosowań na posiedzeniu:</h2>
+                                <div className="session-votings-data-container">
+                                    <Box
+                                        sx={{
+                                            width: '100%',
+                                            height: 400,
+                                            display: 'flex',
+                                            justifyContent: 'center',
+                                            bgcolor: 'background.paper',
+                                        }}
+                                    >
+                                        {sessionVotings !== undefined && (
+                                            <FixedSizeList
+                                                height={400}
+                                                width={'100%'}
+                                                itemSize={70}
+                                                itemCount={
+                                                    sessionVotings.length
+                                                }
+                                                overscanCount={5}
+                                            >
+                                                {({ index, style }) => (
+                                                    <ListItem
+                                                        style={style}
+                                                        key={index}
+                                                        onClick={() =>
+                                                            selectVoting(
+                                                                sessionVotings[
+                                                                    index
+                                                                ]?.id
+                                                            )
+                                                        }
+                                                        component="div"
+                                                        disablePadding
+                                                    >
+                                                        <ListItemButton>
+                                                            <ListItemText
+                                                                primary={
+                                                                    sessionVotings[
+                                                                        index
+                                                                    ]?.order +
+                                                                    '. ' +
+                                                                    sessionVotings[
+                                                                        index
+                                                                    ]?.name
+                                                                }
+                                                            />
+                                                        </ListItemButton>
+                                                    </ListItem>
+                                                )}
+                                            </FixedSizeList>
+                                        )}
+                                    </Box>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
-            <div className="button-session-submit">
-                <Button
-                    type="button"
-                    text="Zatwierdź posiedzenie"
-                    onClick={() => changeStatusClick()}
-                    className="btn"
-                ></Button>
-            </div>
+                    <div className="button-session-submit">
+                        <Button
+                            type="button"
+                            text="Zatwierdź posiedzenie"
+                            onClick={() => changeStatusClick()}
+                            className="btn"
+                        ></Button>
+                    </div>
+                </>
+            )}
         </div>
     );
 };

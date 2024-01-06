@@ -463,11 +463,15 @@ namespace Votereum.Services
             return response;
         }
 
-        public ScheduleResponse GetSchedulePoints(int SessionId)
+        public ScheduleResponse GetSchedulePoints(int UserId, int SessionId)
         {
             ScheduleResponse response = new ScheduleResponse();
             try
             {
+                var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
+                if(session?.ManagerId != UserId)
+                    return _errorService.GetErrorResponse<ScheduleResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
+
                 var schedule = _context.SchedulePoints.Where(s => s.SessionId == SessionId).OrderBy(s => s.Order).ToList();
                 if (!schedule.Any())
                 {
