@@ -192,6 +192,58 @@ namespace Votereum.Services
             return response;
         }
 
+        public ActiveSessionVotingsResponse GetActiveSessionVotings(int UserId, int SessionId)
+        {
+            var session = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).FirstOrDefault(session => session.Id == SessionId);
+            if (session == null)
+            {
+                return _errorService.GetErrorResponse<ActiveSessionVotingsResponse>("Nie znaleziono posiedzenia", 404);
+            }
+            if (session.ManagerId != UserId)
+            {
+                return _errorService.GetErrorResponse<ActiveSessionVotingsResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
+            }
+            if (session.Status == null)
+            {
+                return _errorService.GetErrorResponse<ActiveSessionVotingsResponse>("Status jest nieprawidłowy", 404);
+            }
+            var votings = _context.ParlamentVotings.Include(v => v.Type).Where(v => v.SessionId == SessionId).ToList().OrderBy(v => v.Order);
+            if (votings == null)
+            {
+                return _errorService.GetErrorResponse<ActiveSessionVotingsResponse>("Nie znaleziono żadnych głosowań", 404);
+            }
+            ActiveSessionVotingsResponse response = new();
+            response.Votings = new List<ActiveSessionVoting>();
+            int NextOrder = 1;
+            foreach (var voting in votings)
+            {
+                if (voting.StatusId == 2)
+                    NextOrder = voting.Order + 1;
+                var newVoting = new ActiveSessionVoting
+                {
+                    Id = voting.Id,
+                    Name = voting.Name,
+                    Description = voting.Description,
+                    TypeId = voting.TypeId,
+                    TypeName = voting.Type.Name,
+                    StatusId = voting.StatusId,
+                    SessionId = voting.SessionId,
+                    Order = voting.Order,
+                    IsActive = voting.StatusId == 1 ? true : false,
+                    IsNext = voting.Order == NextOrder ? true : false,
+                };
+
+                if (voting.StatusId == 1)
+                    response.ActiveVoting = newVoting;
+
+                response.Votings.Add(newVoting);
+            }
+            var presence = _context.EnvoysAttendance.Include(ea => ea.SessionDate).Where(ea => ea.SessionDate.Date.Equals(DateTime.Now.Date)).ToList();
+            var presenceCount = presence.Count();
+            response.PresentEnvoysNumber = presenceCount;
+            return response;
+        }
+
         public async Task<PresentEnvoysResponse> GetPresentEnvoys(int UserId, int SessionId)
         {
             PresentEnvoysResponse response = new();
@@ -469,7 +521,7 @@ namespace Votereum.Services
             try
             {
                 var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
-                if(session?.ManagerId != UserId)
+                if (session?.ManagerId != UserId)
                     return _errorService.GetErrorResponse<ScheduleResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
 
                 var schedule = _context.SchedulePoints.Where(s => s.SessionId == SessionId).OrderBy(s => s.Order).ToList();

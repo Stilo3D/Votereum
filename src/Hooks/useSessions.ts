@@ -59,6 +59,17 @@ const useSessions = () => {
         }
     };
 
+    const getActiveSessionVotings = async (id: number) => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetActiveSessionVotings + '?SessionId=' + id
+            );
+            return response.data;
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
     const getPresentEnvoysList = async (id: number) => {
         try {
             const response = await axiosAuth.get(
@@ -128,6 +139,7 @@ const useSessions = () => {
         getCurrentSession,
         getSessionVoting,
         getSessionVotings,
+        getActiveSessionVotings,
         getPresentEnvoysList,
         confirmPresence,
         setSessionStatus,

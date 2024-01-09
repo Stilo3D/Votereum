@@ -1,0 +1,66 @@
+/* .creating-button-container {
+    display: flex;
+    justify-content: space-between;
+}
+
+.create-schedule-point-container,
+.create-session-voting-container {
+    display: flex;
+}
+
+.create-session-voting-container {
+    margin-top: 5vh;
+    margin-right: 5vw;
+    margin-bottom: 5vh;
+}
+.create-schedule-point-container {
+    margin-left: 5vw;
+    margin-right: auto;
+    margin-top: 5vh;
+    margin-bottom: 5vh;
+} */
+
+.full-active-dashboard {
+    display: flex;
+    justify-content: space-between;
+}
+
+.session-schedule-tile,
+.session-votings-tile {
+    background-color: #000000;
+    width: 30%;
+    /* min-height: 70vh; */
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    font-size: 1.5rem;
+    /* margin-left: auto;
+    margin-right: 5vw; */
+}
+
+.session-schedule-tile {
+    margin-left: 5vw;
+    margin-right: auto;
+}
+
+.session-votings-tile {
+    margin-left: auto;
+    margin-right: 5vw;
+}
+
+.content {
+    flex: 1;
+}
+
+.button-session-submit {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 2vh !important;
+}
+
+.voting-button{
+    font-size: 1rem;
+    max-width: 10vw;
+    min-width: 10vw;
+}

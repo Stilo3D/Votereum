@@ -11,6 +11,7 @@ namespace Votereum.Services.Interfaces
         Task<SessionsResponse> GetSessions();
         VotingProcedureResponse GetSessionForEdit(int UserId,int SessionId);
         SessionVotingsResponse GetSessionVotings(int UserId, int SessionId);
+        ActiveSessionVotingsResponse GetActiveSessionVotings(int UserId, int SessionId);
         Task<PresentEnvoysResponse> GetPresentEnvoys(int UserId, int SessionId);
         Task<BasicResponse> ConfirmPresence(int UserId, int SessionId);
         Task<BasicResponse> InsertSession(string Name, string Description, int ManagerId);

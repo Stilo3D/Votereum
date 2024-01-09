@@ -68,6 +68,7 @@ export const ENDPOINTS = {
     GetCurrentSession: '/Sessions/GetCurrentSession',
     GetSessionVoting: '/Sessions/GetSessionVoting',
     GetSessionVotings: '/Sessions/GetSessionVotings',
+    GetActiveSessionVotings: '/Sessions/GetActiveSessionVotings',
     GetPresentEnvoys: '/Sessions/GetPresentEnvoys',
     ConfirmPresence: '/Sessions/ConfirmPresence',
     CreateSessionVoting: '/Sessions/InsertSessionVoting',

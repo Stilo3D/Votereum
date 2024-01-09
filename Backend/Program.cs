@@ -132,8 +132,8 @@ using (var scope = app.Services.CreateScope())
             List<VotingTypes> types = new List<VotingTypes>
             {
                 new VotingTypes { Name = "Prezydenckie" },
-                new VotingTypes { Name = "Sejmowe - większość zwykła" },
-                new VotingTypes { Name = "Sejmowe - większość absolutna" }
+                new VotingTypes { Name = "Większość zwykła" },
+                new VotingTypes { Name = "Większość absolutna" }
             };
             List<VotingStatuses> votingStatuses = new List<VotingStatuses>
             {
@@ -141,6 +141,12 @@ using (var scope = app.Services.CreateScope())
                 new VotingStatuses {Id=1, Name= "Kandydaci dodani"},        //front do poprawki
                 new VotingStatuses {Id=2, Name= "Aktywne"},
                 new VotingStatuses {Id=3, Name= "Zakończone"},
+            };
+            List<SessionVotingStatuses> sessionVotingStatuses = new List<SessionVotingStatuses>
+            {
+                new SessionVotingStatuses {Id=0, Name= "Nierozpoczęte"},
+                new SessionVotingStatuses {Id=1, Name= "Aktywne"},
+                new SessionVotingStatuses {Id=2, Name= "Zakończone"},
             };
             List<SessionStatuses> sesssionsStatuses = new List<SessionStatuses>
             {
@@ -155,6 +161,7 @@ using (var scope = app.Services.CreateScope())
             dbContext.Roles.AddRange(roles);
             dbContext.VotingTypes.AddRange(types);
             dbContext.VotingStatuses.AddRange(votingStatuses);
+            dbContext.SessionVotingStatuses.AddRange(sessionVotingStatuses);
             dbContext.SessionStatuses.AddRange(sesssionsStatuses);
             dbContext.SaveChanges();
         }
