@@ -1,0 +1,139 @@
+import { IServerResponse } from '../Models/IServerResponse';
+import axiosAuth from '../Setup/axios/AuthInstance';
+import { ENDPOINTS } from '../utils/consts';
+import { parseApiErrors } from '../utils/parseAPIErrors';
+
+const useSessions = () => {
+    const getSessions = async () => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetSessionsParliament
+            );
+            return response.data.sessions;
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+    const getSession = async (id: number) => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetSession + '?SessionId=' + id
+            );
+            return response.data;
+            //const rawData = response.data;
+            //return { succeed: true, data: rawData };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const getCurrentSession = async (): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.get(ENDPOINTS.GetCurrentSession);
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const getSessionVoting = async (id: number): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetSessionVoting + '?VotingId=' + id
+            );
+            const rawData = response.data;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+    const getSessionVotings = async (id: number) => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetSessionVotings + '?SessionId=' + id
+            );
+            return response.data.votings;
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const getPresentEnvoysList = async (id: number) => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetPresentEnvoys + '?SessionId=' + id
+            );
+            return response.data;
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const confirmPresence = async (id: number): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(ENDPOINTS.ConfirmPresence, {
+                SessionId: id,
+            });
+            const rawData = await response.data.message;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const setSessionStatus = async (
+        sessionId: number,
+        statusId: number | null
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(ENDPOINTS.SetSessionStatus, {
+                SessionId: sessionId,
+                StatusId: statusId,
+            });
+            const rawData = await response.data.message;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const getSchedule = async (id: number) => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetSchedule + '?SessionId=' + id
+            );
+            return response.data.schedulePoints;
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const deleteSchedulePoint = async (
+        id: number
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.delete(
+                ENDPOINTS.DeleteSchedulePoint + '?PointId=' + id
+            );
+            const message = await response.data.message;
+            return { succeed: true, message: message };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+    return {
+        getSessions,
+        getSession,
+        getCurrentSession,
+        getSessionVoting,
+        getSessionVotings,
+        getPresentEnvoysList,
+        confirmPresence,
+        setSessionStatus,
+        getSchedule,
+        deleteSchedulePoint,
+    };
+};
+
+export default useSessions;

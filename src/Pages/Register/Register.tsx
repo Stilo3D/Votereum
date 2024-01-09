@@ -7,6 +7,7 @@ import { ErrorMessage, Field, Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import './Register.css';
 import { PATHS } from '../../utils/consts';
+import { useSnackbar } from '../../Hooks/useSnackbar';
 
 const validationSchema = Yup.object().shape({
     Name: Yup.string()
@@ -35,11 +36,16 @@ const validationSchema = Yup.object().shape({
 export const Register = () => {
     const [errorMessage, setErrorMessage] = useState('');
     const { Register } = useAuth();
+    const showSnackbar = useSnackbar();
     const handleSubmit = async (values: RegisterState) => {
         const response = await Register(values);
-
-        if (response.errorMessage) {
-            setErrorMessage(response.errorMessage);
+        if (response.succeed) {
+            showSnackbar('Zarejestrowano pomyślnie', 'success');
+        } else {
+            showSnackbar(response.message || 'Wystąpił błąd', 'error');
+        }
+        if (response.message) {
+            setErrorMessage(response.message);
         }
     };
 
@@ -157,6 +163,7 @@ export const Register = () => {
                                     link={PATHS.Login}
                                 />
                                 <Button
+                                    type="submit"
                                     fontWeight={100}
                                     text="Zarejestruj się"
                                     className="btn1 submitButton"

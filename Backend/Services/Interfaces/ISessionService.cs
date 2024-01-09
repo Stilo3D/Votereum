@@ -1,0 +1,28 @@
+﻿using Votereum.Models.Responses;
+using Votereum.Models.Responses.Sessions;
+using Votereum.Models.Responses.Votings;
+
+namespace Votereum.Services.Interfaces
+{
+    public interface ISessionService
+    {
+        SessionResponse GetSession(int UserId, int SessionId);
+        SessionResponse GetCurrentSession();
+        Task<SessionsResponse> GetSessions();
+        VotingProcedureResponse GetSessionForEdit(int UserId,int SessionId);
+        SessionVotingsResponse GetSessionVotings(int UserId, int SessionId);
+        Task<PresentEnvoysResponse> GetPresentEnvoys(int UserId, int SessionId);
+        Task<BasicResponse> ConfirmPresence(int UserId, int SessionId);
+        Task<BasicResponse> InsertSession(string Name, string Description, int ManagerId);
+        BasicResponse UpdateSession(int UserId, int UpdateVotingId, string Name, string Description, int ManagerId);
+        SessionVotingResponse GetSessionVoting(int UserId, int VotingId);
+        Task<BasicResponse> InsertSessionVoting(int UserId, int SessionId, int TypeId, int Order, string Name, string Description);
+        BasicResponse UpdateSessionVoting(int UserId, int UpdateVotingId, int SessionId, int TypeId, int Order, string Name, string Description);
+        BasicResponse ChangeStatus(int UserId, int SessionId, int? StatusId);
+        ScheduleResponse GetSchedulePoints(int UserId, int SessionId);
+        BasicResponse AddSchedulePoint(int SessionId, int Order, string Content, int UserId);
+        BasicResponse EditSchedulePoint(int Id, int Order, string Content, int UserId);
+        BasicResponse DeleteSchedulePoint(int PointId, int UserId);
+        Task AddAttedance(int SessionId, int amountEnvoys);
+    }
+}

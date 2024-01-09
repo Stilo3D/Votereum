@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import { LOCALSTORAGE } from '../utils/consts';
 import jwtDecode from 'jwt-decode';
 import useUserStore from '../Zustand/useStore';
@@ -7,6 +6,7 @@ import useAuth from '../Hooks/useAuth';
 const AuthService = () => {
     const { login } = useUserStore();
     const { Logout } = useAuth();
+
     const checkTokenValidity = () => {
         const token = localStorage.getItem(LOCALSTORAGE.accessToken);
         const tokenExpiration = localStorage.getItem(
@@ -17,20 +17,13 @@ const AuthService = () => {
             const expirationTime = new Date(tokenExpiration).getTime();
 
             if (currentTime >= expirationTime) {
-                console.log('Token wygasł.');
-                console.log(currentTime, expirationTime);
-                Logout();
-                //window.location.href = PATHS.Home;
+                //console.log('Token wygasł.');
+                Logout(true);
                 return false;
             } else {
-                console.log('Token ważny do', new Date(tokenExpiration));
                 return true;
             }
-        } else {
-            console.log('Brak tokenu lub czasu wygaśnięcia w Local Storage.');
-            Logout();
-            return false;
-        }
+        } else return false;
     };
 
     const startTokenValidityCheck = () => {
@@ -39,6 +32,7 @@ const AuthService = () => {
         const intervalId = setInterval(checkTokenValidity, interval);
         return () => clearInterval(intervalId);
     };
+
     const userToState = () => {
         const token = localStorage.getItem(LOCALSTORAGE.accessToken);
         if (token) {
@@ -51,6 +45,7 @@ const AuthService = () => {
                 surname: decodedToken.surName,
                 role: decodedToken.roleName,
                 roleName: decodedToken.rolePolishName,
+                isEnvoy: decodedToken.isEnvoy,
             });
         }
     };

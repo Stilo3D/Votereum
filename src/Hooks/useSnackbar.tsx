@@ -1,8 +1,8 @@
+/* eslint-disable no-unused-vars */
 import React, { ReactNode, createContext, useContext, useState } from 'react';
 import Snackbar from '@mui/material/Snackbar';
 import MuiAlert from '@mui/material/Alert';
 
-// eslint-disable-next-line no-unused-vars
 type SnackbarContextType = (message: string, type: 'success' | 'error') => void;
 
 const SnackbarContext = createContext<SnackbarContextType | undefined>(
@@ -54,6 +54,7 @@ export const SnackbarProvider: React.FC<SnackbarProviderProps> = ({
                     variant="filled"
                     onClose={hideSnackbar}
                     severity={snackbarType}
+                    sx={{ color: 'white' }}
                 >
                     {snackbarMessage}
                 </MuiAlert>

@@ -1,0 +1,146 @@
+import { IServerResponse } from '../Models/IServerResponse';
+import axiosAuth from '../Setup/axios/AuthInstance';
+import { ENDPOINTS } from '../utils/consts';
+import { ICreateVotingProcedure } from '../Models/requests/ICreateVotingProcedure';
+import { ICreateParliamentVotingState } from '../Models/CreateParliamentVotingState';
+import { IUpdateVotingProcedure } from '../Models/requests/IUpdateVotingProcedure';
+import { parseApiErrors } from '../utils/parseAPIErrors';
+import { ICreateSchedulePointState } from '../Models/CreateSchedulePointState';
+
+const usePutData = () => {
+    const createVotingProcedure = async (
+        data: ICreateVotingProcedure
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(ENDPOINTS.CreateVoting, {
+                TypeId: data.Type,
+                Name: data.Title,
+                Description: data.Description,
+                ManagerId: data.MgmtPerson,
+            });
+            const message = await response.data.message;
+            return { succeed: true, message: message };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+    const updateVotingProcedure = async (
+        data: ICreateVotingProcedure
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(ENDPOINTS.UpdateVoting, {
+                TypeId: data.Type,
+                Name: data.Title,
+                Description: data.Description,
+                ManagerId: data.MgmtPerson,
+                UpdateId: data.IdUpdate,
+            });
+            const message = await response.data.message;
+            return { succeed: true, message: message };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+    const updateVotingProcedureAsManager = async (
+        data: IUpdateVotingProcedure
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(
+                ENDPOINTS.UpdateVotingAsManager,
+                {
+                    Name: data.Title,
+                    Description: data.Description,
+                    StartDate: data.StartDate,
+                    EndDate: data.EndDate,
+                    VotingId: data.VotingId,
+                }
+            );
+            const message = await response.data.message;
+            return { succeed: true, message: message };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const createParliamentVoting = async (
+        data: ICreateParliamentVotingState
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(
+                ENDPOINTS.CreateSessionVoting,
+                {
+                    SessionId: data.Session,
+                    TypeId: data.VotingType,
+                    Order: data.Order,
+                    Name: data.Title,
+                    Description: data.Description,
+                }
+            );
+            const message = await response.data.message;
+            return { succeed: true, message: message };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+    const updateParliamentVoting = async (
+        data: ICreateParliamentVotingState
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(
+                ENDPOINTS.UpdateSessionVoting,
+                {
+                    SessionId: data.Session,
+                    TypeId: data.VotingType,
+                    Order: data.Order,
+                    Name: data.Title,
+                    Description: data.Description,
+                    UpdateId: data.IdUpdate,
+                }
+            );
+            const message = await response.data.message;
+            return { succeed: true, message: message };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+    const addCandidates = async (data: string[]): Promise<IServerResponse> => {
+        try {
+            await axiosAuth.post(ENDPOINTS.AddCandidates, {
+                candidatesList: data,
+            });
+            return { succeed: true };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const addEditSchedulePoint = async (
+        data: ICreateSchedulePointState
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(
+                ENDPOINTS.AddEditSchedulePoint,
+                {
+                    Id: data.Id,
+                    SessionId: data.Session,
+                    Order: data.Order,
+                    Content: data.Content,
+                }
+            );
+            const message = await response.data.message;
+            return { succeed: true, message: message };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+    return {
+        createVotingProcedure,
+        updateVotingProcedure,
+        addCandidates,
+        createParliamentVoting,
+        updateVotingProcedureAsManager,
+        updateParliamentVoting,
+        addEditSchedulePoint,
+    };
+};
+export default usePutData;

@@ -4,6 +4,11 @@ module.exports = {
         node: true,
         es2021: true,
     },
+    settings: {
+        react: {
+            version: 'detect',
+        },
+    },
     extends: [
         'eslint:recommended',
         'plugin:react/recommended',
@@ -17,7 +22,7 @@ module.exports = {
         ecmaVersion: 'latest',
         sourceType: 'module',
     },
-    plugins: ['react', '@typescript-eslint', 'prettier'],
+    plugins: ['react', '@typescript-eslint', 'prettier', 'react-hooks'],
     rules: {
         'react/react-in-jsx-scope': 'off',
         'react/jsx-filename-extension': [
@@ -37,5 +42,6 @@ module.exports = {
                 ignoreDeclarationSort: true,
             },
         ],
+        'react-hooks/rules-of-hooks': 'error', // Checks rules of Hooks
     },
 };

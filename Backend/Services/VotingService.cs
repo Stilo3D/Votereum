@@ -1,31 +1,15 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Nethereum.Contracts.QueryHandlers.MultiCall;
 using Nethereum.Hex.HexTypes;
-using Nethereum.Web3;
+using NUnit.Framework;
 using Votereum.Data;
 using Votereum.Models;
+using Votereum.Models.Dtos;
 using Votereum.Models.Responses;
 using Votereum.Models.Responses.Data;
 using Votereum.Services.Interfaces;
-using Nethereum.Web3;
-using Nethereum.Web3.Accounts;
-using Nethereum.Hex.HexTypes;
-using Nethereum.ABI.FunctionEncoding.Attributes;
-using Nethereum.Util;
-using Nethereum.Contracts;
-using Nethereum.Contracts.Extensions;
-using Nethereum.Model;
 using Account = Nethereum.Web3.Accounts.Account;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 using Function = Nethereum.Contracts.Function;
-using Nethereum.RPC.Eth.DTOs;
-using System.Numerics;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using Object = System.Object;
-using System.Collections.Generic;
-using Votereum.Models.Dtos;
-using Microsoft.AspNetCore.Routing.Matching;
-using System;
+using Votereum.Models.Responses.Votings;
 
 namespace Votereum.Services
 {
@@ -33,52 +17,93 @@ namespace Votereum.Services
     {
         private readonly VotereumContext _context;
         private readonly IConfiguration _configuration;
+        //private readonly VotingStatusCheckService _statusCheckService;
 
-        public VotingService(VotereumContext context, IConfiguration configuration)
+        private readonly IErrorService _errorService;
+
+        public VotingService(VotereumContext context, IConfiguration configuration, IErrorService errorService)
         {
             _context = context;
             _configuration = configuration;
+            _errorService = errorService;
+            //_statusCheckService = statusCheckService;
+        }
+        public VotingProcedureResponse GetVoting(int UserId, int VotingId)
+        {
+            VotingProcedureResponse response;
+            var voting = _context.Votings.Include(v => v.Type).FirstOrDefault(vote => vote.Id == VotingId);
+            if (voting == null)
+            {
+                return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono głosowania", 404);
+            }
+            if (voting.ManagerId != UserId)
+            {
+                var user = _context.Users.Include(u => u.Role).FirstOrDefault(u => u.Id == UserId);
+                if (user.Role.Id != 1)
+                    return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie posiadasz uprawnień do tego głosowania", 403);
+            }
+            if (voting.Type == null)
+            {
+                return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie znaleziono typu głosowania", 404);
+            }
+
+            response = new VotingProcedureResponse
+            {
+                Id = voting.Id,
+                Name = voting.Name,
+                Description = voting.Description,
+                TypeId = voting.TypeId,
+                ManagerId = voting.ManagerId,
+                StartDate = voting.StartDate,
+                EndDate = voting.EndDate,
+                StatusId = voting.StatusId
+            };
+
+            return response;
         }
 
-        public async Task<VotesResponse> GetUserVotes(int UserId)
+
+
+        public async Task<VotingsResponse> GetUserVotings(int UserId)
         {
-            VotesResponse response = new VotesResponse();
-            response.votes = new List<VoteData>();
+            VotingsResponse response = new VotingsResponse();
+            response.votings = new List<VotingData>();
+            var account = GetAccount();
+            var checkActiveVoting = GetFunction("anyVotingActive");
+
+            var detectActiveVoting = await checkActiveVoting.CallAsync<bool>(account.Address, null, null, new object[0]);
+
+            if (!detectActiveVoting)
+            {
+                return _errorService.GetErrorResponse<VotingsResponse>("Brak aktywnego głosowania", 404);
+            }
+
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
-            //var votesData = _context.Votes.Include(v => v.Type).Where(u => (u.TypeID == 1) || (u.TypeID != 1 && user.RoleId == 3)).ToList(); //RoleID=3 dla posła
             var activeVoting = GetFunction("getLatestVotingId");
             var getAllResults = GetFunction("getAllResults");
-            var account = GetAccount();
             var votingId = await activeVoting.CallAsync<int>(account.Address, null, null, new object[0]);
-            var vote = await _context.Votes.FirstOrDefaultAsync(v => v.Id == votingId);
+            var voting = await _context.Votings.FirstOrDefaultAsync(v => v.Id == votingId);
 
             if (user == null)
             {
-                response.Message = "Użytkownik nie istnieje";
-                response.errorCode = 404;
-                return response;
+                return _errorService.GetErrorResponse<VotingsResponse>("Użytkownik nie istnieje", 404);
             }
-            if (vote != null)
+            if (voting != null)
             {
-
-
                 object[] _input = new object[0];
-                //foreach (var vote in votesData)
-                //{
-                var results = await getAllResults.CallDeserializingToObjectAsync<VoteResultsDto>(account.Address, null, null, new object[] { vote.Id });
+
+                var results = await getAllResults.CallDeserializingToObjectAsync<VotingResultsDto>(account.Address, null, null, new object[] { voting.Id });
                 var sum = results.Votes.Sum();
-                var newVote = new VoteData
+                var newVote = new VotingData
                 {
-                    Id = vote.Id,
-                    Name = vote.Name,
-                    Description = vote.Description,
-                    TypeID = vote.TypeID,
-                    IsVoted = _context.VoteUsers.Any(vu => vu.UserID == UserId && vu.VoteID == vote.Id),
-                    StartDate = vote.StartDate,
-                    EndDate = vote.EndDate,
-                    StatusNr = vote.CheckStatus()
-                    //IsStarted = vote.StartDate < DateTime.Now,
-                    //IsExpire = vote.EndDate < DateTime.Now,
+                    Id = voting.Id,
+                    Name = voting.Name,
+                    Description = voting.Description,
+                    TypeId = voting.TypeId,
+                    IsVoted = _context.VoteUsers.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id),
+                    StartDate = voting.StartDate,
+                    EndDate = voting.EndDate,
+                    StatusId = voting.StatusId
                 };
                 foreach ((int candidateId, string name, int votes) in results.candidatesIds
                     .Zip(results.CandidatesNames, (e1, e2) => (e1, e2))
@@ -88,38 +113,142 @@ namespace Votereum.Services
                     {
                         CandidateNr = candidateId,
                         Name = name,
-                        VotesPercetage = sum > 0 ? (double)Math.Round(((decimal)votes / sum) * 100, 2) : 0,
-                    }); ;
+                        percentageOfVotes = sum > 0 ? (double)Math.Round(((decimal)votes / sum) * 100, 2) : 0,
+                    });
                 };
-                response.votes.Add(newVote);
+                response.votings.Add(newVote);
             }
+            else
+            {
+                return _errorService.GetErrorResponse<VotingsResponse>("Nie znaleziono głosowania", 404);
+            }
+
             //}
             return response;
         }
-
-        public VotesResponse GetManageUserVotes(int UserId)
+        public async Task<VotingResponse> GetActiveVotingProcedure(int UserId)
         {
-            VotesResponse response = new VotesResponse();
-            response.votes = new List<VoteData>();
+            VotingResponse response = new VotingResponse();
+            var account = GetAccount();
+            var checkActiveVoting = GetFunction("anyVotingActive");
+
+            var detectActiveVoting = await checkActiveVoting.CallAsync<bool>(account.Address, null, null, new object[0]);
+
+            if (!detectActiveVoting)
+                return _errorService.GetErrorResponse<VotingResponse>("Brak aktywnego głosowania", 404);
+
+            var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
+            var activeVoting = GetFunction("getLatestVotingId");
+            var getAllResults = GetFunction("getAllResults");
+            var votingId = await activeVoting.CallAsync<int>(account.Address, null, null, new object[0]);
+            var voting = await _context.Votings.FirstOrDefaultAsync(v => v.Id == votingId);
+
+            if (user == null)
+                return _errorService.GetErrorResponse<VotingResponse>("Użytkownik nie istnieje", 404);
+
+            if (voting != null)
+            {
+                object[] _input = new object[0];
+
+                var results = await getAllResults.CallDeserializingToObjectAsync<VotingResultsDto>(account.Address, null, null, new object[] { voting.Id });
+                var sum = results.Votes.Sum();
+                var newVote = new VotingData
+                {
+                    Id = voting.Id,
+                    Name = voting.Name,
+                    Description = voting.Description,
+                    TypeId = voting.TypeId,
+                    IsVoted = _context.VoteUsers.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id),
+                    StatusId = voting.StatusId
+                };
+
+                foreach ((int candidateId, string name, int votes) in results.candidatesIds
+                    .Zip(results.CandidatesNames, (e1, e2) => (e1, e2))
+                    .Zip(results.Votes, (e1, e3) => (e1.Item1, e1.Item2, e3)))
+                {
+                    newVote.Results?.Add(new VoteResultsData
+                    {
+                        CandidateNr = candidateId,
+                        Name = name,
+                        percentageOfVotes = sum > 0 ? (double)Math.Round(((decimal)votes / sum) * 100, 2) : 0,
+                    });
+                };
+
+                response.voting = newVote;
+            }
+            else
+                return _errorService.GetErrorResponse<VotingResponse>("Nie znaleziono głosowania", 404);
+
+            return response;
+        }
+        public async Task<VotingResults> GetVotingResults(int UserId, int VotingId)
+        {
+            VotingResults response = new VotingResults();
+            var account = GetAccount();
+            var getAllResultsFun = GetFunction("getAllResults");
+            var foundVoting = await _context.Votings.FirstOrDefaultAsync(v => v.Id == VotingId);
+            var user = await _context.Users.FirstOrDefaultAsync(user => user.Id == UserId);
+            if (user?.RoleId! != 1 && foundVoting?.ManagerId != UserId)
+                return _errorService.GetErrorResponse<VotingResults>("Brak wystarczających uprawnień", 401);
+
+            if (foundVoting != null)
+            {
+                object[] _input = new object[0];
+                var results = await getAllResultsFun.CallDeserializingToObjectAsync<VotingResultsDto>(account.Address, null, null, new object[] { VotingId });
+                var sum = results.Votes.Sum();
+                var parsedVoting = new VotingResults
+                {
+                    Name = foundVoting.Name,
+                    StartDate = foundVoting.StartDate,
+                    EndDate = foundVoting.EndDate,
+                };
+
+                foreach ((int candidateId, string name, int votes) in results.candidatesIds
+                    .Zip(results.CandidatesNames, (e1, e2) => (e1, e2))
+                    .Zip(results.Votes, (e1, e3) => (e1.Item1, e1.Item2, e3)))
+                {
+                    parsedVoting.Results.Add(new VoteResultsData
+                    {
+                        CandidateNr = candidateId,
+                        Name = name,
+                        percentageOfVotes = sum > 0 ? (double)Math.Round(((decimal)votes / sum) * 100, 2) : 0,
+                        votes = votes
+                    }); ;
+                };
+                response = parsedVoting;
+            }
+            else return _errorService.GetErrorResponse<VotingResults>("Nie znaleziono głosowania", 404);
+
+            return response;
+        }
+
+        public VotingsResponse GetManagerUserVotings(int UserId)
+        {
+            VotingsResponse response = new VotingsResponse();
+            response.votings = new List<VotingData>();
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             if (user == null)
+                return _errorService.GetErrorResponse<VotingsResponse>("Użytkownik nie istnieje", 404);
+
+            var votings = _context.Votings
+                .Include(v => v.Type)
+                .Where(u => u.ManagerId == UserId)
+                .ToList()
+                .OrderBy(voting => voting.StatusId)
+                .ThenByDescending(voting => voting.EndDate);
+
+            foreach (var voting in votings)
             {
-                response.Message = "Użytkownik nie istnieje";
-                response.errorCode = 404;
-                return response;
-            }
-            var votes = _context.Votes.Include(v => v.Type).Where(u => u.UserManageID == UserId).ToList();
-            foreach (var vote in votes)
-            {
-                response.votes.Add(new VoteData
+                response.votings.Add(new VotingData
                 {
-                    Id = vote.Id,
-                    Name = vote.Name,
-                    Description = vote.Description,
-                    TypeID = vote.TypeID,
-                    TypeName = vote.Type.Name,
-                    StartDate = vote.StartDate,
-                    EndDate = vote.EndDate,
+                    Id = voting.Id,
+                    Name = voting.Name,
+                    Description = voting.Description,
+                    TypeId = voting.TypeId,
+                    TypeName = voting.Type.Name,
+                    EndDate = voting.EndDate,
+                    StatusId = voting.StatusId,
+                    StatusName = _context.VotingStatuses.FirstOrDefault(v => v.Id == voting.StatusId)?.Name,
                 });
             }
             return response;
@@ -136,167 +265,218 @@ namespace Votereum.Services
             var account = new Account(_configuration["Contract:privateKey"]);
             return account;
         }
-        public async Task<BasicResponse> InsertVotes(string Name, string Description, int TypeId, int UserManageID)
+        public bool IncrementVotingStatus(int votingId)
+        {
+            var voting = _context.Votings.FirstOrDefault(v => v.Id == votingId);
+
+            if (voting == null) return false;
+            voting.StatusId++;
+            _context.SaveChanges();
+            return true;
+        }
+        public async Task<BasicResponse> InsertVoting(string Name, string Description, int TypeId, int ManagerId)
         {
             BasicResponse response = new BasicResponse();
             var createVoting = GetFunction("addVoting");
             var getVotingId = GetFunction("getLatestVotingId");
             var account = GetAccount();
             var CLEARSMARTCONTRACTSTATE = await GetFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
-            DateTime Date = DateTime.Now.Date;
-            DateTime StartDate = Date;
-            DateTime EndDate = Date.AddHours(23).AddMinutes(59).AddSeconds(59);
-            if (StartDate > EndDate)
-            {
-                response.Message = "Data rozpoczęcia nie może być poźniejsza niż zakończenia";
-                response.errorCode = 400;
-                return response;
-            }
             var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
-            
-            if (createVotingTx.Status.Value == new HexBigInteger(1)) 
+
+            if (createVotingTx.Status.Value == new HexBigInteger(1))
             {
                 object[] _input = new object[0];
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
-
-                _context.Votes.Add(new Vote { Id = votingId, Name = Name, Description = Description, TypeID = TypeId, UserManageID = UserManageID, StartDate = StartDate, EndDate = EndDate });
+                _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
+                _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [VoteUsers]");
+                _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerId });
                 _context.SaveChanges();
-                response.Message = "Głosowanie zostało dodane";
-                string[] can = new string[] { "HOŁOWNIA Szymon", "TUSK Donald", "KURZYNA Rafał", "KUCZYŃSKI Przemysław" };
-
-                await AddCandidates(can, votingId);
-                await OpenVote();
-
+                response.Message = "Głosowanie utworzone pomyślnie!";
             }
-            else response.Message = "Dodawanie głosowania zakończone błędem";
-
-
+            else
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Dodawanie głosowania zakończone błędem", 400);
+            }
             return response;
 
         }
-        public BasicResponse UpdateVotes(int UpdateVoteID, string Name, string Description, int TypeID, int UserManageID, DateTime StartDate, DateTime EndDate)
+        public BasicResponse UpdateVoting(int UserId, int UpdateVotingId, string Name, string Description, int ManagerId)
         {
             BasicResponse response = new BasicResponse();
-            var Vote = _context.Votes.FirstOrDefault(v => v.Id == UpdateVoteID);
-            if (StartDate > EndDate)
-            {
-                response.Message = "Data rozpoczęcia nie może być późniejsza niż zakończenia";
-                response.errorCode = 400;
-                return response;
-            }
-            Vote.Name = Name;
-            Vote.Description = Description;
-            Vote.TypeID = TypeID;
-            Vote.UserManageID = UserManageID;
-            Vote.StartDate = StartDate;
-            Vote.EndDate = EndDate;
-            _context.SaveChanges();
-            response.Message = "Głosowanie zostało zmodyfikowane";
-            return response;
+            var voting = _context.Votings.FirstOrDefault(v => v.Id == UpdateVotingId);
+            if (voting == null)
+                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono głosowania", 404);
 
+            var user = _context.Users.Include(u => u.Role).FirstOrDefault(u => u.Id == UserId);
+            if (user.Role.Id != 1)
+                return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie posiadasz uprawnień do tego głosowania", 403);
+
+            voting.Name = Name;
+            voting.Description = Description;
+            voting.ManagerId = ManagerId;
+            _context.SaveChanges();
+            response.Message = "Głosowanie zapisane pomyślnie!";
+
+            return response;
         }
-        public async Task<BasicResponse> Vote(int VoteId, int UserId, int CandidateNumber)
+        public BasicResponse UpdateVotingAsManager(int UserId, int VotingId, string Name, string Description, DateTime StartDate, DateTime EndDate)
+        {
+            BasicResponse response = new BasicResponse();
+            var voting = _context.Votings.FirstOrDefault(v => v.Id == VotingId);
+            if (voting == null)
+                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono głosowania", 404);
+            if (StartDate > EndDate)
+                return _errorService.GetErrorResponse<BasicResponse>("Błędna data rozpoczęcia i zakończenia głosowania", 502);
+
+            var user = _context.Users.Include(u => u.Role).FirstOrDefault(u => u.Id == UserId);
+            if (user.Id != voting.ManagerId)
+                return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie posiadasz uprawnień do tego głosowania", 403);
+
+            voting.Name = Name;
+            voting.Description = Description;
+            voting.StartDate = StartDate;
+            voting.EndDate = EndDate;
+            _context.SaveChanges();
+            response.Message = "Głosowanie zapisane pomyślnie!";
+
+            return response;
+        }
+
+        public async Task<BasicResponse> Vote(int VotingId, int UserId, int CandidateNumber)
         {
             BasicResponse response = new BasicResponse();
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
-            var vote = _context.Votes.FirstOrDefault(v => v.Id == VoteId);
+            var voting = _context.Votings.FirstOrDefault(v => v.Id == VotingId);
             var voteMethod = GetFunction("vote");
             var account = GetAccount();
             if (user == null)
             {
-                response.Message = "Użytkownik nie istnieje";
-                response.errorCode = 404;
-                return response;
+                return _errorService.GetErrorResponse<BasicResponse>("Użytkownik nie istnieje", 404);
             }
-            if (vote == null)
+            if (voting == null)
             {
-                response.Message = "Głosowanie nie istnieje";
-                response.errorCode = 404;
-                return response;
+                return _errorService.GetErrorResponse<BasicResponse>("Głosowanie nie istnieje", 404);
             }
-            if (user.RoleId != 3 && (vote.TypeID == 2 || vote.TypeID == 3))
+            if (user.RoleId != 3 && (voting.TypeId == 2 || voting.TypeId == 3))
             {
-                response.Message = "Nie masz uprawnień do oddania głosu w tym głosowaniu";
-                response.errorCode = 400;
-                return response;
+                return _errorService.GetErrorResponse<BasicResponse>("Nie masz uprawnień do oddania głosu w tym głosowaniu", 400);
             }
-            if (_context.VoteUsers.Any(vu => vu.UserID == UserId && vu.VoteID == vote.Id))
+            if (_context.VoteUsers.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id))
             {
-                response.Message = "Głos został już oddany";
-                response.errorCode = 400;
-                return response;
+                return _errorService.GetErrorResponse<BasicResponse>("Głos został już oddany", 400);
             }
             var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { CandidateNumber });
             if (transaction.Status.Value == new HexBigInteger(1))
             {
                 response.Message = "Zagłosowano pomyślnie";
-                _context.VoteUsers.Add(new VoteUser { UserID = UserId, VoteID = VoteId });
+                _context.VoteUsers.Add(new VoteUser { UserId = UserId, VotingId = VotingId });
                 _context.SaveChangesAsync();
-                //response.Message = "Głos oddany";
+            }
+            else
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas głosowania", 400);
             }
             return response;
         }
 
-        public async Task<BasicResponse> AddCandidates(string[] candidates, int VoteId)
+        public async Task<BasicResponse> AddCandidates(string[] Candidates, int? UserId)
         {
             BasicResponse response = new BasicResponse();
-            var vote = _context.Votes.FirstOrDefault(v => v.Id == VoteId);
-            var addCandidates = GetFunction("addCandidates");
+            var addCandidatesFun = GetFunction("addCandidates");
+            var latestVotingIdFun = GetFunction("getLatestVotingId");
             var account = GetAccount();
-            var transaction = await addCandidates.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { candidates });
+
+            var latestVotingId = await latestVotingIdFun.CallAsync<int>(account.Address, null, null, new object[0]);
+            var foundVoting = _context.Votings.FirstOrDefault(voting => voting.Id == latestVotingId);
+
+            if (!(foundVoting?.ManagerId == UserId))
+                return _errorService.GetErrorResponse<BasicResponse>("Brak uprawnień do dodawania kandydatów", 401);
+            if (foundVoting.StatusId != 0) throw new Exception();
+
+            var addCandidatesToState = await addCandidatesFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { Candidates });
+
+            if (IncrementVotingStatus(foundVoting.Id) && addCandidatesToState.Status.Value == new HexBigInteger(1))
+                response.Message = "Kandydaci dodani pomyślnie";
+            else
+                return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas dodawania kandydatów", 400);
 
             return response;
         }
 
-        public async Task<BasicResponse> OpenVote()
+        public async Task<BasicResponse> OpenVoting(int UserId, int VotingId)
         {
             BasicResponse response = new BasicResponse();
+            var foundVoting = _context.Votings.FirstOrDefault(voting => voting.Id == VotingId);
+
+            if (foundVoting.StatusId != 1 || foundVoting == null)
+                return _errorService.GetErrorResponse<BasicResponse>("To głosowanie nie może zostać otwarte", 404);
+            if (!(foundVoting?.ManagerId == UserId))
+                return _errorService.GetErrorResponse<BasicResponse>("Brak uprawnień do otwarcia głosowania", 403);
+
             var openVoting = GetFunction("openVoting");
             var account = GetAccount();
-            var transaction = await openVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[0] );
+            var transaction = await openVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[0]);
+
+            if (transaction.Status.Value == new HexBigInteger(1))
+            {
+                IncrementVotingStatus(VotingId);
+                response.Message = "Głosowanie otwarte pomyślnie";
+            }
+            else
+                return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas otwierania głosowania", 404);
+
+            return response;
+        }
+        public async Task<BasicResponse> CloseVoting(int UserId, int VotingId)
+        {
+            BasicResponse response = new BasicResponse();
+            var foundVoting = _context.Votings.FirstOrDefault(voting => voting.Id == VotingId);
+
+            if (foundVoting.StatusId != 2 || foundVoting == null)
+                return _errorService.GetErrorResponse<BasicResponse>("To głosowanie nie może zostać zamknięte", 404);
+            if (!(foundVoting?.ManagerId == UserId))
+                return _errorService.GetErrorResponse<BasicResponse>("Brak uprawnień do zamknięcia głosowania", 403);
+
+            var openVoting = GetFunction("closeVoting");
+            var account = GetAccount();
+            var transaction = await openVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[0]);
+
+            if (transaction.Status.Value == new HexBigInteger(1))
+            {
+                IncrementVotingStatus(VotingId);
+                response.Message = "Głosowanie zamknięte pomyślnie";
+            }
+            else
+                return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas zamykania głosowania", 404);
+
             return response;
         }
 
-        //public async Task<CandidatesResponse> GetVoteCandidates(int VoteId)
-        //{
-        //    CandidatesResponse candidatesResponse = new CandidatesResponse();
-        //    var vote = _context.Votes.FirstOrDefault(v => v.Id == VoteId);
-        //    var getAllResults = GetFunction("getAllResults");
-        //    var account = GetAccount();
+        public async Task<VotingsResponse> GetVotingsByType(int VotingType)
+        {
+            VotingsResponse response = new VotingsResponse();
+            response.votings = new List<VotingData>();
 
-        //    var transaction = await getAllResults.CallAsync<List<Object>>(account.Address, null, null, new object[] { VoteId });
-        //    int CandidateNr = 0;
-        //    foreach (var input in transaction)
-        //    {
-        //        candidatesResponse.candidates.Add(new CandidateData
-        //        {
-        //            CandidateNr = ++CandidateNr,
-        //            FullName = input.ToString()
-        //        });
-        //    }
-        //    return candidatesResponse;
-        //}
+            var Votings = _context.Votings.Include(v => v.Type).Where(u => u.TypeId == VotingType).OrderBy(v => v.StatusId).ThenByDescending(v => v.EndDate).ToList();
+            if (Votings.Count == 0)
+                return _errorService.GetErrorResponse<VotingsResponse>("Nie znaleziono głosowania", 404);
 
-        //public async Task<VoteResultsResponse> GetVoteResults(int VoteId)
-        //{
-        //    VoteResultsResponse results = new VoteResultsResponse();
-        //    var vote = _context.Votes.FirstOrDefault(v => v.Id == VoteId);
-        //    var getAllResults = GetFunction("getAllResults");
-        //    var account = GetAccount();
-
-        //    object[] _input = new object[0];
-        //    var transaction = await getAllResults.CallDeserializingToObjectAsync<VoteResultsDto>(account.Address, null, null, _input);
-        //    var suma = transaction.Votes.Sum();
-        //    foreach ((string name, int votes) in transaction.CandidatesNames.Zip(transaction.Votes, (e1, e2) => (e1, e2)))
-        //    {
-        //        results.Results.Add(new VoteResultsData
-        //        {
-        //            Name = name,
-        //            Votes = votes,
-        //            percentValue = suma > 0 ? votes / suma : 0,
-        //        });
-        //    }
-        //    return results;
-        //}
+            foreach (var voting in Votings)
+            {
+                response.votings.Add(new VotingData
+                {
+                    Id = voting.Id,
+                    Name = voting.Name,
+                    Description = voting.Description,
+                    TypeId = voting.TypeId,
+                    TypeName = voting.Type.Name,
+                    StartDate = voting.StartDate,
+                    StatusId = voting.StatusId,
+                    ManagerId = voting.ManagerId,
+                    EndDate = voting.EndDate,
+                });
+            }
+            return response;
+        }
     }
 }

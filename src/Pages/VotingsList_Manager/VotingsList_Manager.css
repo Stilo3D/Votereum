@@ -1,0 +1,28 @@
+.table {
+    background-color: black;
+    color: white;
+    width: 55vw;
+}
+
+.titleHeader {
+    font-size: large !important;
+    font-weight: 700 !important;
+}
+
+.singleRow {
+    background-color: black;
+}
+
+.singleRow:hover {
+    background-color: rgb(40, 40, 40);
+    transition: 500ms;
+    cursor: pointer;
+}
+
+.manager-votings-cell {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

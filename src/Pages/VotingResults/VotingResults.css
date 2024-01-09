@@ -1,0 +1,42 @@
+.voting-results-bars {
+    margin-top: 3vh;
+}
+.voting-results-votes {
+    margin-top: 2vh;
+}
+.results-header {
+    font-size: 1.7em !important;
+}
+.voting-results-element {
+    font-size: 1.2em;
+    margin-top: 0.2em;
+}
+
+.votings-elements {
+    display: flex;
+    flex-direction: column;
+    margin-top: 1vh;
+}
+.voting-results-element-container {
+    display: flex;
+    justify-content: space-between;
+}
+.voting-result-container {
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+.resultsButton {
+    float: right;
+    margin-left: auto;
+    margin-top: 4vh;
+    width: 7vw;
+}
+.voting-result-emoji {
+    color: rgb(94, 255, 94);
+    margin-bottom: -0.2em;
+}
+.voting-results-divider {
+    margin-top: 4vh !important;
+    height: 4px !important;
+    background-color: rgba(255, 255, 255, 0.217);
+}

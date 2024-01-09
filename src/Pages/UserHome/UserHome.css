@@ -7,7 +7,6 @@
     border-radius: 10px;
     border: 3px solid #444;
     width: 20%;
-    /* height: 10vh; */
     min-width: 400px;
     min-height: 500px;
     padding: 2vh;
@@ -18,15 +17,17 @@
 
 .votes-container {
     background-color: #000000;
+    position: relative;
     /* box-shadow: 0 0 10px rgba(0, 0, 0, 0);
     border-radius: 10px;
     border: 3px solid #444; */
     width: 60%;
     min-width: 500px;
     min-height: 500px;
-    margin-left: 15vh;
-    margin-right: 5vw;
+    margin-left: 2vw;
+    margin-right: 4vw;
     margin-top: 10vh;
+    display: flex;
 }
 
 .vote-title {
@@ -38,7 +39,7 @@
     min-width: 500px;
     min-height: 500px;
     padding: 2vh;
-    margin-left: 15vh;
+    margin-left: 10vw;
     margin-right: 5vw;
     /* margin-bottom: 3vh; */
 }
@@ -84,7 +85,7 @@ Progress {
 .label {
     text-align: left;
     margin-right: 10px;
-    width: 8vw; 
+    width: 8vw;
     display: inline-block;
 }
 
@@ -93,7 +94,8 @@ Progress {
 }
 
 .voting-button {
-    margin-top: 6vh;
+    margin-top: 5vh;
+    margin-bottom: 0;
     display: flex;
     justify-content: flex-end;
 }
@@ -113,4 +115,38 @@ img.Profile {
     margin: 0 auto;
     margin-top: 5vh;
     margin-bottom: 5vh;
+}
+
+.changeVotingBtn {
+    margin-right: 0.1em;
+    background-color: #8445eb;
+}
+
+.votingDescription {
+    width: 80%;
+}
+
+.emptyListLogo {
+    width: 15em;
+}
+
+.emptyList {
+    text-align: center;
+}
+
+.vote-button {
+    float: right;
+    margin-bottom: 0px;
+    text-align: end;
+    align-items: flex-end;
+    margin-top: 3vh;
+}
+
+.title-header,
+.title-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

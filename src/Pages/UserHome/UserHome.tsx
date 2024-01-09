@@ -1,58 +1,64 @@
-/* eslint-disable no-debugger */
 import Button from '../../Components/Button/Button';
-import { PATHS } from '../../utils/consts';
+import { KEYS, PATHS } from '../../utils/consts';
 import './UserHome.css';
-import useData from '../../Hooks/useData';
-import { useEffect, useState } from 'react';
-import { IVotesData } from '../../Models/responses/IVotesData';
+import { IVotingData } from '../../Models/responses/IVotingData';
 import Tile from '../../Components/Tile/Tile';
 import Progress from '../../Components/Progress/Progress';
 import { useNavigate } from 'react-router';
 import useStore from '../../Zustand/useStore';
 import UserAvatar from '../../Components/Avatar/Avatar';
-// import { IVoteResult } from '../../Models/responses/IVoteResult';
+import useVotings from '../../Hooks/useVotings';
+import EmptyList from '../../Assets/EmptyList.png';
+import textOnPages from '../../utils/textOnPages';
+import { useQuery } from 'react-query';
+import { useEffect, useState } from 'react';
 
 const UserHome = () => {
-    const { getVotesData } = useData();
+    const { getActiveVoting } = useVotings();
+    const { data: votingData, isLoading } = useQuery(
+        KEYS.ActiveVoting,
+        async () => await getActiveVoting()
+    );
     const navigate = useNavigate();
-    // eslint-disable-next-line no-unused-vars
     const { setVote, user } = useStore();
-    const [data, setData] = useState<IVotesData[]>([]);
-    useEffect(() => {
-        const getVotes = async () => {
-            const response = await getVotesData();
-            if (response.succeed) {
-                const data = JSON.stringify(response.data);
-                const votesData = JSON.parse(data);
-                const votes: IVotesData[] = votesData.votes;
-                setData(votes);
-                console.log(votes);
-            }
-        };
-        getVotes();
-    }, []);
+    const [voting, setVoting] = useState<IVotingData>();
+    const [activeVotingExists, setActiveVotingExists] =
+        useState<boolean>(false);
 
     const handleSubmit = (id: number) => {
-        const vote = data.find((element) => element.id === id);
-        if (vote != undefined) {
-            setVote(vote);
-        }
+        if (voting != undefined) setVote(voting);
         navigate(PATHS.Vote + id);
     };
+
+    useEffect(() => {
+        if (votingData?.succeed && votingData !== undefined) {
+            //safely parse data if active voting exists
+            const data = JSON.stringify(votingData?.data);
+            const votingParsedData = JSON.parse(data);
+            const vData: IVotingData = votingParsedData.voting;
+            setVoting(vData);
+            setActiveVotingExists(true);
+        } else setActiveVotingExists(false);
+    }, [votingData]);
+
     return (
         <div className="container-wrapper">
             <div className="votes-container">
-                {data?.map((vote) => (
-                    <div key={vote.id} className="vote-title">
+                {voting != null && activeVotingExists ? (
+                    <div key={voting.id} className="vote-title">
                         <div className="vote-header-container">
                             <div className="title-content">
-                                <h2>{vote.name}</h2>
-                                <p>{vote.description}</p>
+                                <h2 className="title-header">{voting.name}</h2>
+                                <p className="title-description">
+                                    {voting.description}
+                                </p>
                             </div>
                             <div className="tile-container">
                                 <Tile
                                     text={
-                                        vote.statusNr == 0 || vote.statusNr == 2
+                                        voting.statusId == 0 ||
+                                        voting.statusId == 1 ||
+                                        voting.statusId == 3
                                             ? 'Zamknięte'
                                             : 'Otwarte'
                                     }
@@ -61,47 +67,108 @@ const UserHome = () => {
                             </div>
                         </div>
                         <div className="results-container">
-                            {vote.results?.map((result) => (
+                            {voting.results?.map((result) => (
                                 <Progress
-                                    key={vote.id}
+                                    key={result.candidateNr}
                                     nameValue={result.name}
-                                    value={result.votesPercetage}
+                                    value={result.percentageOfVotes}
                                 />
                             ))}
                         </div>
-                        <div className="voting-button">
-                            {vote.isVoted ||
-                            vote.statusNr == 0 ||
-                            vote.statusNr == 2 ? (
+                        <div className="vote-button">
+                            {voting.isVoted ||
+                            voting.statusId == 0 ||
+                            voting.statusId == 1 ||
+                            voting.statusId == 3 ? (
                                 <Tile
                                     text={
-                                        vote.isVoted
+                                        voting.isVoted
                                             ? 'Głos Oddany'
-                                            : vote.statusNr == 2
+                                            : voting.statusId == 3
                                             ? 'Głosowanie zakończone'
-                                            : vote.statusNr == 0
+                                            : voting.statusId == 0 ||
+                                              voting.statusId == 1
                                             ? 'Głosowanie nierozpoczęte'
                                             : ''
                                     }
                                     color={
-                                        vote.statusNr == 0 || vote.statusNr == 2
+                                        voting.statusId == 0 ||
+                                        voting.statusId == 2
                                             ? 'Red'
-                                            : vote.isVoted
+                                            : voting.isVoted
                                             ? 'Green'
                                             : '#06847c'
                                     }
                                 />
                             ) : (
-                                <Button
-                                    text="Przejdź do głosowania"
-                                    link={PATHS.Vote + vote.id}
-                                    onClick={() => handleSubmit(vote.id)}
-                                    className="btn"
-                                />
+                                <>
+                                    <Button
+                                        text="Przejdź do głosowania"
+                                        link={PATHS.Vote + voting.id}
+                                        onClick={() => handleSubmit(voting.id)}
+                                        className="btn"
+                                    />
+                                </>
                             )}
                         </div>
                     </div>
-                ))}
+                ) : (
+                    <>
+                        <div className="vote-title">
+                            <div className="vote-header-container">
+                                <div className="title-content">
+                                    <h2>Brak głosowań do wyświetlenia</h2>
+                                    {user?.role == 'Manager' ||
+                                    user?.role == 'Admin' ? (
+                                        <p
+                                            className="votingDescription"
+                                            dangerouslySetInnerHTML={{
+                                                __html: textOnPages.NoVotingsActive_ManagerOrAdmin,
+                                            }}
+                                        ></p>
+                                    ) : (
+                                        <p
+                                            className="votingDescription"
+                                            dangerouslySetInnerHTML={{
+                                                __html: textOnPages.NoVotingsActive_NormalUser,
+                                            }}
+                                        ></p>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="emptyList">
+                                <img
+                                    className="emptyListLogo"
+                                    src={EmptyList}
+                                ></img>
+                            </div>
+                            <div className="voting-button">
+                                <>
+                                    {!isLoading && (
+                                        <>
+                                            {user?.role == 'Manager' ? (
+                                                <Button
+                                                    text="Zarządzaj"
+                                                    link={
+                                                        PATHS.DisplayManagerVotingsList
+                                                    }
+                                                    className="btn changeVotingBtn"
+                                                />
+                                            ) : null}
+                                            {user?.role == 'Admin' ? (
+                                                <Button
+                                                    text="Zarządzaj"
+                                                    link={PATHS.Votes}
+                                                    className="btn changeVotingBtn"
+                                                />
+                                            ) : null}
+                                        </>
+                                    )}
+                                </>
+                            </div>
+                        </div>
+                    </>
+                )}
             </div>
             <div className="config-container">
                 <div className="center-content">

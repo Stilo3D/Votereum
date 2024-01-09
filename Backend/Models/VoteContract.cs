@@ -90,6 +90,19 @@ namespace Votereum.Models
 		""type"": ""function""
 	},
 	{
+		""inputs"": [],
+		""name"": ""anyVotingActive"",
+		""outputs"": [
+			{
+				""internalType"": ""bool"",
+				""name"": """",
+				""type"": ""bool""
+			}
+		],
+		""stateMutability"": ""view"",
+		""type"": ""function""
+	},
+	{
 		""inputs"": [
 			{
 				""internalType"": ""uint256"",

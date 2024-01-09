@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Votereum.Models.Responses;
 using Votereum.Services.Interfaces;
 
 namespace Votereum.Services
@@ -33,20 +34,27 @@ namespace Votereum.Services
 
         public ActionResult HttpResult(int HTTPCode, string message)
         {
+            if(message == null)
+            {
+                message = "Coś poszło nie tak";
+            }
+            var response = new BasicResponse(message,HTTPCode);
             switch (HTTPCode)
             {
                 case 200:
-                    return new OkObjectResult(message);
+                    return new OkObjectResult(response);
                 case 400:
-                    return new BadRequestObjectResult(message);
+                    return new BadRequestObjectResult(response);
                 case 401:
-                    return new UnauthorizedObjectResult(message);
+                    return new UnauthorizedObjectResult(response);
+                case 403:
+                    return new ForbidResult(response.Message);
                 case 404:
-                    return new NotFoundObjectResult(message);
+                    return new NotFoundObjectResult(response);
                 default:
                     break;
             }
-            return new NotFoundObjectResult(message);
+            return new NotFoundObjectResult(response);
         }
     }
 }

@@ -4,6 +4,7 @@
 //         ? `${url.protocol}//${url.hostname}:44300/api`
 //         : `${url.origin}/api`;
 export const API_URL = 'https://localhost:44300/api';
+// export const API_URL = 'https://192.168.1.5:44300/api';
 
 export const TITLE = 'Votereum';
 
@@ -17,31 +18,79 @@ export const PATHS = {
     Register: '/Register',
     Logout: '/Logout',
     RecoveryPassword: '/RecoveryPassword',
-    CreateVoting: '/CreateVoting',
-    ChangeRoles: '/ChangeRoles',
+    CreateVotingProcedure: '/CreateVotingProcedure',
+    FillPresidentialVotingData: '/FillPresidentialVoting/',
+    AddCandidates: '/AddCandidates/',
+    DisplayManagerVotingsList: '/VotingsList',
+    DisplayVotingResults: '/VotingResults/',
+    UpdateVoting: '/UpdateVoting/',
+    UpdateSession: '/UpdateSession/',
+    UsersList: '/UsersList',
     Account: 'Account',
     Vote: '/Vote/',
-    VoteDef: '/Vote/:voteId',
+    VoteDef: '/Vote/:votingId',
+    Manage: '/Manage',
+    SessionDashboard: '/Session-Dashboard/',
+    CreateSessionVoting: '/CreateSessionVoting',
+    AddParliamentVoting: '/AddParliamentVoting/',
+    EditParliamentVoting: '/EditParliamentVoting/',
+    EnvoysDashboard: '/EnvoysDashboard',
 };
 
 export const ENDPOINTS = {
+    //User
     Login: '/Users/Login',
     Register: '/Users/Register',
     GetUser: '/Users/GetUser',
     GetUsers: '/Users/GetUsers',
-    GetFilteredUsers: '/Users/GetFilteredUsers',
+    GetSearchedPaginatedUsers: '/Users/GetSearchedPaginatedUsers',
+    GetEnvoys: '/Users/GetEnvoys',
     GetRoles: '/Users/GetRoles',
-    GetManagePeople: '/Users/GetManagePeople',
-    GetUserVotes: 'Voting/GetUserVotes',
+    GetManagers: '/Users/GetManagers',
+    ///Voting
+    GetVoting: '/Voting/GetVotingProcedure',
+    GetActiveVoting: '/Voting/GetActiveVoting',
+    AddCandidates: '/Voting/AddCandidates',
+    OpenVoting: '/Voting/OpenVoting',
+    CloseVoting: '/Voting/CloseVoting',
+    GetUserVotings: 'Voting/GetUserVotings',
     SetUserRole: '/Users/SetUserRole',
     SendVote: 'Voting/Vote',
-    CreateVoting: '/Voting/InsertVote',
-    GetVoteResults: '/Voting/GetVoteResults',
-    GetVoteCandidates: 'Voting/GetVoteCandidates',
+    CreateVoting: '/Voting/InsertVotingProcedure',
+    UpdateVoting: '/Voting/UpdateVotingProcedure',
+    UpdateVotingAsManager: '/Voting/UpdateVotingProcedureAsManager',
+    GetManagerVotings: '/Voting/GetManagerUserVotings',
+    GetVotingResults: '/Voting/GetVotingResults',
+    GetVotingsByType: '/Voting/GetVotingsByType',
+    //Sessions
+    GetSessionsParliament: '/Sessions/GetSessions',
+    GetSession: '/Sessions/GetSession',
+    GetCurrentSession: '/Sessions/GetCurrentSession',
+    GetSessionVoting: '/Sessions/GetSessionVoting',
+    GetSessionVotings: '/Sessions/GetSessionVotings',
+    GetPresentEnvoys: '/Sessions/GetPresentEnvoys',
+    ConfirmPresence: '/Sessions/ConfirmPresence',
+    CreateSessionVoting: '/Sessions/InsertSessionVoting',
+    UpdateSessionVoting: '/Sessions/UpdateSessionVoting',
+    SetSessionStatus: '/Sessions/SetSessionStatus',
+    GetSchedule: '/Sessions/GetSchedulePoints',
+    AddEditSchedulePoint: '/Sessions/AddEditSchedulePoint',
+    DeleteSchedulePoint: '/Sessions/DeleteSchedulePoint',
+};
+
+export const KEYS = {
+    ManagerVotings: 'ManagerVotings',
+    ActiveVoting: 'ActiveVoting',
+    SessionSchedule: 'SessionSchedule',
+    SessionVotings: 'SessionVotings',
+    PreparedSession: 'PreparedSession',
+    PresidentialVotings: 'PresidentialVotings',
+    EnvoysDashboard: 'EnvoysDashboard',
+    PresenceDashboard: 'PresenceDashboard',
 };
 
 export const LOCALSTORAGE = {
     accessToken: 'accessToken',
     expirationToken: 'expirationToken',
-    timeInterval: 5,
+    timeInterval: 1,
 };

@@ -8,8 +8,6 @@ import useAuth from '../../Hooks/useAuth';
 import UserAvatar from '../Avatar/Avatar';
 
 const NavBar = () => {
-    //const { Logout } = useAuth();
-    //const { role } = useContext(UserContext);
     const { user, isLogged } = useUserStore();
     const { Logout } = useAuth();
     return (
@@ -24,33 +22,41 @@ const NavBar = () => {
                         Panel główny
                     </Link>
                 ) : null}
-                {user?.role === 'Admin' && (
-                    <Link className="OneLink" to={PATHS.CreateVoting}>
-                        Stwórz Głosowanie
-                    </Link>
-                )}
-                {/* {user?.role !== 'Visitor' && (
-                    <Link className="OneLink" to={'/xd'}>
-                        Konto
-                    </Link>
-                )} */}
                 {user?.role === 'Visitor' && (
                     <Link className="OneLink" to={'/xd'}>
                         O nas
                     </Link>
                 )}
 
-                {isLogged == true && user?.role == 'Admin' ? (
-                    <Link className="OneLink" to={PATHS.ChangeRoles}>
-                        Zarządzaj rolami
+                {user?.role == 'Admin' ? (
+                    <Link className="OneLink" to={PATHS.Manage}>
+                        Zarządzaj
                     </Link>
-                ) : null}
+                ) : user?.role == 'Manager' ? (
+                    <Link
+                        className="OneLink"
+                        to={PATHS.DisplayManagerVotingsList}
+                    >
+                        Głosowania
+                    </Link>
+                ) : (
+                    user?.role == 'Envoy' && (
+                        <Link className="OneLink" to={PATHS.EnvoysDashboard}>
+                            Aktualne posiedzenie sejmu
+                        </Link>
+                    )
+                )}
+                {user?.role == 'Manager' && (
+                    <Link className="OneLink" to={PATHS.SessionDashboard + '1'}>
+                        Aktualne posiedzenie sejmu
+                    </Link>
+                )}
                 {isLogged == false ? (
                     <div className="Button">
                         <Button text="Zaloguj się" link={PATHS.Login} />
                     </div>
                 ) : (
-                    <span className="OneLink" onClick={Logout}>
+                    <span className="OneLink" onClick={() => Logout(false)}>
                         Wyloguj
                     </span>
                 )}

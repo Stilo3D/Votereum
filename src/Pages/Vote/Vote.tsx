@@ -9,35 +9,31 @@ import { Radio } from '@mui/material';
 import useStore from '../../Zustand/useStore';
 import { PATHS } from '../../utils/consts';
 import { useState } from 'react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { useSnackbar } from '../../Hooks/useSnackbar';
 import Loader from '../../Hooks/Loader';
 
 const validationSchema = Yup.object().shape({
     CandidateNr: Yup.number().required().moreThan(-1),
-    VoteId: Yup.string().required(),
+    VotingId: Yup.string().required(),
     UserId: Yup.number().required(),
 });
 const Vote = () => {
     const [errorMessage] = useState('');
-    // eslint-disable-next-line no-unused-vars
     const { sendVote } = useData();
     const { user, vote, isLoading, setIsLoading } = useStore();
     const Navigate = useNavigate();
-    const params = useParams<{ voteId: string }>();
+    const params = useParams<{ votingId: string }>();
 
     const showSnackbar = useSnackbar();
-    if (!params.voteId) {
+    if (!params.votingId) {
         Navigate(PATHS.UserHome);
         return null;
     }
 
-    const voteId =
-        typeof params.voteId === 'string'
-            ? parseInt(params.voteId, 10)
-            : params.voteId;
-
-    const darkTheme = createTheme({ palette: { mode: 'dark' } });
+    const votingId =
+        typeof params.votingId === 'string'
+            ? parseInt(params.votingId, 10)
+            : params.votingId;
 
     const handleSubmit = async (values: ISendVote) => {
         setIsLoading(true);
@@ -51,13 +47,13 @@ const Vote = () => {
         Navigate(PATHS.UserHome);
     };
     return (
-        <ThemeProvider theme={darkTheme}>
+        <div>
             {isLoading ? (
                 <Loader message="Proszę czekać, trwa przetwarzanie głosu" />
             ) : (
                 <Formik
                     initialValues={{
-                        VoteId: voteId,
+                        VotingId: votingId,
                         UserId: user?.id as number,
                         CandidateNr: -1,
                     }}
@@ -131,11 +127,12 @@ const Vote = () => {
                                     <Button
                                         text="Wstecz"
                                         className="btn1 registerButton"
-                                        link={PATHS.UserHome}
+                                        onClick={() => Navigate(-1)}
                                         color="Purple"
                                         fontWeight={100}
                                     />
                                     <Button
+                                        type="submit"
                                         text="Oddaj Głos"
                                         className="btn1 submitButton"
                                         disabled={!isValid || !dirty}
@@ -147,7 +144,7 @@ const Vote = () => {
                     )}
                 </Formik>
             )}
-        </ThemeProvider>
+        </div>
     );
 };
 

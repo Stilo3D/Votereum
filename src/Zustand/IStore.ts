@@ -1,4 +1,5 @@
-import { IVotesData } from '../Models/responses/IVotesData';
+import { ISessionVotingsData } from '../Models/responses/ISessionVotingsData';
+import { IVotingData } from '../Models/responses/IVotingData';
 
 /* eslint-disable no-unused-vars */
 export interface IStore {
@@ -10,6 +11,7 @@ export interface IStore {
         surname: string | null;
         role: string;
         roleName: string;
+        isEnvoy: boolean;
     };
     setIsLogged: (value: boolean) => void;
     setIsLoading: (value: boolean) => void;
@@ -19,8 +21,10 @@ export interface IStore {
         surname: string | null;
         role: string;
         roleName: string;
+        isEnvoy: boolean;
     }) => void;
     logout: () => void;
-    vote: null | IVotesData;
-    setVote: (value: IVotesData) => void;
+    vote: null | IVotingData | ISessionVotingsData;
+    setVote: (value: IVotingData) => void;
+    setSessionVote: (value: ISessionVotingsData) => void;
 }

@@ -1,0 +1,19 @@
+.not-started-envoys-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* justify-content: center; */
+    height: 100vh;
+}
+.txt{
+    margin: 0;
+}
+.info-envoy{
+    margin-top: 1vh  !important;
+    margin-bottom: 2vh  !important;
+    text-align: center;
+    color: red;
+}
+.confirmPresence {
+    margin-bottom: 10px;
+}

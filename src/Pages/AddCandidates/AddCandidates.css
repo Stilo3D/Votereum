@@ -1,0 +1,64 @@
+.createVoting-header {
+    text-align: center;
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+.error-message {
+    color: red;
+    font-size: 1rem;
+}
+
+.btn1 {
+    font-size: 1.5rem;
+    margin-top: 3vh;
+}
+
+.registerButton {
+    background-color: #8445eb;
+}
+
+.createVoting-buttons-div {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.1em;
+}
+
+.password-recovery {
+    font-size: 1rem;
+    text-decoration: none;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+.textarea {
+    height: 10rem;
+}
+
+.input-text {
+    -moz-appearance: none;
+    appearance: none;
+}
+
+.createVoting-link-addCandidate {
+    color: lime;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: font-size 0.3s ease;
+}
+
+.createVoting-link-addCandidate:hover {
+    color: rgb(91, 250, 91);
+    border-radius: 10%;
+    background: #ffffff15;
+    padding: 3px;
+}
+
+.createVoting-div-addCandidate {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5em;
+    margin-top: 0.5em;
+}

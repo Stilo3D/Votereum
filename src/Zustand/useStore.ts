@@ -1,7 +1,15 @@
+/* eslint-disable no-unused-vars */
 import { IStore } from './IStore';
-import create from 'zustand';
+import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import { IVotesData } from '../Models/responses/IVotesData';
+import { IVotingData } from '../Models/responses/IVotingData';
+import { ISessionVotingsData } from '../Models/responses/ISessionVotingsData';
+
+const initialState = {
+    isLogged: false,
+    isLoading: false,
+    user: null,
+};
 
 const useStore = create<IStore>()(
     devtools((set) => ({
@@ -12,8 +20,9 @@ const useStore = create<IStore>()(
         setIsLogged: (value) => set({ isLogged: value }),
         setIsLoading: (value) => set({ isLoading: value }),
         login: (userData) => set({ user: userData, isLogged: true }),
-        logout: () => set({ user: null, isLogged: false }),
-        setVote: (value: IVotesData) => set({ vote: value }),
+        logout: () => set(initialState),
+        setVote: (value: IVotingData) => set({ vote: value }),
+        setSessionVote: (value: ISessionVotingsData) => set({ vote: value }),
     }))
 );
 
