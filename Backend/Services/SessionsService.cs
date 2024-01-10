@@ -200,10 +200,6 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<ActiveSessionVotingsResponse>("Nie znaleziono posiedzenia", 404);
             }
-            if (session.ManagerId != UserId)
-            {
-                return _errorService.GetErrorResponse<ActiveSessionVotingsResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
-            }
             if (session.Status == null)
             {
                 return _errorService.GetErrorResponse<ActiveSessionVotingsResponse>("Status jest nieprawidłowy", 404);
@@ -244,6 +240,10 @@ namespace Votereum.Services
                         newVoting.Voted = true;
                     }
                     response.ActiveVoting = newVoting;
+                }
+                if(voting.StatusId == 2)
+                {
+                    response.LastVoting = newVoting;
                 }
 
                 response.Votings.Add(newVoting);
@@ -568,10 +568,6 @@ namespace Votereum.Services
             ScheduleResponse response = new ScheduleResponse();
             try
             {
-                var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
-                if (session?.ManagerId != UserId)
-                    return _errorService.GetErrorResponse<ScheduleResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
-
                 var schedule = _context.SchedulePoints.Where(s => s.SessionId == SessionId).OrderBy(s => s.Order).ToList();
                 if (!schedule.Any())
                 {

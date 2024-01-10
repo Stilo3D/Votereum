@@ -1,43 +1,37 @@
-// eslint-disable-next-line no-unused-vars
 import React, { useEffect, useState } from 'react';
 import { ISessionData } from '../../../Models/responses/ISessionData';
-// eslint-disable-next-line no-unused-vars
-import { KEYS, PATHS } from '../../../utils/consts';
-import Button from '../../../Components/Button/Button';
-import { Box, ListItem, ListItemButton, ListItemText } from '@mui/material';
+import { KEYS } from '../../../utils/consts';
+import { Box, ListItem, ListItemText } from '@mui/material';
 import { FixedSizeList } from 'react-window';
 import useSessions from '../../../Hooks/useSessions';
 import './Active-Dashboard.css';
 import { useNavigate } from 'react-router-dom';
-// import AddScheduleDialog from '../../../Components/AddSchedulePointDialog/AddSchedulePointDialog';
 import { IScheduleData } from '../../../Models/responses/IScheduleData';
-// import usePutData from '../../../Hooks/usePutData';
-// import { useSnackbar } from '../../../Hooks/useSnackbar';
-// import DeleteIcon from '@mui/icons-material/Delete';
-// import EditIcon from '@mui/icons-material/Edit';
 import { useQuery } from 'react-query';
 import { IActiveSessionVotingsData } from '../../../Models/responses/IActiveSessionVotingsData';
 import { IActiveSessionVotingData } from '../../../Models/responses/IActiveSessionVotingData';
-import VotingPanel from '../../../Components/VotingPanel/VotingPanel';
+import VotePanel from '../../../Components/VotePanel/VotePanel';
+import ResultPanel from '../../../Components/ResultPanel/ResultPanel';
+import Button from '../../../Components/Button/Button';
 
 const ActiveDashboard = (session: ISessionData) => {
     const navigate = useNavigate();
     const {
         getActiveSessionVotings,
         getSchedule,
-        // deleteSchedulePoint,
         setSessionStatus,
         setSessionVotingStatus,
     } = useSessions();
-    // eslint-disable-next-line no-unused-vars
+
     const [envoysNumber, setEnvoysNumber] = useState(0);
     const [envoysNumberVotes, setEnvoysNumberVotes] = useState(0);
     const [sessionVotings, setSessionVotings] =
         useState<IActiveSessionVotingData[]>();
     const [activeVoting, setActiveVoting] =
         useState<IActiveSessionVotingData>();
-    // eslint-disable-next-line no-unused-vars
-    const { data: schedules, refetch } = useQuery<IScheduleData[]>(
+    const [lastVoting, setLastVoting] = useState<IActiveSessionVotingData>();
+
+    const { data: schedules } = useQuery<IScheduleData[]>(
         KEYS.SessionSchedule,
         () => getSchedule(session.id)
     );
@@ -53,16 +47,15 @@ const ActiveDashboard = (session: ISessionData) => {
             setSessionVotings(sessionVotingsData.votings);
             setEnvoysNumber(sessionVotingsData.presentEnvoysNumber);
             setActiveVoting(sessionVotingsData.activeVoting);
+            setLastVoting(sessionVotingsData.lastVoting);
             setEnvoysNumberVotes(
-                activeVoting !== undefined
+                sessionVotingsData.activeVoting !== undefined
                     ? sessionVotingsData.activeVoting.votesNumber
                     : 0
             );
         }
     }, [sessionVotingsData]);
-    // const selectVoting = async (id: number) => {
-    //     navigate(PATHS.EditParliamentVoting + session.id + '/' + id);
-    // };
+
     const changeStatusClick = async (statusId: number) => {
         const result = window.confirm(
             'Czy na pewno chcesz chcesz zawiesić posiedzenie sejmu?'
@@ -103,7 +96,6 @@ const ActiveDashboard = (session: ISessionData) => {
                                             justifyContent: 'center',
                                             bgcolor: 'background.paper',
                                         }}
-                                        // onClick={() => AddClick()}
                                     >
                                         <FixedSizeList
                                             height={400}
@@ -130,40 +122,6 @@ const ActiveDashboard = (session: ISessionData) => {
                                                             }
                                                         />
                                                     </ListItem>
-                                                    {/* <IconButton
-                                                        edge="end"
-                                                        aria-label="delete"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                        }}
-                                                        sx={{
-                                                            marginRight: '1vw',
-                                                            backgroundColor:
-                                                                'green',
-                                                            color: 'black',
-                                                        }}
-                                                    >
-                                                        <EditIcon />
-                                                    </IconButton>
-                                                    <IconButton
-                                                        edge="end"
-                                                        aria-label="delete"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            handleDeleteSchedulePoint(
-                                                                schedules[index]
-                                                                    ?.id
-                                                            );
-                                                        }}
-                                                        sx={{
-                                                            marginRight: '2vw',
-                                                            backgroundColor:
-                                                                'red',
-                                                            color: 'black',
-                                                        }}
-                                                    > */}
-                                                    {/* <DeleteIcon />
-                                                    </IconButton> */}
                                                 </ListItem>
                                             )}
                                         </FixedSizeList>
@@ -177,7 +135,7 @@ const ActiveDashboard = (session: ISessionData) => {
                             </h2>
                             {activeVoting != null && (
                                 <div className="voting-panel">
-                                    <VotingPanel {...activeVoting} />
+                                    <VotePanel {...activeVoting} />
                                     {activeVoting !== undefined && (
                                         <h2 className="votes-number-header">
                                             Liczba posłów którzy oddali głos:{' '}
@@ -186,9 +144,11 @@ const ActiveDashboard = (session: ISessionData) => {
                                     )}
                                 </div>
                             )}
-                            {/* <div className="result-panel">
-                                <ResultPanel />
-                            </div> */}
+                            {lastVoting != null && activeVoting == null && (
+                                <div className="result-panel">
+                                    <ResultPanel {...lastVoting} />
+                                </div>
+                            )}
                         </div>
                         <div className="session-votings-tile">
                             <div className="content">
@@ -217,17 +177,10 @@ const ActiveDashboard = (session: ISessionData) => {
                                                     <ListItem
                                                         style={style}
                                                         key={index}
-                                                        // onClick={() =>
-                                                        //     selectVoting(
-                                                        //         sessionVotings[
-                                                        //             index
-                                                        //         ]?.id
-                                                        //     )
-                                                        // }
                                                         component="div"
                                                         disablePadding
                                                     >
-                                                        <ListItemButton>
+                                                        <ListItem>
                                                             <ListItemText
                                                                 primary={
                                                                     sessionVotings[
@@ -280,7 +233,7 @@ const ActiveDashboard = (session: ISessionData) => {
                                                                     ></Button>
                                                                 )
                                                             )}
-                                                        </ListItemButton>
+                                                        </ListItem>
                                                     </ListItem>
                                                 )}
                                             </FixedSizeList>

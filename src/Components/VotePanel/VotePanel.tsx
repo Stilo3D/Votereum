@@ -1,7 +1,7 @@
-import './VotingPanel.css';
+import './VotePanel.css';
 import useData from '../../Hooks/useData';
 import * as Yup from 'yup';
-import Button from '../../Components/Button/Button';
+import Button from '../Button/Button';
 import { ErrorMessage, Form, Formik } from 'formik';
 import { Radio } from '@mui/material';
 import useStore from '../../Zustand/useStore';
@@ -16,7 +16,7 @@ const validationSchema = Yup.object().shape({
     VotingId: Yup.string().required(),
     UserId: Yup.number().required(),
 });
-const Vote = (voting: IActiveSessionVotingData) => {
+const VotePanel = (voting: IActiveSessionVotingData) => {
     const [errorMessage] = useState('');
     const { sendVoteForSessionVoting } = useData();
     const { user, isLoading, setIsLoading } = useStore();
@@ -188,4 +188,4 @@ const Vote = (voting: IActiveSessionVotingData) => {
     );
 };
 
-export default Vote;
+export default VotePanel;

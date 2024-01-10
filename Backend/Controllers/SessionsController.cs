@@ -115,7 +115,7 @@ namespace Votereum.Controllers
         }
 
         [HttpGet(EndpointsNames.GetActiveSessionVotings)]
-        [Authorize(Roles = RoleAccessRights.Manager)]
+        [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
         public ActionResult<ActiveSessionVotingsResponse> GetActiveSessionVotings(int SessionId)
         {
             ActiveSessionVotingsResponse response;
