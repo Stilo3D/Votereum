@@ -11,5 +11,7 @@ export interface IActiveSessionVotingData {
     isActive: boolean;
     isNext: boolean;
     order: number;
+    voted: boolean;
+    votesNumber: number;
     results: IVoteResult[];
 }

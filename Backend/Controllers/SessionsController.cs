@@ -261,6 +261,27 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
+        [HttpPost(EndpointsNames.SetSessionVotingStatus)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public async Task<ActionResult<BasicResponse>> SetVotingStatus(SetSessionVotingStatusReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.ChangeVotingStatus(userId, req.VotingId, req.StatusId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
         [HttpGet(EndpointsNames.GetSchedulePoints)]
         [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
         public ActionResult<ScheduleResponse> GetSchedulePoints(int SessionId)
@@ -319,6 +340,27 @@ namespace Votereum.Controllers
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
                 response = _sessionService.DeleteSchedulePoint(PointId, userId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.SessionVotingVote)]
+        [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
+        public async Task<ActionResult<BasicResponse>> Vote([FromBody] SessionVotingVoteReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = await _sessionService.Vote(userId,req.VotingId, req.OptionNumber);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

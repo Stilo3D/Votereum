@@ -27,9 +27,11 @@ const ActiveDashboard = (session: ISessionData) => {
         getSchedule,
         // deleteSchedulePoint,
         setSessionStatus,
+        setSessionVotingStatus,
     } = useSessions();
     // eslint-disable-next-line no-unused-vars
     const [envoysNumber, setEnvoysNumber] = useState(0);
+    const [envoysNumberVotes, setEnvoysNumberVotes] = useState(0);
     const [sessionVotings, setSessionVotings] =
         useState<IActiveSessionVotingData[]>();
     const [activeVoting, setActiveVoting] =
@@ -41,13 +43,21 @@ const ActiveDashboard = (session: ISessionData) => {
     );
     const { data: sessionVotingsData } = useQuery<IActiveSessionVotingsData>(
         KEYS.SessionVotings,
-        async () => await getActiveSessionVotings(session.id)
+        async () => await getActiveSessionVotings(session.id),
+        {
+            refetchInterval: 1000,
+        }
     );
     useEffect(() => {
         if (sessionVotingsData !== undefined) {
             setSessionVotings(sessionVotingsData.votings);
             setEnvoysNumber(sessionVotingsData.presentEnvoysNumber);
             setActiveVoting(sessionVotingsData.activeVoting);
+            setEnvoysNumberVotes(
+                activeVoting !== undefined
+                    ? sessionVotingsData.activeVoting.votesNumber
+                    : 0
+            );
         }
     }, [sessionVotingsData]);
     // const selectVoting = async (id: number) => {
@@ -59,6 +69,19 @@ const ActiveDashboard = (session: ISessionData) => {
         );
         if (result) {
             const response = await setSessionStatus(session.id, statusId);
+            if (response.succeed) navigate(0);
+        }
+    };
+
+    const changeVotingStatusClick = async (
+        votingId: number,
+        statusId: number
+    ) => {
+        const result = window.confirm(
+            'Czy na pewno chcesz chcesz rozpocząć głosowanie?'
+        );
+        if (result) {
+            const response = await setSessionVotingStatus(votingId, statusId);
             if (response.succeed) navigate(0);
         }
     };
@@ -149,10 +172,18 @@ const ActiveDashboard = (session: ISessionData) => {
                             </div>
                         </div>
                         <div className="center-tile">
-                            <h2>Ilość obecnych posłów {envoysNumber}/460</h2>
+                            <h2 className="envoys-number-header">
+                                Ilość obecnych posłów {envoysNumber}/460
+                            </h2>
                             {activeVoting != null && (
                                 <div className="voting-panel">
                                     <VotingPanel {...activeVoting} />
+                                    {activeVoting !== undefined && (
+                                        <h2 className="votes-number-header">
+                                            Liczba posłów którzy oddali głos:{' '}
+                                            {envoysNumberVotes}/{envoysNumber}
+                                        </h2>
+                                    )}
                                 </div>
                             )}
                             {/* <div className="result-panel">
@@ -210,18 +241,44 @@ const ActiveDashboard = (session: ISessionData) => {
                                                             />
                                                             {sessionVotings[
                                                                 index
-                                                            ]?.isNext ==
-                                                                true && (
+                                                            ]?.isActive ? (
                                                                 <Button
-                                                                    type="button"
-                                                                    text="Rozpocznij głosowanie"
-                                                                    // onClick={() =>
-                                                                    //     changeStatusClick(
-                                                                    //         4
-                                                                    //     )
-                                                                    // }
-                                                                    className="btn voting-button"
-                                                                ></Button>
+                                                                    text="Zakończ głosowanie"
+                                                                    color="red"
+                                                                    className="btn1"
+                                                                    onClick={() =>
+                                                                        changeVotingStatusClick(
+                                                                            sessionVotings[
+                                                                                index
+                                                                            ]
+                                                                                ?.id,
+                                                                            2
+                                                                        )
+                                                                    }
+                                                                    fontWeight={
+                                                                        100
+                                                                    }
+                                                                />
+                                                            ) : (
+                                                                sessionVotings[
+                                                                    index
+                                                                ]?.isNext ==
+                                                                    true && (
+                                                                    <Button
+                                                                        type="button"
+                                                                        text="Rozpocznij głosowanie"
+                                                                        onClick={() =>
+                                                                            changeVotingStatusClick(
+                                                                                sessionVotings[
+                                                                                    index
+                                                                                ]
+                                                                                    ?.id,
+                                                                                1
+                                                                            )
+                                                                        }
+                                                                        className="btn voting-button"
+                                                                    ></Button>
+                                                                )
                                                             )}
                                                         </ListItemButton>
                                                     </ListItem>

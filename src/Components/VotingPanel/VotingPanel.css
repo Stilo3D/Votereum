@@ -3,19 +3,16 @@
     box-shadow: 0 0 10px rgba(0, 0, 0, 0);
     border-radius: 10px;
     border: 3px solid #444;
-    width: 90%;
-    min-width: 250px;
+    width: 100%;
     padding-bottom: 3vh;
-    margin-left: auto;
-    margin-right: auto;
-    margin-top: 5vh;
+    margin-top: 2vh;
 }
 
 .vote-header {
     text-align: center;
-    font-size: 2.2rem;
+    font-size: 2rem;
     font-weight: 700;
-    width: 100%;
+    width: 90%;
     margin: 0 auto;
     margin-top: 3vh;
 }

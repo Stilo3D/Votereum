@@ -109,11 +109,14 @@ const useData = () => {
         data: ISendVoteForSessionVoting
     ): Promise<IServerResponse> => {
         try {
-            const response = await axiosAuth.post(ENDPOINTS.SendVote, {
-                UserId: data.UserId,
-                VotingId: data.VotingId,
-                Option: data.OptionNr,
-            });
+            const response = await axiosAuth.post(
+                ENDPOINTS.SendSessionVotingVote,
+                {
+                    UserId: data.UserId,
+                    VotingId: data.VotingId,
+                    OptionNumber: data.OptionNr,
+                }
+            );
             const rawData = await response.data.message;
             return { succeed: true, data: rawData };
         } catch (error) {

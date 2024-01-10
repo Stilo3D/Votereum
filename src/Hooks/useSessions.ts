@@ -109,6 +109,25 @@ const useSessions = () => {
         }
     };
 
+    const setSessionVotingStatus = async (
+        votingId: number,
+        statusId: number | null
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(
+                ENDPOINTS.SetSessionVotingStatus,
+                {
+                    VotingId: votingId,
+                    StatusId: statusId,
+                }
+            );
+            const rawData = await response.data.message;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
     const getSchedule = async (id: number) => {
         try {
             const response = await axiosAuth.get(
@@ -143,6 +162,7 @@ const useSessions = () => {
         getPresentEnvoysList,
         confirmPresence,
         setSessionStatus,
+        setSessionVotingStatus,
         getSchedule,
         deleteSchedulePoint,
     };

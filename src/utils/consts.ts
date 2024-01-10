@@ -74,9 +74,11 @@ export const ENDPOINTS = {
     CreateSessionVoting: '/Sessions/InsertSessionVoting',
     UpdateSessionVoting: '/Sessions/UpdateSessionVoting',
     SetSessionStatus: '/Sessions/SetSessionStatus',
+    SetSessionVotingStatus: '/Sessions/SetSessionVotingStatus',
     GetSchedule: '/Sessions/GetSchedulePoints',
     AddEditSchedulePoint: '/Sessions/AddEditSchedulePoint',
     DeleteSchedulePoint: '/Sessions/DeleteSchedulePoint',
+    SendSessionVotingVote: 'Sessions/SessionVotingVote',
 };
 
 export const KEYS = {

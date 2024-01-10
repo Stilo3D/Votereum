@@ -138,7 +138,7 @@ using (var scope = app.Services.CreateScope())
             List<VotingStatuses> votingStatuses = new List<VotingStatuses>
             {
                 new VotingStatuses {Id=0, Name= "Nierozpoczęte"},
-                new VotingStatuses {Id=1, Name= "Kandydaci dodani"},        //front do poprawki
+                new VotingStatuses {Id=1, Name= "Kandydaci dodani"},
                 new VotingStatuses {Id=2, Name= "Aktywne"},
                 new VotingStatuses {Id=3, Name= "Zakończone"},
             };
@@ -207,7 +207,7 @@ using (var scope = app.Services.CreateScope())
             };
             List<SessionsParliament> sessions = new List<SessionsParliament>
             {
-                new SessionsParliament{ Name="1. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,13,15,0,0), StatusId=1, ManagerId=3},
+                new SessionsParliament{ Name="1. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,13,15,0,0), StatusId=0, ManagerId=3},
                 new SessionsParliament{ Name="2. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,27,15,0,0), StatusId=0, ManagerId=3},
                 new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", DateTime=new DateTime(2023,12,11,15,0,0), StatusId=0, ManagerId=3},
                 new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", DateTime=new DateTime(2024,1,15,15,0,0), StatusId=0, ManagerId=3},
@@ -217,6 +217,13 @@ using (var scope = app.Services.CreateScope())
                 new SessionDates{ Date=DateTime.Now.Date, SessionId=1, IsActive=true},
                 new SessionDates{ Date=DateTime.Now.Date.AddDays(1), SessionId=1, IsActive=false},
             };
+            List<SchedulePoint> schedulePoints = new List<SchedulePoint>
+            {
+                new SchedulePoint {Content = "12:00 - 12:15 Głosowania", Order=1, SessionId=1},
+                new SchedulePoint {Content = "12:15 - 14:00 Wypowiedzi", Order=2, SessionId=1},
+                new SchedulePoint {Content = "14:00 - 16:00 Przerwa", Order=3, SessionId=1},
+                new SchedulePoint {Content = "16:00 - 16:10 Głosowania", Order=4, SessionId=1},
+            };
             int count = dbContext.Users.Where(e => e.IsEnvoy == true & (e.RoleId == 2 || e.RoleId == 3)).Count();
             dbContext.Users.AddRange(Generator.GenerateEnvoys(460 - count));
             dbContext.Sessions.AddRange(sessions);
@@ -224,6 +231,7 @@ using (var scope = app.Services.CreateScope())
             dbContext.Votings.AddRange(votes);
             dbContext.ParlamentVotings.AddRange(ParVotings);
             dbContext.SessionDates.AddRange(dates);
+            dbContext.SchedulePoints.AddRange(schedulePoints);
             dbContext.SaveChanges();
         }
     }

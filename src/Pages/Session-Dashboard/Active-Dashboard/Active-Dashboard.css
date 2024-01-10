@@ -34,6 +34,7 @@
     flex-direction: column;
     position: relative;
     font-size: 1.5rem;
+    min-width: 30vw;
     /* margin-left: auto;
     margin-right: 5vw; */
 }
@@ -63,4 +64,26 @@
     font-size: 1rem;
     max-width: 10vw;
     min-width: 10vw;
+}
+
+.envoys-number-header{
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.center-tile{
+    margin: 1vw;
+}
+
+.after-vote{
+    text-align: center;
+    margin-top: 30%;
+    color: green;
+}
+
+.votes-number-header{
+    text-align: center;
+    margin: 1vw;
 }

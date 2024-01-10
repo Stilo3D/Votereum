@@ -42,9 +42,10 @@
         public const string InsertSessionVoting = "InsertSessionVoting";
         public const string UpdateSessionVoting = "UpdateSessionVoting";
         public const string SetSessionStatus = "SetSessionStatus";
+        public const string SetSessionVotingStatus = "SetSessionVotingStatus";
         public const string GetSchedulePoints = "GetSchedulePoints";
         public const string AddEditSchedulePoint = "AddEditSchedulePoint";
         public const string DeleteSchedulePoint = "DeleteSchedulePoint";
-
+        public const string SessionVotingVote = "SessionVotingVote";
     }
 }
