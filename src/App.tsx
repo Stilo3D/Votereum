@@ -28,6 +28,7 @@ import VotingResults from './Pages/VotingResults/VotingResults';
 import { UnauthorizedLogoutInterceptor } from './Setup/axios/AuthInstance';
 import EnvoysDashboard from './Pages/Envoys-Dashboard/Envoys-Dashboard';
 import AddSessionDates from './Pages/AddSessionDates/AddSessionDates';
+import ResetPassword from './Pages/Reset-Password/Reset-Password';
 
 function App() {
     const { login, isLogged } = useUserStore();
@@ -71,6 +72,10 @@ function App() {
                                 element={isLogged ? <UserHome /> : <Home />}
                             />
                             <Route path={PATHS.Login} element={<Login />} />
+                            <Route
+                                path={PATHS.ResetPassword}
+                                element={<ResetPassword />}
+                            />
                             <Route
                                 path={PATHS.Register}
                                 element={<Register />}

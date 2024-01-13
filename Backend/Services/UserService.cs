@@ -21,6 +21,7 @@ using Votereum.Models.Dtos;
 using Votereum.Models.Responses.Data;
 using System.Drawing.Printing;
 using Votereum.Models.Responses.Users;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Votereum.Services
 {
@@ -42,7 +43,7 @@ namespace Votereum.Services
             var users = await _context.Users.ToListAsync();
             UsersResponse result = new UsersResponse();
             result.users = new List<UserData>();
-            if(users.Count == 0)
+            if (users.Count == 0)
             {
                 return _errorService.GetErrorResponse<UsersResponse>("Nie znaleziono żadnego użytkownika", 404);
             }
@@ -69,7 +70,7 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<UserResponse>("Nie znaleziono użytkownika", 404);
             }
-            if(user.Role == null)
+            if (user.Role == null)
             {
                 return _errorService.GetErrorResponse<UserResponse>("Nie znaleziono roli użytkownika", 404);
             }
@@ -117,7 +118,7 @@ namespace Votereum.Services
             int startIndex = (pageNumber - 1) * pageSize;
             var envoys = await _context.Users
                 .Include(r => r.Role)
-                .Where(u => u.IsEnvoy==true && (u.RoleId == 2 || u.RoleId == 3))
+                .Where(u => u.IsEnvoy == true && (u.RoleId == 2 || u.RoleId == 3))
                 .ToListAsync();
             EnvoysResponse result = new();
             result.envoys = new List<UserData>();
@@ -153,7 +154,7 @@ namespace Votereum.Services
             result.users = new List<UserData>();
 
             var users = _context.Users.AsEnumerable();
-            if(users.Count() == 0)
+            if (users.Count() == 0)
             {
                 return _errorService.GetErrorResponse<UsersResponse>("Nie znaleziono żadnego użytkownika", 404);
             }
@@ -200,7 +201,7 @@ namespace Votereum.Services
         {
             var roles = await _context.Roles.ToListAsync();
 
-            if(roles.Count == 0)
+            if (roles.Count == 0)
             {
                 return _errorService.GetErrorResponse<RolesResponse>("Nie znaleziono żadnej roli", 404);
             }
@@ -289,9 +290,9 @@ namespace Votereum.Services
 
             user.IsVerified = true;
             user.Role = _context.Roles.FirstOrDefault(r => r.Id == 4);
-            if(user.Role == null)
+            if (user.Role == null)
             {
-                   return _errorService.GetErrorResponse<UserResponse>("Nie znaleziono roli", 404);
+                return _errorService.GetErrorResponse<UserResponse>("Nie znaleziono roli", 404);
             }
 
             _context.Users.Add(user);
@@ -308,6 +309,36 @@ namespace Votereum.Services
             };
             result.Message = "Register successful";
             return result;
+        }
+
+        public BasicResponse ValidReset(string Pesel, string IdCard)
+        {
+            BasicResponse response = new BasicResponse();
+            var user = _context.Users.FirstOrDefault(u => u.IDCardNumber.Equals(IdCard) && u.Pesel.Equals(Pesel));
+            if(user == null)
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Nie znalezion takiego użytkownika", 404);
+            }
+            response.Value = user.Id.ToString();
+            return response;
+        }
+
+        public BasicResponse ChangePassword(string Password, string RePassword, int UserId)
+        {
+            BasicResponse response = new BasicResponse();
+            var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
+            if (user == null)
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono takiego użytkownika", 404);
+            }
+            if(!Password.Equals(RePassword))
+            {
+                return _errorService.GetErrorResponse<BasicResponse>("Hasła nie są takie same", 404);
+            }
+            user.Password = Password;
+            user.PasswordHash();
+            _context.SaveChanges();
+            return response;
         }
 
         public BasicResponse SetUserRole(int userId, int roleId)

@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import './AddSessionDatesDialog.css';
 import { Button, Dialog, DialogContent, DialogTitle } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import {
-    DateValidationError,
-    PickerChangeHandlerContext,
-} from '@mui/x-date-pickers';
+// import {
+//     DateValidationError,
+//     PickerChangeHandlerContext,
+// } from '@mui/x-date-pickers';
 
 const AddSessionDateDialog: React.FC<AddDateDialogProps> = ({
     open,
@@ -46,11 +46,7 @@ const AddSessionDateDialog: React.FC<AddDateDialogProps> = ({
                     name="pickDate"
                     label="Data:"
                     format="dd/MM/yyyy"
-                    onChange={(
-                        val: Date | null,
-                        // eslint-disable-next-line no-unused-vars
-                        context: PickerChangeHandlerContext<DateValidationError>
-                    ) => {
+                    onChange={(val: Date | null) => {
                         if (val) {
                             const formattedDate =
                                 val.toLocaleDateString('en-GB');

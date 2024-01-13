@@ -7,6 +7,7 @@ import { IRegister } from '../Models/requests/IRegister';
 import jwtDecode from 'jwt-decode';
 import useUserStore from '../Zustand/useStore';
 import { parseApiErrors } from '../utils/parseAPIErrors';
+import { ChangeState, ValidState } from '../Pages/Reset-Password/formik-states';
 
 const useAuth = () => {
     const navigate = useNavigate();
@@ -61,6 +62,40 @@ const useAuth = () => {
         }
     };
 
+    const ValidReset = async (data: ValidState): Promise<IServerResponse> => {
+        try {
+            if (data.IDCardNumber.length >= 3 && data.IDCardNumber[3] !== ' ') {
+                data.IDCardNumber =
+                    data.IDCardNumber.substring(0, 3) +
+                    ' ' +
+                    data.IDCardNumber.substring(3);
+            }
+            const response = await axiosAuth.post(ENDPOINTS.ValidReset, {
+                Pesel: data.Pesel,
+                IDCardNr: data.IDCardNumber,
+            });
+            return { succeed: true, data: response.data.value };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const ChangePassword = async (
+        data: ChangeState
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(ENDPOINTS.ChangePassword, {
+                Password: data.Password,
+                RePassword: data.RePassword,
+                UserId: data.UserId,
+            });
+            navigate(PATHS.Login);
+            return { succeed: true, message: response.data.message };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
     const Logout = (onLogin?: boolean) => {
         localStorage.removeItem(LOCALSTORAGE.accessToken);
         localStorage.removeItem(LOCALSTORAGE.expirationToken);
@@ -73,6 +108,8 @@ const useAuth = () => {
     return {
         Login,
         Logout,
+        ValidReset,
+        ChangePassword,
         Register,
     };
 };

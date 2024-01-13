@@ -12,6 +12,8 @@
         public const string SetUserRole = "SetUserRole";
         public const string Login = "Login";
         public const string Register = "Register";
+        public const string ValidReset = "ValidReset";
+        public const string ChangePassword = "ChangePassword";
 
         ///VotingsController
         public const string GetVotingProcedure = "GetVotingProcedure";

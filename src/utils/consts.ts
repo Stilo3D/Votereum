@@ -17,7 +17,6 @@ export const PATHS = {
     Login: '/Login',
     Register: '/Register',
     Logout: '/Logout',
-    RecoveryPassword: '/RecoveryPassword',
     CreateVotingProcedure: '/CreateVotingProcedure',
     FillPresidentialVotingData: '/FillPresidentialVoting/',
     AddCandidates: '/AddCandidates/',
@@ -36,12 +35,15 @@ export const PATHS = {
     EditParliamentVoting: '/EditParliamentVoting/',
     EnvoysDashboard: '/EnvoysDashboard',
     AddSessionDates: '/AddSessionDates/',
+    ResetPassword: '/ResetPassword/',
 };
 
 export const ENDPOINTS = {
     //User
     Login: '/Users/Login',
     Register: '/Users/Register',
+    ValidReset: '/Users/ValidReset',
+    ChangePassword: '/Users/ChangePassword',
     GetUser: '/Users/GetUser',
     GetUsers: '/Users/GetUsers',
     GetSearchedPaginatedUsers: '/Users/GetSearchedPaginatedUsers',

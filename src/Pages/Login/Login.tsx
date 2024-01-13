@@ -89,7 +89,7 @@ const Login = () => {
                             </div>
                             <a
                                 className="password-recovery"
-                                href={PATHS.RecoveryPassword}
+                                href={PATHS.ResetPassword}
                             >
                                 Zapomniałeś hasło?
                             </a>

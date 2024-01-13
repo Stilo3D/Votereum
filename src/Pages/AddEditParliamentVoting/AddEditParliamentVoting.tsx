@@ -121,7 +121,6 @@ const AddEditParliamentVoting = () => {
                     onSubmit={(values: ICreateParliamentVotingState) =>
                         handleSubmit(values)
                     }
-                    // onSubmit={(values) => console.log(values)}
                     enableReinitialize
                 >
                     {() => {
