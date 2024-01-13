@@ -47,5 +47,6 @@
         public const string AddEditSchedulePoint = "AddEditSchedulePoint";
         public const string DeleteSchedulePoint = "DeleteSchedulePoint";
         public const string SessionVotingVote = "SessionVotingVote";
+        public const string AddSessionDates = "AddSessionDates";
     }
 }

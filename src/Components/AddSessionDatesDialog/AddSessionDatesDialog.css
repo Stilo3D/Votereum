@@ -1,0 +1,17 @@
+.AddDateDialog-button-save {
+    margin-top: 3em !important;
+}
+.custom-dialog_content {
+    padding-top: 1em !important;
+    height: 70% !important;
+}
+
+.css-xzkq1u-MuiFormHelperText-root {
+    margin-left: 0 !important;
+}
+
+.datePicker-Dates {
+    margin-top: 1vh;
+    border: 1px solid #fff;
+    border-radius: 6px;
+}

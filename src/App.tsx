@@ -27,6 +27,7 @@ import FillPresidentialVotingData from './Pages/FillPresidentialVotingData/FillP
 import VotingResults from './Pages/VotingResults/VotingResults';
 import { UnauthorizedLogoutInterceptor } from './Setup/axios/AuthInstance';
 import EnvoysDashboard from './Pages/Envoys-Dashboard/Envoys-Dashboard';
+import AddSessionDates from './Pages/AddSessionDates/AddSessionDates';
 
 function App() {
     const { login, isLogged } = useUserStore();
@@ -100,6 +101,10 @@ function App() {
                                 <Route
                                     path={PATHS.AddCandidates + ':votingId'}
                                     element={<AddCandidates />}
+                                />
+                                <Route
+                                    path={PATHS.AddSessionDates + ':sessionId'}
+                                    element={<AddSessionDates />}
                                 />
                                 <Route
                                     path={

@@ -105,10 +105,27 @@ const usePutData = () => {
     };
     const addCandidates = async (data: string[]): Promise<IServerResponse> => {
         try {
-            await axiosAuth.post(ENDPOINTS.AddCandidates, {
+            const response = await axiosAuth.post(ENDPOINTS.AddCandidates, {
                 candidatesList: data,
             });
-            return { succeed: true };
+            const message = await response.data.message;
+            return { succeed: true, message: message };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const addDates = async (
+        data: string[],
+        sessionId: number
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(ENDPOINTS.AddSessionDates, {
+                Dates: data,
+                SessionId: sessionId,
+            });
+            const message = await response.data.message;
+            return { succeed: true, message: message };
         } catch (error) {
             return parseApiErrors(error);
         }
@@ -137,6 +154,7 @@ const usePutData = () => {
         createVotingProcedure,
         updateVotingProcedure,
         addCandidates,
+        addDates,
         createParliamentVoting,
         updateVotingProcedureAsManager,
         updateParliamentVoting,

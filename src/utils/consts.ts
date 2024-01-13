@@ -35,6 +35,7 @@ export const PATHS = {
     AddParliamentVoting: '/AddParliamentVoting/',
     EditParliamentVoting: '/EditParliamentVoting/',
     EnvoysDashboard: '/EnvoysDashboard',
+    AddSessionDates: '/AddSessionDates/',
 };
 
 export const ENDPOINTS = {
@@ -79,6 +80,7 @@ export const ENDPOINTS = {
     AddEditSchedulePoint: '/Sessions/AddEditSchedulePoint',
     DeleteSchedulePoint: '/Sessions/DeleteSchedulePoint',
     SendSessionVotingVote: 'Sessions/SessionVotingVote',
+    AddSessionDates: '/Sessions/AddSessionDates',
 };
 
 export const KEYS = {
