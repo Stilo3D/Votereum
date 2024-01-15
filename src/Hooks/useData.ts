@@ -6,6 +6,7 @@ import { ISendVote } from '../Models/requests/ISendVote';
 import { IUsersData } from '../Models/responses/IUsersData';
 import { IPaginatedReq } from '../Models/requests/IPaginatedReq';
 import { parseApiErrors } from '../utils/parseAPIErrors';
+import { ISendVoteForSessionVoting } from '../Models/requests/ISendVoteForSessionVoting';
 
 const useData = () => {
     const getUsersData = async (): Promise<IServerResponse> => {
@@ -103,6 +104,26 @@ const useData = () => {
             return parseApiErrors(error);
         }
     };
+
+    const sendVoteForSessionVoting = async (
+        data: ISendVoteForSessionVoting
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(
+                ENDPOINTS.SendVoteOnSessionVoting,
+                {
+                    UserId: data.UserId,
+                    VotingId: data.VotingId,
+                    OptionNumber: data.OptionNr,
+                }
+            );
+            const rawData = await response.data.message;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
     const getManagementPeople = async (): Promise<IServerResponse> => {
         try {
             const response = await axiosAuth.get(ENDPOINTS.GetManagers);
@@ -131,6 +152,7 @@ const useData = () => {
         getManagementPeople,
         getManagerVotings,
         sendVote,
+        sendVoteForSessionVoting,
     };
 };
 export default useData;

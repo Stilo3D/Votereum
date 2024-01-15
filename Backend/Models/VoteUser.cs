@@ -6,7 +6,9 @@ namespace Votereum.Models
     {
         [Key]
         public int VotingId { get; set; }
+        public Voting Voting { get; set; }
         [Key]
         public int UserId { get; set; }
+        public User User { get; set; }
     }
 }

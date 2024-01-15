@@ -1,0 +1,18 @@
+﻿namespace Votereum.Models.Responses.Data
+{
+    public class ActiveSessionVoting
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Description { get; set; }
+        public int TypeId { get; set; }
+        public string TypeName { get; set; }
+        public int StatusId { get; set; }
+        public int SessionId { get; set; }
+        public bool IsActive { get; set; }
+        public bool IsNext { get; set; }
+        public int Order { get; set; }
+        public bool Voted { get; set; }
+        public int VotesNumber {  get; set; }
+    }
+}

@@ -11,6 +11,7 @@ namespace Votereum.Models
         public int Order {  get; set; }
         public int SessionId { get; set; }
         public SessionsParliament? Session { get; set; }
+        public SessionVotingStatuses? Status { get; set; }
 
         /*
         0 - Nierozpoczęte       //add candidates during voting addition

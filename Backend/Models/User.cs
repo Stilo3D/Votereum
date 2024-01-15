@@ -48,6 +48,7 @@ namespace Votereum.Models
         public bool? IsEnvoy { get; set; } = false;
 
         public List<EnvoysAttendance> Attendances { get; set; }
+        public List<SessionVotingUsersVote> SessionVotingsVotes { get; set; }
 
         public User()
         {

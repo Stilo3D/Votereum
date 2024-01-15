@@ -35,15 +35,17 @@
         public const string GetSession = "GetSession";
         public const string GetCurrentSession = "GetCurrentSession";
         public const string GetSessionVotings = "GetSessionVotings";
+        public const string GetActiveSessionVotings = "GetActiveSessionVotings";
         public const string GetSessionVoting = "GetSessionVoting";
         public const string GetPresentEnvoys = "GetPresentEnvoys";
         public const string ConfirmPresence = "ConfirmPresence";
         public const string InsertSessionVoting = "InsertSessionVoting";
         public const string UpdateSessionVoting = "UpdateSessionVoting";
         public const string SetSessionStatus = "SetSessionStatus";
+        public const string SetSessionVotingStatus = "SetSessionVotingStatus";
         public const string GetSchedulePoints = "GetSchedulePoints";
         public const string AddEditSchedulePoint = "AddEditSchedulePoint";
         public const string DeleteSchedulePoint = "DeleteSchedulePoint";
-
+        public const string VoteOnSessionVoting = "VoteOnSessionVoting";
     }
 }

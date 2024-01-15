@@ -68,14 +68,17 @@ export const ENDPOINTS = {
     GetCurrentSession: '/Sessions/GetCurrentSession',
     GetSessionVoting: '/Sessions/GetSessionVoting',
     GetSessionVotings: '/Sessions/GetSessionVotings',
+    GetActiveSessionVotings: '/Sessions/GetActiveSessionVotings',
     GetPresentEnvoys: '/Sessions/GetPresentEnvoys',
     ConfirmPresence: '/Sessions/ConfirmPresence',
     CreateSessionVoting: '/Sessions/InsertSessionVoting',
     UpdateSessionVoting: '/Sessions/UpdateSessionVoting',
     SetSessionStatus: '/Sessions/SetSessionStatus',
+    SetSessionVotingStatus: '/Sessions/SetSessionVotingStatus',
     GetSchedule: '/Sessions/GetSchedulePoints',
     AddEditSchedulePoint: '/Sessions/AddEditSchedulePoint',
     DeleteSchedulePoint: '/Sessions/DeleteSchedulePoint',
+    SendVoteOnSessionVoting: 'Sessions/VoteOnSessionVoting',
 };
 
 export const KEYS = {
