@@ -249,7 +249,7 @@ namespace Votereum.Services
 
                 response.Votings.Add(newVoting);
             }
-            var presence = _context.EnvoysAttendance.Include(ea => ea.SessionDate).Where(ea => ea.SessionDate.Date.Equals(DateTime.Now.Date)).ToList();
+            var presence = _context.EnvoysAttendance.Include(ea => ea.SessionDate).Where(ea => ea.SessionDate.Date.Equals(DateTime.Now.Date) && ea.SessionDate.SessionId == SessionId).ToList();
             var presenceCount = presence.Count();
             response.PresentEnvoysNumber = presenceCount;
             return response;
