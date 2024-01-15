@@ -722,10 +722,6 @@ namespace Votereum.Services
             var voting = _context.ParlamentVotings.FirstOrDefault(v => v.Id == VotingId);
             //var voteMethod = GetFunction("vote");
             //var account = GetAccount();
-            if (user == null)
-            {
-                return _errorService.GetErrorResponse<BasicResponse>("Użytkownik nie istnieje", 404);
-            }
             if (voting == null)
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Głosowanie nie istnieje", 404);

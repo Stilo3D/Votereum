@@ -110,7 +110,7 @@ const useData = () => {
     ): Promise<IServerResponse> => {
         try {
             const response = await axiosAuth.post(
-                ENDPOINTS.SendSessionVotingVote,
+                ENDPOINTS.SendVoteOnSessionVoting,
                 {
                     UserId: data.UserId,
                     VotingId: data.VotingId,
