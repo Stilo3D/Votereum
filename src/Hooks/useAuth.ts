@@ -7,6 +7,7 @@ import { IRegister } from '../Models/requests/IRegister';
 import jwtDecode from 'jwt-decode';
 import useUserStore from '../Zustand/useStore';
 import { parseApiErrors } from '../utils/parseAPIErrors';
+import { ChangeState, ValidState } from '../Pages/Reset-Password/formik-states';
 
 const useAuth = () => {
     const navigate = useNavigate();
@@ -61,6 +62,44 @@ const useAuth = () => {
         }
     };
 
+    const ValidPasswordReset = async (
+        data: ValidState
+    ): Promise<IServerResponse> => {
+        try {
+            if (data.IdCardNumber.length >= 3 && data.IdCardNumber[3] !== ' ') {
+                data.IdCardNumber =
+                    data.IdCardNumber.substring(0, 3) +
+                    ' ' +
+                    data.IdCardNumber.substring(3);
+            }
+            const response = await axiosAuth.post(
+                ENDPOINTS.ValidPasswordReset,
+                {
+                    Pesel: data.Pesel,
+                    IdCardNumber: data.IdCardNumber,
+                }
+            );
+            return { succeed: true, data: response.data.value };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
+    const ChangePassword = async (
+        data: ChangeState
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(ENDPOINTS.ChangePassword, {
+                Password: data.Password,
+                RePassword: data.RePassword,
+                UserId: data.UserId,
+            });
+            return { succeed: true, message: response.data.message };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
     const Logout = (onLogin?: boolean) => {
         localStorage.removeItem(LOCALSTORAGE.accessToken);
         localStorage.removeItem(LOCALSTORAGE.expirationToken);
@@ -73,6 +112,8 @@ const useAuth = () => {
     return {
         Login,
         Logout,
+        ValidPasswordReset,
+        ChangePassword,
         Register,
     };
 };

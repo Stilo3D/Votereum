@@ -27,5 +27,6 @@ namespace Votereum.Services.Interfaces
         BasicResponse DeleteSchedulePoint(int PointId, int UserId);
         Task<BasicResponse> Vote(int UserId, int VotingId, int OptionNumber);
         Task AddAttedance(int SessionId, int amountEnvoys);
+        Task<BasicResponse> AddDates(string[] Dates, int SessionId, int? UserId);
     }
 }

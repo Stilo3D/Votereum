@@ -12,6 +12,8 @@
         public const string SetUserRole = "SetUserRole";
         public const string Login = "Login";
         public const string Register = "Register";
+        public const string ValidPasswordReset = "ValidPasswordReset";
+        public const string ChangePassword = "ChangePassword";
 
         ///VotingsController
         public const string GetVotingProcedure = "GetVotingProcedure";
@@ -47,5 +49,6 @@
         public const string AddEditSchedulePoint = "AddEditSchedulePoint";
         public const string DeleteSchedulePoint = "DeleteSchedulePoint";
         public const string VoteOnSessionVoting = "VoteOnSessionVoting";
+        public const string AddSessionDates = "AddSessionDates";
     }
 }

@@ -79,6 +79,44 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response.user);
         }
 
+        [HttpPost(EndpointsNames.ValidPasswordReset)]
+        public ActionResult<BasicResponse> ValidPasswordReset(ValidResetPasswordReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                response = _userService.ValidPasswordReset(req.Pesel, req.IdCardNumber);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.ChangePassword)]
+        public ActionResult<BasicResponse> ChangePassword(ResetPasswordReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                response = _userService.ChangePassword(req.Password, req.RePassword, req.UserId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
         [HttpGet(EndpointsNames.GetUsers)]
         [Authorize(Roles = RoleAccessRights.Admin)]
         public async Task<ActionResult<UsersResponse>> GetUsers()

@@ -156,6 +156,11 @@ const NotStartedDashboard = (session: ISessionData) => {
                                 link={PATHS.AddParliamentVoting + session.id}
                                 className="btn"
                             />
+                            <Button
+                                text="Dodaj daty posiedzenia"
+                                link={PATHS.AddSessionDates + session.id}
+                                className="btn"
+                            />
                         </div>
                     </div>
                     <div className="full-notstarted-dashboard">

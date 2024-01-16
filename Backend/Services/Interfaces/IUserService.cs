@@ -18,6 +18,7 @@ using Votereum.Services;
 using Votereum.Models.Dtos;
 using Votereum.Models.Responses.Data;
 using Votereum.Models.Responses.Users;
+using System.Collections.Specialized;
 
 namespace Votereum.Services.Interfaces
 {
@@ -31,6 +32,8 @@ namespace Votereum.Services.Interfaces
         Task<RolesResponse> GetRoles();
         Task<AuthResponse> Login(UserLogin user);
         Task<UserResponse> Register(User user);
+        BasicResponse ValidPasswordReset(string Pesel, string IdCardNumber);
+        BasicResponse ChangePassword(string Password, string RePassword, int UserId);
         BasicResponse SetUserRole(int userId, int roleId);
     }
 }
