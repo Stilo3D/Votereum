@@ -1,6 +1,5 @@
-/* eslint-disable no-unused-vars */
 import { ErrorMessage, Field, Form, Formik } from 'formik';
-import React, { useEffect } from 'react';
+import React, { useState } from 'react';
 import './Reset-Password.css';
 import Button from '../../Components/Button/Button';
 import { useNavigate } from 'react-router-dom';
@@ -14,20 +13,17 @@ import {
 } from './formik-states';
 import useAuth from '../../Hooks/useAuth';
 import { PATHS } from '../../utils/consts';
-import { set } from 'date-fns';
 
 const ResetPassword: React.FC = () => {
-    // eslint-disable-next-line no-unused-vars
-    const [errorMessage, setErrorMessage] = React.useState('');
-    // eslint-disable-next-line no-unused-vars
-    const [isValid, setIsValid] = React.useState(false);
-    const [userId, setUserId] = React.useState('');
-    const { ValidReset, ChangePassword } = useAuth();
+    const [errorMessage, setErrorMessage] = useState('');
+    const [isValid, setIsValid] = useState(false);
+    const [userId, setUserId] = useState('');
+    const { ValidPasswordReset, ChangePassword } = useAuth();
     const navigate = useNavigate();
 
     const handleValidSubmit = async (values: ValidState) => {
         setErrorMessage('');
-        const response = await ValidReset(values);
+        const response = await ValidPasswordReset(values);
         if (response.succeed) {
             setIsValid(true);
             setUserId(response.data as string);

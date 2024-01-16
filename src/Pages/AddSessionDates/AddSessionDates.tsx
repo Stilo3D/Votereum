@@ -10,7 +10,7 @@ import DeleteSessionDate from '../../Components/DeleteSessionDate/DeleteSessionD
 
 const AddSessionDates = () => {
     const navigate = useNavigate();
-    const { addDates } = usePutData();
+    const { addDatesToSession } = usePutData();
     const [dates, setDates] = useState<string[]>([]);
     const [openDialog, setOpenDialog] = useState(false);
     const showSnackbar = useSnackbar();
@@ -36,7 +36,10 @@ const AddSessionDates = () => {
 
     const handleSubmit = async () => {
         if (params.sessionId != null && params.sessionId != undefined) {
-            const response = await addDates(dates, parseInt(params.sessionId));
+            const response = await addDatesToSession(
+                dates,
+                parseInt(params.sessionId)
+            );
             if (response.succeed) {
                 showSnackbar(response.message, 'success');
                 navigate(-1);

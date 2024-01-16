@@ -3,6 +3,6 @@
     public class ValidResetPasswordReq
     {
         public string Pesel { get; set; }
-        public string IDCardNr { get; set; }
+        public string IdCardNumber { get; set; }
     }
 }

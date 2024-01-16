@@ -311,10 +311,10 @@ namespace Votereum.Services
             return result;
         }
 
-        public BasicResponse ValidReset(string Pesel, string IdCard)
+        public BasicResponse ValidPasswordReset(string Pesel, string IdCardNumber)
         {
             BasicResponse response = new BasicResponse();
-            var user = _context.Users.FirstOrDefault(u => u.IDCardNumber.Equals(IdCard) && u.Pesel.Equals(Pesel));
+            var user = _context.Users.FirstOrDefault(u => u.IDCardNumber.Equals(IdCardNumber) && u.Pesel.Equals(Pesel));
             if(user == null)
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znalezion takiego użytkownika", 404);

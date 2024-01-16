@@ -62,18 +62,23 @@ const useAuth = () => {
         }
     };
 
-    const ValidReset = async (data: ValidState): Promise<IServerResponse> => {
+    const ValidPasswordReset = async (
+        data: ValidState
+    ): Promise<IServerResponse> => {
         try {
-            if (data.IDCardNumber.length >= 3 && data.IDCardNumber[3] !== ' ') {
-                data.IDCardNumber =
-                    data.IDCardNumber.substring(0, 3) +
+            if (data.IdCardNumber.length >= 3 && data.IdCardNumber[3] !== ' ') {
+                data.IdCardNumber =
+                    data.IdCardNumber.substring(0, 3) +
                     ' ' +
-                    data.IDCardNumber.substring(3);
+                    data.IdCardNumber.substring(3);
             }
-            const response = await axiosAuth.post(ENDPOINTS.ValidReset, {
-                Pesel: data.Pesel,
-                IDCardNr: data.IDCardNumber,
-            });
+            const response = await axiosAuth.post(
+                ENDPOINTS.ValidPasswordReset,
+                {
+                    Pesel: data.Pesel,
+                    IdCardNumber: data.IdCardNumber,
+                }
+            );
             return { succeed: true, data: response.data.value };
         } catch (error) {
             return parseApiErrors(error);
@@ -89,7 +94,6 @@ const useAuth = () => {
                 RePassword: data.RePassword,
                 UserId: data.UserId,
             });
-            navigate(PATHS.Login);
             return { succeed: true, message: response.data.message };
         } catch (error) {
             return parseApiErrors(error);
@@ -108,7 +112,7 @@ const useAuth = () => {
     return {
         Login,
         Logout,
-        ValidReset,
+        ValidPasswordReset,
         ChangePassword,
         Register,
     };

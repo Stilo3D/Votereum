@@ -1,7 +1,7 @@
 import * as Yup from 'yup';
 export interface ValidState {
     Pesel: string;
-    IDCardNumber: string;
+    IdCardNumber: string;
 }
 
 export interface ChangeState {
@@ -18,7 +18,7 @@ const validationSchemaChange = Yup.object().shape({});
 
 const initialValuesValid: ValidState = {
     Pesel: '',
-    IDCardNumber: '',
+    IdCardNumber: '',
 };
 
 const initialValuesChange: ChangeState = {

@@ -810,6 +810,7 @@ namespace Votereum.Services
                         _context.SessionDates.Add(new SessionDates { Date = newDate, SessionId = SessionId, IsActive = false });
                         validDate++;
                     }
+                    else break;
                 }
                 _context.SaveChanges();
                 if (Dates.Length == validDate)

@@ -115,7 +115,7 @@ const usePutData = () => {
         }
     };
 
-    const addDates = async (
+    const addDatesToSession = async (
         data: string[],
         sessionId: number
     ): Promise<IServerResponse> => {
@@ -154,7 +154,7 @@ const usePutData = () => {
         createVotingProcedure,
         updateVotingProcedure,
         addCandidates,
-        addDates,
+        addDatesToSession,
         createParliamentVoting,
         updateVotingProcedureAsManager,
         updateParliamentVoting,

@@ -79,13 +79,13 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response.user);
         }
 
-        [HttpPost(EndpointsNames.ValidReset)]
-        public ActionResult<BasicResponse> ValidReset(ValidResetPasswordReq req)
+        [HttpPost(EndpointsNames.ValidPasswordReset)]
+        public ActionResult<BasicResponse> ValidPasswordReset(ValidResetPasswordReq req)
         {
             BasicResponse response;
             try
             {
-                response = _userService.ValidReset(req.Pesel, req.IDCardNr);
+                response = _userService.ValidPasswordReset(req.Pesel, req.IdCardNumber);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

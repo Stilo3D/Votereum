@@ -42,7 +42,7 @@ export const ENDPOINTS = {
     //User
     Login: '/Users/Login',
     Register: '/Users/Register',
-    ValidReset: '/Users/ValidReset',
+    ValidPasswordReset: '/Users/ValidPasswordReset',
     ChangePassword: '/Users/ChangePassword',
     GetUser: '/Users/GetUser',
     GetUsers: '/Users/GetUsers',

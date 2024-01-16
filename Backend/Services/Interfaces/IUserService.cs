@@ -32,7 +32,7 @@ namespace Votereum.Services.Interfaces
         Task<RolesResponse> GetRoles();
         Task<AuthResponse> Login(UserLogin user);
         Task<UserResponse> Register(User user);
-        BasicResponse ValidReset(string Pesel, string IdCard);
+        BasicResponse ValidPasswordReset(string Pesel, string IdCardNumber);
         BasicResponse ChangePassword(string Password, string RePassword, int UserId);
         BasicResponse SetUserRole(int userId, int roleId);
     }
