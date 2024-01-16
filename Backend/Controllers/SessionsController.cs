@@ -352,7 +352,7 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpPost(EndpointsNames.SessionVotingVote)]
+        [HttpPost(EndpointsNames.VoteOnSessionVoting)]
         [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
         public async Task<ActionResult<BasicResponse>> Vote([FromBody] SessionVotingVoteReq req)
         {
