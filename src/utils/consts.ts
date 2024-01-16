@@ -81,7 +81,7 @@ export const ENDPOINTS = {
     GetSchedule: '/Sessions/GetSchedulePoints',
     AddEditSchedulePoint: '/Sessions/AddEditSchedulePoint',
     DeleteSchedulePoint: '/Sessions/DeleteSchedulePoint',
-    SendSessionVotingVote: 'Sessions/SessionVotingVote',
+    SendVoteOnSessionVoting: 'Sessions/VoteOnSessionVoting',
     AddSessionDates: '/Sessions/AddSessionDates',
 };
 

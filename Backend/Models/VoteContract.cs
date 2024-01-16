@@ -10,8 +10,8 @@ namespace Votereum.Models
     {
         public static Contract GetContract(IConfiguration _configuration)
         {
-            //var abi = _configuration["Contract:abi"];
-            var abi = @"[
+			//var abi = _configuration["Contract:abi"];
+			var abi = @"[
 	{
 		""inputs"": [
 			{
@@ -81,6 +81,11 @@ namespace Votereum.Models
 			{
 				""internalType"": ""uint256"",
 				""name"": ""idOfCandidate"",
+				""type"": ""uint256""
+			},
+			{
+				""internalType"": ""uint256"",
+				""name"": ""voterId"",
 				""type"": ""uint256""
 			}
 		],

@@ -349,23 +349,16 @@ namespace Votereum.Services
             var voting = _context.Votings.FirstOrDefault(v => v.Id == VotingId);
             var voteMethod = GetFunction("vote");
             var account = GetAccount();
-            if (user == null)
-            {
-                return _errorService.GetErrorResponse<BasicResponse>("Użytkownik nie istnieje", 404);
-            }
-            if (voting == null)
-            {
-                return _errorService.GetErrorResponse<BasicResponse>("Głosowanie nie istnieje", 404);
-            }
+            if (user == null || voting == null)
+                return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas głosowania", 404);
+
             if (user.RoleId != 3 && (voting.TypeId == 2 || voting.TypeId == 3))
-            {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie masz uprawnień do oddania głosu w tym głosowaniu", 400);
-            }
+
             if (_context.VoteUsers.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id))
-            {
                 return _errorService.GetErrorResponse<BasicResponse>("Głos został już oddany", 400);
-            }
-            var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { CandidateNumber });
+
+            var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { CandidateNumber, UserId });
             if (transaction.Status.Value == new HexBigInteger(1))
             {
                 response.Message = "Zagłosowano pomyślnie";
@@ -373,9 +366,8 @@ namespace Votereum.Services
                 _context.SaveChangesAsync();
             }
             else
-            {
                 return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas głosowania", 400);
-            }
+
             return response;
         }
 
