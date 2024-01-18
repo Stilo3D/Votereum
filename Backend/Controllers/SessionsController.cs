@@ -114,6 +114,26 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
+        [HttpGet(EndpointsNames.GetSessionDates)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<SessionDatesResponse> GetSessionDates(int SessionId)
+        {
+            SessionDatesResponse response;
+            try
+            {
+                response = _sessionService.GetSessionDates(SessionId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
         [HttpGet(EndpointsNames.GetActiveSessionVotings)]
         [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
         public ActionResult<ActiveSessionVotingsResponse> GetActiveSessionVotings(int SessionId)
@@ -284,13 +304,13 @@ namespace Votereum.Controllers
 
         [HttpGet(EndpointsNames.GetSchedulePoints)]
         [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
-        public ActionResult<ScheduleResponse> GetSchedulePoints(int SessionId)
+        public ActionResult<ScheduleResponse> GetSchedulePoints(int SessionDateId)
         {
             ScheduleResponse response;
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = _sessionService.GetSchedulePoints(userId, SessionId);
+                response = _sessionService.GetSchedulePoints(userId, SessionDateId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -313,7 +333,7 @@ namespace Votereum.Controllers
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
                 if (req.Id == 0)
                 {
-                    response = _sessionService.AddSchedulePoint(req.SessionId, req.Order, req.Content, userId);
+                    response = _sessionService.AddSchedulePoint(req.SessionDateId, req.Order, req.Content, userId);
                 }
                 else
                 {

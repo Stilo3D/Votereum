@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.ApplicationInsights.DataContracts;
+using Microsoft.AspNetCore.Http;
 using Microsoft.DotNet.Scaffolding.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -192,6 +193,33 @@ namespace Votereum.Services
                 });
             }
             return response;
+        }
+
+        public SessionDatesResponse GetSessionDates(int SessionId)
+        {
+            SessionDatesResponse response = new SessionDatesResponse();
+            try
+            {
+                var dates = _context.SessionDates.Where(sd => sd.SessionId == SessionId && sd.Date >= DateTime.Now.Date).ToList();
+                if (dates == null)
+                {
+                    return _errorService.GetErrorResponse<SessionDatesResponse>("Brak dat w przód dla posiedzenia", 404);
+                }
+                foreach (var date in dates)
+                {
+                    response.SessionDates.Add(new SessionDate
+                    {
+                        Id = date.Id,
+                        Date =  date.Date.ToShortDateString(),
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return response;
+
         }
 
         public ActiveSessionVotingsResponse GetActiveSessionVotings(int UserId, int SessionId)
@@ -510,7 +538,7 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Użytkownik nie istnieje", 404);
             }
-            int newStatusId = status != null ? status.Id : ++session.StatusId;
+            int newStatusId = status != null ? status.Id : session.StatusId == 4 ? 1 : ++session.StatusId;
             var newStatus = _context.SessionStatuses.FirstOrDefault(ss => ss.Id == newStatusId);
             if (newStatus == null)
             {
@@ -564,15 +592,15 @@ namespace Votereum.Services
             return response;
         }
 
-        public ScheduleResponse GetSchedulePoints(int UserId, int SessionId)
+        public ScheduleResponse GetSchedulePoints(int UserId, int SessionDateId)
         {
             ScheduleResponse response = new ScheduleResponse();
             try
             {
-                var schedule = _context.SchedulePoints.Where(s => s.SessionId == SessionId).OrderBy(s => s.Order).ToList();
+                var schedule = _context.SchedulePoints.Include(s => s.SessionDate).Where(s => s.SessionDateId == SessionDateId).OrderBy(s => s.Order).ToList();
                 if (!schedule.Any())
                 {
-                    return _errorService.GetErrorResponse<ScheduleResponse>("Nie znaleziono punktów harmogramu", 404);
+                    return _errorService.GetErrorResponse<ScheduleResponse>("Nie znaleziono punktów harmonogramu dla dnia i posiedzenia", 404);
                 }
                 response.SchedulePoints = schedule;
                 return response;
@@ -583,28 +611,27 @@ namespace Votereum.Services
             }
         }
 
-        public BasicResponse AddSchedulePoint(int SessionId, int Order, string Content, int UserId)
+        public BasicResponse AddSchedulePoint(int SessionDateId, int Order, string Content, int UserId)
         {
             BasicResponse response = new BasicResponse();
             try
             {
-                var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
-                if (session != null)
+                var sessionDate = _context.SessionDates.Include(s => s.Session).FirstOrDefault(sd => sd.Id == SessionDateId);
+                if (sessionDate != null)
                 {
-                    if (session.ManagerId == UserId)
+                    if (sessionDate.Session.ManagerId == UserId)
                     {
-                        if (_context.SchedulePoints.Any(pv => pv.SessionId == SessionId && pv.Order == Order))
+                        if (_context.SchedulePoints.Any(pv => pv.SessionDateId == SessionDateId && pv.Order == Order))
                         {
-                            var points = _context.SchedulePoints.Where(pv => pv.SessionId == SessionId & pv.Order >= Order).ToList();
+                            var points = _context.SchedulePoints.Where(pv => pv.SessionDateId == SessionDateId & pv.Order >= Order).ToList();
                             foreach (var point in points)
                             {
                                 point.Order++;
                             }
                         }
-
                         _context.SchedulePoints.Add(new SchedulePoint
                         {
-                            SessionId = SessionId,
+                            SessionDateId = SessionDateId,
                             Order = Order,
                             Content = Content,
                         });
@@ -619,7 +646,7 @@ namespace Votereum.Services
                 }
                 else
                 {
-                    return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
+                    return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono tego dnia posiedzenia", 404);
                 }
             }
             catch (Exception ex)
@@ -633,18 +660,18 @@ namespace Votereum.Services
             BasicResponse response = new BasicResponse();
             try
             {
-                var point = _context.SchedulePoints.Include(p => p.Session).FirstOrDefault(s => s.Id == Id);
+                var point = _context.SchedulePoints.Include(p => p.SessionDate).ThenInclude(sd => sd.Session).FirstOrDefault(s => s.Id == Id);
                 if (point != null)
                 {
-                    if (point.Session.ManagerId == UserId)
+                    if (point.SessionDate.Session.ManagerId == UserId)
                     {
-                        var conflictingPoint = _context.SchedulePoints.FirstOrDefault(pv => pv.SessionId == point.SessionId && pv.Order == Order && pv.Id != Id);
+                        var conflictingPoint = _context.SchedulePoints.FirstOrDefault(pv => pv.SessionDateId == point.SessionDateId && pv.Order == Order && pv.Id != Id);
 
                         if (conflictingPoint != null)
                         {
                             if (point.Order < Order)
                             {
-                                var pointsToMove = _context.SchedulePoints.Where(pv => pv.SessionId == point.SessionId && pv.Order > point.Order && pv.Order <= Order).ToList();
+                                var pointsToMove = _context.SchedulePoints.Where(pv => pv.SessionDateId == point.SessionDateId && pv.Order > point.Order && pv.Order <= Order).ToList();
                                 foreach (var p in pointsToMove)
                                 {
                                     p.Order--;
@@ -652,7 +679,7 @@ namespace Votereum.Services
                             }
                             else if (point.Order > Order)
                             {
-                                var pointsToMove = _context.SchedulePoints.Where(pv => pv.SessionId == point.SessionId && pv.Order < point.Order && pv.Order >= Order).ToList();
+                                var pointsToMove = _context.SchedulePoints.Where(pv => pv.SessionDateId == point.SessionDateId && pv.Order < point.Order && pv.Order >= Order).ToList();
                                 foreach (var p in pointsToMove)
                                 {
                                     p.Order++;
@@ -686,12 +713,12 @@ namespace Votereum.Services
             BasicResponse response = new BasicResponse();
             try
             {
-                var point = _context.SchedulePoints.Include(p => p.Session).FirstOrDefault(s => s.Id == PointId);
+                var point = _context.SchedulePoints.Include(p => p.SessionDate).ThenInclude(s => s.Session).FirstOrDefault(s => s.Id == PointId);
                 if (point == null)
                 {
                     return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono punktu harmonogramu", 404);
                 }
-                if (point.Session.ManagerId == UserId)
+                if (point.SessionDate.Session.ManagerId == UserId)
                 {
                     int removedOrder = point.Order;
                     _context.SchedulePoints.Remove(point);
@@ -793,7 +820,7 @@ namespace Votereum.Services
                 {
                     return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
                 }
-                if(session.ManagerId != UserId)
+                if (session.ManagerId != UserId)
                 {
                     return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnien do tego posiedzenia", 403);
                 }

@@ -212,25 +212,26 @@ using (var scope = app.Services.CreateScope())
                 new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", DateTime=new DateTime(2023,12,11,15,0,0), StatusId=0, ManagerId=3},
                 new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", DateTime=new DateTime(2024,1,15,15,0,0), StatusId=0, ManagerId=3},
             };
+            dbContext.Sessions.AddRange(sessions);
+            dbContext.SaveChanges();
             List<SessionDates> dates = new List<SessionDates>
             {
                 new SessionDates{ Date=DateTime.Now.Date, SessionId=1, IsActive=true},
                 new SessionDates{ Date=DateTime.Now.Date.AddDays(1), SessionId=1, IsActive=false},
             };
+            dbContext.SessionDates.AddRange(dates);
+            dbContext.SaveChanges();
             List<SchedulePoint> schedulePoints = new List<SchedulePoint>
             {
-                new SchedulePoint {Content = "12:00 - 12:15 Głosowania", Order=1, SessionId=1},
-                new SchedulePoint {Content = "12:15 - 14:00 Wypowiedzi", Order=2, SessionId=1},
-                new SchedulePoint {Content = "14:00 - 16:00 Przerwa", Order=3, SessionId=1},
-                new SchedulePoint {Content = "16:00 - 16:10 Głosowania", Order=4, SessionId=1},
+                new SchedulePoint {Content = "12:00 - 12:15 Głosowania", Order=1, SessionDateId=1},
+                new SchedulePoint {Content = "12:15 - 14:00 Wypowiedzi", Order=2, SessionDateId=1},
+                new SchedulePoint {Content = "14:00 - 16:00 Przerwa", Order=3, SessionDateId=1},
+                new SchedulePoint {Content = "16:00 - 16:10 Głosowania", Order=4, SessionDateId=1},
             };
             int count = dbContext.Users.Where(e => e.IsEnvoy == true & (e.RoleId == 2 || e.RoleId == 3)).Count();
             dbContext.Users.AddRange(Generator.GenerateEnvoys(460 - count));
-            dbContext.Sessions.AddRange(sessions);
-            dbContext.SaveChanges();
             dbContext.Votings.AddRange(votes);
             dbContext.ParlamentVotings.AddRange(ParVotings);
-            dbContext.SessionDates.AddRange(dates);
             dbContext.SchedulePoints.AddRange(schedulePoints);
             dbContext.SaveChanges();
         }

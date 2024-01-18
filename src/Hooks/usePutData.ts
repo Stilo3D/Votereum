@@ -139,7 +139,7 @@ const usePutData = () => {
                 ENDPOINTS.AddEditSchedulePoint,
                 {
                     Id: data.Id,
-                    SessionId: data.Session,
+                    SessionDateId: data.SessionDateId,
                     Order: data.Order,
                     Content: data.Content,
                 }

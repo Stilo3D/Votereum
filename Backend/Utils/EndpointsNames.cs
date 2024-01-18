@@ -37,6 +37,7 @@
         public const string GetSession = "GetSession";
         public const string GetCurrentSession = "GetCurrentSession";
         public const string GetSessionVotings = "GetSessionVotings";
+        public const string GetSessionDates = "GetSessionDates";
         public const string GetActiveSessionVotings = "GetActiveSessionVotings";
         public const string GetSessionVoting = "GetSessionVoting";
         public const string GetPresentEnvoys = "GetPresentEnvoys";
