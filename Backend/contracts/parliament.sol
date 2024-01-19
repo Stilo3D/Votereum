@@ -7,7 +7,8 @@ contract SessionData {
         NotInitiated,
         Active,
         Suspended,
-        Closed
+        Closed,
+        Undefined
     }
 
     struct EnvoyData {
@@ -34,6 +35,7 @@ contract SessionData {
         uint256 id;
         Statuses status;
         uint256 totalVotesNumber;
+        uint256 optionsToChoose;
         ListOption[] results;
     }
 
@@ -57,13 +59,137 @@ contract SessionData {
         _;
     }
 
-    function addSession(uint256 sessionId) external requireOwner {
-         sessions.push();
-        Session storage newSession = sessions[sessions.length-1];
-        newSession.id = sessionId;
-        newSession.status = Statuses.NotInitiated;  
+    function checkSessionExists(uint256 sessionId)
+        internal
+        view
+        returns (bool)
+    {
+        for (uint256 i = 0; i < sessions.length; i++)
+            if (sessions[i].id == sessionId) return true;
+        return false;
     }
-    
+
+    function findSessionIndex(uint256 sessionId)
+        internal
+        view
+        returns (uint256)
+    {
+        for (uint256 i = 0; i < sessions.length; i++)
+            if (sessions[i].id == sessionId) return i;
+        return 0;
+    }
+
+    function checkSequentialVotingExists(uint256 sessionId, uint256 votingId)
+        internal
+        view
+        returns (bool)
+    {
+        require(
+            checkSessionExists(sessionId),
+            "Session with provided ID doesnt exist!"
+        );
+        uint256 indexOfSession = findSessionIndex(sessionId);
+
+        for (
+            uint256 i = 0;
+            i < sessions[indexOfSession].sequentialVotings.length;
+            i++
+        )
+            if (sessions[indexOfSession].sequentialVotings[i].id == votingId)
+                return true;
+        return false;
+    }
+
+    function findSequentialVotingIndex(uint256 sessionId, uint256 votingId)
+        internal
+        view
+        returns (uint256)
+    {
+        require(
+            checkSequentialVotingExists(sessionId, votingId),
+            "Voting with provided ID doesnt exist in the session!"
+        );
+
+        uint256 indexOfSession = findSessionIndex(sessionId);
+        for (
+            uint256 i = 0;
+            i < sessions[indexOfSession].sequentialVotings.length;
+            i++
+        )
+            if (sessions[indexOfSession].sequentialVotings[i].id == votingId)
+                return i;
+        return 0;
+    }
+
+    function addSession(uint256 sessionId) external requireOwner {
+        sessions.push();
+        Session storage newSession = sessions[sessions.length - 1];
+        newSession.id = sessionId;
+        newSession.status = Statuses.NotInitiated;
+    }
+
+    function getSessionStatus(uint256 sessionId)
+        external
+        view
+        requireOwner
+        returns (string memory)
+    {
+        require(
+            checkSessionExists(sessionId),
+            "Session with provided ID doesnt exist!"
+        );
+        uint256 index = findSessionIndex(sessionId);
+        if (sessions[index].status == Statuses.Active) return "Active";
+        else if (sessions[index].status == Statuses.Closed) return "Closed";
+        else if (sessions[index].status == Statuses.NotInitiated)
+            return "NotInitiated";
+        else if (sessions[index].status == Statuses.Suspended)
+            return "Suspended";
+        return "Undefined";
+    }
+
+    function addSequentialVoting(uint256 sessionId, uint256 votingId)
+        external
+        requireOwner
+    {
+        require(
+            checkSessionExists(sessionId) &&
+                !checkSequentialVotingExists(sessionId, votingId),
+            "Session with provided ID doesnt exist or there is already voting with provided ID created!"
+        );
+
+        uint256 index = findSessionIndex(sessionId);
+
+        sessions[index].sequentialVotings.push();
+        uint256 votingIndex = sessions[index].sequentialVotings.length - 1;
+        SequentialVoting storage voting = sessions[index].sequentialVotings[
+            votingIndex
+        ];
+        voting.id = votingId;
+        voting.status = Statuses.NotInitiated;
+    }
+
+    // function getSequentialVotingStatus(uint256 sessionId, uint256 votingId) //TO FINISH
+    //     external
+    //     view
+    //     requireOwner
+    // {
+    //     require(
+    //         checkSessionExists(sessionId),
+    //         "Session with provided ID doesnt exist!"
+    //     );
+
+    //     uint256 index = findSessionIndex(sessionId);
+
+    //     sessions[index].sequentialVotings.push();
+    //     uint256 votingIndex = sessions[index].sequentialVotings.length - 1;
+    //     SequentialVoting storage voting = sessions[index].sequentialVotings[
+    //         votingIndex
+    //     ];
+    //     voting.id = votingId;
+    //     voting.status = Statuses.NotInitiated;
+    // }
+
     // modifier requireVotingWithStatus(string memory status) {
     //     if (votings.length == 0)
     //         //if there is no votings created
@@ -76,7 +202,6 @@ contract SessionData {
     //         );
     //     _;
     // }
-
 
     // function addCandidates(string[] memory candidatesList)
     //     external
