@@ -135,3 +135,5 @@ contract PresidentialVoting {
 }
 
  }
+
+ //Address of newest contract - 0x9aE114efDaBFD2793AeEfb9a60AC2a12eBc69ECB
