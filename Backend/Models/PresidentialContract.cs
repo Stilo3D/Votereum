@@ -6,7 +6,7 @@ using Votereum.Data;
 
 namespace Votereum.Models
 {
-    public class VoteContract
+    public class PresidentialContract
     {
         public static Contract GetContract(IConfiguration _configuration)
         {
@@ -154,7 +154,7 @@ namespace Votereum.Models
             string net = _configuration["Contract:apiAddress"] + _configuration["Contract:apiKey"];
             var account = new Account(privatek);
             var web3 = new Web3(account, net);
-            var contract = web3.Eth.GetContract(abi, _configuration["Contract:contractAddress"]);
+            var contract = web3.Eth.GetContract(abi, _configuration["Contract:presidentialContractAddress"]);
             return contract;
         }
     }
