@@ -3,8 +3,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Votereum.Models
 {
-    [Table("ParliamentVotings")]
-    public class ParliamentVoting : VotingAbstract
+    [Table("SessionVotingss")]
+    public class SessionVotings : VotingAbstract
     {
         [Column(Order = 1)]
         public new int Id { get; set; }

@@ -4,7 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Votereum.Models.Requests
 {
-    public class ParliamentVotingInsertReq
+    public class SessionVotingsInsertReq
     {
         public int SessionId { get; set; }
         public int Order { get; set; }

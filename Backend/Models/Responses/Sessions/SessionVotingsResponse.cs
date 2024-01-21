@@ -4,6 +4,6 @@ namespace Votereum.Models.Responses
 {
     public class SessionVotingsResponse:BasicResponse
     {
-        public List<ParliamentVotingData> votings { get; set; }
+        public List<SessionVotingsData> votings { get; set; }
     }
 }

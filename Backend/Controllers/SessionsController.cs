@@ -220,7 +220,7 @@ namespace Votereum.Controllers
 
         [HttpPost(EndpointsNames.InsertSessionVoting)]
         [Authorize(Roles = RoleAccessRights.Manager)]
-        public async Task<ActionResult<BasicResponse>> InsertSessionVoting([FromBody] ParliamentVotingInsertReq req)
+        public async Task<ActionResult<BasicResponse>> InsertSessionVoting([FromBody] SessionVotingsInsertReq req)
         {
             BasicResponse response;
             try
