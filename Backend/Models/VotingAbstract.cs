@@ -31,18 +31,5 @@ namespace Votereum.Models
         public DateTime? EndDate { get; set; }
         public VotingTypes? Type { get; set; }
 
-        //public int CheckStatus()    //dopóki nie ma serwisu automatycznego sprawdzania, mamy tą funkcję
-        //{
-        //    if (StartDate > DateTime.Now)//status nierozpoczęte
-        //    {
-        //        return 0;
-        //    }
-        //    else if (EndDate < DateTime.Now)//status zakonczone
-        //    {
-        //        return 2;
-        //    }
-        //    else return 1; //active??
-        //}
-
     }
 }

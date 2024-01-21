@@ -75,7 +75,6 @@ const NotActiveDashboard = (session: ISessionData) => {
     };
 
     const handleOpenDialog = () => {
-        console.log(idUpdate);
         setOpenDialog(true);
     };
 

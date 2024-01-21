@@ -10,6 +10,7 @@ namespace Votereum.Models
         public DateTime? StartDate { get; set; }
         [Required]
         public int ManagerId { get; set; }
+        public User Manager { get; set; }
         public VotingStatuses? Status { get; set; }
     
         /*

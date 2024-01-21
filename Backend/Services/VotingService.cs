@@ -62,8 +62,6 @@ namespace Votereum.Services
             return response;
         }
 
-
-
         public async Task<VotingsResponse> GetUserVotings(int UserId)
         {
             VotingsResponse response = new VotingsResponse();
@@ -126,6 +124,7 @@ namespace Votereum.Services
             //}
             return response;
         }
+
         public async Task<VotingResponse> GetActiveVotingProcedure(int UserId)
         {
             VotingResponse response = new VotingResponse();
@@ -181,6 +180,7 @@ namespace Votereum.Services
 
             return response;
         }
+
         public async Task<VotingResults> GetVotingResults(int UserId, int VotingId)
         {
             VotingResults response = new VotingResults();
@@ -265,6 +265,7 @@ namespace Votereum.Services
             var account = new Account(_configuration["Contract:privateKey"]);
             return account;
         }
+
         public bool IncrementVotingStatus(int votingId)
         {
             var voting = _context.Votings.FirstOrDefault(v => v.Id == votingId);
@@ -274,6 +275,7 @@ namespace Votereum.Services
             _context.SaveChanges();
             return true;
         }
+
         public async Task<BasicResponse> InsertVoting(string Name, string Description, int TypeId, int ManagerId)
         {
             BasicResponse response = new BasicResponse();
@@ -300,6 +302,7 @@ namespace Votereum.Services
             return response;
 
         }
+
         public BasicResponse UpdateVoting(int UserId, int UpdateVotingId, string Name, string Description, int ManagerId)
         {
             BasicResponse response = new BasicResponse();
@@ -310,15 +313,20 @@ namespace Votereum.Services
             var user = _context.Users.Include(u => u.Role).FirstOrDefault(u => u.Id == UserId);
             if (user.Role.Id != 1)
                 return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie posiadasz uprawnień do tego głosowania", 403);
+            if (voting.StatusId != 3)
+            {
+                voting.Name = Name;
+                voting.Description = Description;
+                voting.ManagerId = ManagerId;
+                _context.SaveChanges();
+                response.Message = "Głosowanie zapisane pomyślnie!";
+            }
+            else return _errorService.GetErrorResponse<BasicResponse>("Nie można edytować zamkniętych głosowań", 400);
 
-            voting.Name = Name;
-            voting.Description = Description;
-            voting.ManagerId = ManagerId;
-            _context.SaveChanges();
-            response.Message = "Głosowanie zapisane pomyślnie!";
 
             return response;
         }
+
         public BasicResponse UpdateVotingAsManager(int UserId, int VotingId, string Name, string Description, DateTime StartDate, DateTime EndDate)
         {
             BasicResponse response = new BasicResponse();
@@ -332,12 +340,17 @@ namespace Votereum.Services
             if (user.Id != voting.ManagerId)
                 return _errorService.GetErrorResponse<VotingProcedureResponse>("Nie posiadasz uprawnień do tego głosowania", 403);
 
-            voting.Name = Name;
-            voting.Description = Description;
-            voting.StartDate = StartDate;
-            voting.EndDate = EndDate;
-            _context.SaveChanges();
-            response.Message = "Głosowanie zapisane pomyślnie!";
+            if (voting.StatusId != 3)
+            {
+                voting.Name = Name;
+                voting.Description = Description;
+                voting.StartDate = StartDate;
+                voting.EndDate = EndDate;
+                _context.SaveChanges();
+                response.Message = "Głosowanie zapisane pomyślnie!";
+            }
+            else return _errorService.GetErrorResponse<BasicResponse>("Nie można edytować zamkniętych głosowań", 400);
+
 
             return response;
         }
@@ -419,6 +432,7 @@ namespace Votereum.Services
 
             return response;
         }
+
         public async Task<BasicResponse> CloseVoting(int UserId, int VotingId)
         {
             BasicResponse response = new BasicResponse();

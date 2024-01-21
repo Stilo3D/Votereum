@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NBitcoin.Secp256k1;
 using Nethereum.Hex.HexTypes;
 using Org.BouncyCastle.Asn1.X509;
+using System.Globalization;
 using System.Linq;
 using Votereum.Data;
 using Votereum.Models;
@@ -86,7 +87,6 @@ namespace Votereum.Services
             };
             return response;
         }
-
 
         public async Task<SessionsResponse> GetSessions()
         {
@@ -172,16 +172,16 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<SessionVotingsResponse>("Status jest nieprawidłowy", 404);
             }
-            var votings = _context.ParlamentVotings.Where(v => v.SessionId == SessionId).ToList().OrderBy(v => v.Order);
+            var votings = _context.SessionVotings.Where(v => v.SessionId == SessionId).ToList().OrderBy(v => v.Order);
             if (votings == null)
             {
                 return _errorService.GetErrorResponse<SessionVotingsResponse>("Nie znaleziono żadnych głosowań", 404);
             }
             SessionVotingsResponse response = new();
-            response.votings = new List<ParliamentVotingData>();
+            response.votings = new List<SessionVotingData>();
             foreach (var voting in votings)
             {
-                response.votings.Add(new ParliamentVotingData
+                response.votings.Add(new SessionVotingData
                 {
                     Id = voting.Id,
                     Name = voting.Name,
@@ -210,7 +210,7 @@ namespace Votereum.Services
                     response.SessionDates.Add(new SessionDate
                     {
                         Id = date.Id,
-                        Date =  date.Date.ToShortDateString(),
+                        Date = date.Date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)
                     });
                 }
             }
@@ -233,7 +233,7 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<ActiveSessionVotingsResponse>("Status jest nieprawidłowy", 404);
             }
-            var votings = _context.ParlamentVotings.Include(v => v.Type).Where(v => v.SessionId == SessionId).ToList().OrderBy(v => v.Order);
+            var votings = _context.SessionVotings.Include(v => v.Type).Where(v => v.SessionId == SessionId).ToList().OrderBy(v => v.Order);
             if (votings == null)
             {
                 return _errorService.GetErrorResponse<ActiveSessionVotingsResponse>("Nie znaleziono żadnych głosowań", 404);
@@ -305,6 +305,7 @@ namespace Votereum.Services
             response.IsQuorum = AttedanceEnvoysList.Count >= 231;
             return response;
         }
+
         public async Task<BasicResponse> ConfirmPresence(int UserId, int SessionId)
         {
             BasicResponse response = new();
@@ -393,12 +394,16 @@ namespace Votereum.Services
                     if (user.Role.Id != 1)
                         return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
                 }
-                session.Name = Name;
-                session.Description = Description;
-                session.ManagerId = ManagerId;
-                _context.SaveChanges();
-                response.Message = "Posiedzenie zapisane pomyślnie!";
-                return response; ;
+                if (session.StatusId != 5)
+                {
+                    session.Name = Name;
+                    session.Description = Description;
+                    session.ManagerId = ManagerId;
+                    _context.SaveChanges();
+                    response.Message = "Posiedzenie zapisane pomyślnie!";
+                    return response; ;
+                }
+                else return _errorService.GetErrorResponse<BasicResponse>("Nie można edytować zamkniętych posiedzeń", 400);
 
             }
             catch (Exception ex)
@@ -410,7 +415,7 @@ namespace Votereum.Services
         public SessionVotingResponse GetSessionVoting(int UserId, int VotingId)
         {
             SessionVotingResponse response = new();
-            var voting = _context.ParlamentVotings.Include(v => v.Type).FirstOrDefault(vote => vote.Id == VotingId);
+            var voting = _context.SessionVotings.Include(v => v.Type).FirstOrDefault(vote => vote.Id == VotingId);
             var session = _context.Sessions.FirstOrDefault(s => s.Id == voting.SessionId);
             if (session != null)
             {
@@ -431,7 +436,7 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<SessionVotingResponse>("Nie znaleziono typu głosowania", 404);
             }
-            response.session = new ParliamentVotingData
+            response.session = new SessionVotingData
             {
                 Id = voting.Id,
                 Name = voting.Name,
@@ -464,19 +469,20 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Numer głosowania musi być większy od 0", 400);
             }
-            if (_context.ParlamentVotings.Any(pv => pv.SessionId == SessionId && pv.Order == Order))
+            if (_context.SessionVotings.Any(pv => pv.SessionId == SessionId && pv.Order == Order))
             {
-                var votings = _context.ParlamentVotings.Where(pv => pv.SessionId == SessionId & pv.Order >= Order).ToList();
+                var votings = _context.SessionVotings.Where(pv => pv.SessionId == SessionId & pv.Order >= Order).ToList();
                 foreach (var voting in votings)
                 {
                     voting.Order++;
                 }
             }
-            _context.ParlamentVotings.Add(new ParliamentVoting { SessionId = SessionId, TypeId = TypeId, Order = Order, Name = Name, Description = Description });
+            _context.SessionVotings.Add(new SessionVoting { SessionId = SessionId, TypeId = TypeId, Order = Order, Name = Name, Description = Description });
             _context.SaveChanges();
             response.Message = " Dodano głosowanie pomyślnie!";
             return response;
         }
+
         public BasicResponse UpdateSessionVoting(int UserId, int UpdateVotingId, int SessionId, int TypeId, int Order, string Name, string Description)
         {
             BasicResponse response = new BasicResponse();
@@ -490,26 +496,30 @@ namespace Votereum.Services
                 return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
             }
 
-            var voting = _context.ParlamentVotings.FirstOrDefault(pv => pv.Id == UpdateVotingId);
+            var voting = _context.SessionVotings.FirstOrDefault(pv => pv.Id == UpdateVotingId);
             if (voting == null)
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono głosowania", 404);
             }
 
-            var votingWithNewOrder = _context.ParlamentVotings.FirstOrDefault(pv => pv.Order == Order);
-            int lastOrder = voting.Order;
-            if (votingWithNewOrder != null)
+            if (voting.StatusId != 2)
             {
-                votingWithNewOrder.Order = lastOrder;
+                var votingWithNewOrder = _context.SessionVotings.FirstOrDefault(pv => pv.Order == Order);
+                int lastOrder = voting.Order;
+                if (votingWithNewOrder != null)
+                {
+                    votingWithNewOrder.Order = lastOrder;
+                }
+                voting.SessionId = SessionId;
+                voting.Order = Order;
+                voting.Name = Name;
+                voting.Description = Description;
+                voting.TypeId = TypeId;
+                _context.SaveChanges();
+                response.Message = "Głosowanie zapisane pomyślnie!";
+                return response;
             }
-            voting.SessionId = SessionId;
-            voting.Order = Order;
-            voting.Name = Name;
-            voting.Description = Description;
-            voting.TypeId = TypeId;
-            _context.SaveChanges();
-            response.Message = "Głosowanie zapisane pomyślnie!";
-            return response;
+            else return _errorService.GetErrorResponse<BasicResponse>("Nie można edytować zamkniętych głosowań", 400);
         }
 
         public BasicResponse ChangeStatus(int UserId, int SessionId, int? StatusId)
@@ -558,7 +568,7 @@ namespace Votereum.Services
         {
             BasicResponse response = new BasicResponse();
             SessionVotingStatuses status = null;
-            var voting = _context.ParlamentVotings.Include(s => s.Status).Include(s => s.Session).FirstOrDefault(s => s.Id == VotingId);
+            var voting = _context.SessionVotings.Include(s => s.Status).Include(s => s.Session).FirstOrDefault(s => s.Id == VotingId);
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             if (voting == null)
             {
@@ -708,6 +718,7 @@ namespace Votereum.Services
                 return _errorService.GetErrorResponse<ScheduleResponse>(ex.Message, 500);
             }
         }
+
         public BasicResponse DeleteSchedulePoint(int PointId, int UserId)
         {
             BasicResponse response = new BasicResponse();
@@ -743,11 +754,39 @@ namespace Votereum.Services
             }
         }
 
+        public BasicResponse DeleteSessionDate(int SessionDateId, int UserId)
+        {
+            BasicResponse response = new BasicResponse();
+            try
+            {
+                var sessionDate = _context.SessionDates.Include(sd => sd.Session).FirstOrDefault(s => s.Id == SessionDateId);
+                if (sessionDate == null)
+                {
+                    return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono daty posiedzenia", 404);
+                }
+                if (sessionDate.Session.ManagerId == UserId)
+                {
+                    _context.SessionDates.Remove(sessionDate);
+                    _context.SaveChanges();
+                    response.Message = "Data posiedzenia została usunięta";
+                    return response;
+                }
+                else
+                {
+                    return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tej daty posiedzenia", 403);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _errorService.GetErrorResponse<ScheduleResponse>(ex.Message, 500);
+            }
+        }
+
         public async Task<BasicResponse> Vote(int UserId, int VotingId, int OptionNumber)
         {
             BasicResponse response = new BasicResponse();
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
-            var voting = _context.ParlamentVotings.FirstOrDefault(v => v.Id == VotingId);
+            var voting = _context.SessionVotings.FirstOrDefault(v => v.Id == VotingId);
             //var voteMethod = GetFunction("vote");
             //var account = GetAccount();
             if (voting == null)
@@ -774,38 +813,6 @@ namespace Votereum.Services
             //    return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas głosowania", 400);
             //}
             return response;
-        }
-
-        public async Task AddAttedance(int SessionId, int amountEnvoys = 460)
-        {
-            try
-            {
-                var counter = 0;
-                var envoys = _context.Users.Where(u => u.RoleId == 3 || u.IsEnvoy == true).ToList();
-                var SessionDate = _context.SessionDates.Include(sd => sd.Session).FirstOrDefault(sd => sd.Date.Equals(DateTime.Now.Date) && sd.SessionId == SessionId);
-                foreach (var envoy in envoys)
-                {
-                    if (!_context.EnvoysAttendance.Where(ae => ae.EnvoyId == envoy.Id && ae.SessionDateId == SessionDate.Id).Any())
-                    {
-                        _context.EnvoysAttendance.Add(new EnvoysAttendance
-                        {
-                            EnvoyId = envoy.Id,
-                            SessionDateId = SessionDate.Id,
-                        });
-                        _context.SaveChanges();
-                        counter++;
-                    }
-                    if (counter == amountEnvoys)
-                        break;
-                    await Task.Delay(100);
-                }
-
-            }
-            catch (Exception ex)
-            {
-                return;
-            }
-
         }
 
         public async Task<BasicResponse> AddDates(string[] Dates, int SessionId, int? UserId)
@@ -848,5 +855,38 @@ namespace Votereum.Services
             }
             return response;
         }
+
+        public async Task AddAttedance(int SessionId, int amountEnvoys = 460)
+        {
+            try
+            {
+                var counter = 0;
+                var envoys = _context.Users.Where(u => u.RoleId == 3 || u.IsEnvoy == true).ToList();
+                var SessionDate = _context.SessionDates.Include(sd => sd.Session).FirstOrDefault(sd => sd.Date.Equals(DateTime.Now.Date) && sd.SessionId == SessionId);
+                foreach (var envoy in envoys)
+                {
+                    if (!_context.EnvoysAttendance.Where(ae => ae.EnvoyId == envoy.Id && ae.SessionDateId == SessionDate.Id).Any())
+                    {
+                        _context.EnvoysAttendance.Add(new EnvoysAttendance
+                        {
+                            EnvoyId = envoy.Id,
+                            SessionDateId = SessionDate.Id,
+                        });
+                        _context.SaveChanges();
+                        counter++;
+                    }
+                    if (counter == amountEnvoys)
+                        break;
+                    await Task.Delay(100);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                return;
+            }
+
+        }
+
     }
 }

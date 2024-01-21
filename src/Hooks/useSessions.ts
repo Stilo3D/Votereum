@@ -163,6 +163,17 @@ const useSessions = () => {
             return parseApiErrors(error);
         }
     };
+    const deleteSessionDate = async (id: number): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.delete(
+                ENDPOINTS.DeleteSessionDate + '?SessionDateId=' + id
+            );
+            const message = await response.data.message;
+            return { succeed: true, message: message };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
     return {
         getSessions,
         getSession,
@@ -177,6 +188,7 @@ const useSessions = () => {
         setSessionVotingStatus,
         getSchedule,
         deleteSchedulePoint,
+        deleteSessionDate,
     };
 };
 

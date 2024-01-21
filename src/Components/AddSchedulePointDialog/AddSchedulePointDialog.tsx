@@ -28,7 +28,6 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
     editDate,
     options,
 }) => {
-    console.log(idUpdate);
     const [content, setContent] = useState('');
     const [order, setOrder] = useState(0);
     const [id, setId] = useState(0);
@@ -58,7 +57,6 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
 
     const handleChange = (event: SelectChangeEvent<number>) => {
         setSessionDateId(event.target.value as number);
-        console.log(event.target.value);
     };
 
     const handleEditPoint = () => {

@@ -220,7 +220,7 @@ namespace Votereum.Controllers
 
         [HttpPost(EndpointsNames.InsertSessionVoting)]
         [Authorize(Roles = RoleAccessRights.Manager)]
-        public async Task<ActionResult<BasicResponse>> InsertSessionVoting([FromBody] SessionVotingsInsertReq req)
+        public async Task<ActionResult<BasicResponse>> InsertSessionVoting([FromBody] SessionVotingInsertReq req)
         {
             BasicResponse response;
             try
@@ -241,7 +241,7 @@ namespace Votereum.Controllers
 
         [HttpPost(EndpointsNames.UpdateSessionVoting)]
         [Authorize(Roles = RoleAccessRights.Manager)]
-        public ActionResult<BasicResponse> UpdateSessionVoting([FromBody] ParliamentVotingInsertReq req)
+        public ActionResult<BasicResponse> UpdateSessionVoting([FromBody] SessionVotingInsertReq req)
         {
             BasicResponse response;
             try
@@ -360,6 +360,27 @@ namespace Votereum.Controllers
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
                 response = _sessionService.DeleteSchedulePoint(PointId, userId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpDelete(EndpointsNames.DeleteSessionDate)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<BasicResponse> DeleteSessionDate(int SessionDateId)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.DeleteSessionDate(SessionDateId, userId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
