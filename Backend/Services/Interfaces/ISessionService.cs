@@ -1,4 +1,5 @@
-﻿using Votereum.Models.Responses;
+﻿using Votereum.Models;
+using Votereum.Models.Responses;
 using Votereum.Models.Responses.Sessions;
 using Votereum.Models.Responses.Votings;
 
@@ -11,6 +12,7 @@ namespace Votereum.Services.Interfaces
         Task<SessionsResponse> GetSessions();
         VotingProcedureResponse GetSessionForEdit(int UserId,int SessionId);
         SessionVotingsResponse GetSessionVotings(int UserId, int SessionId);
+        SessionDatesResponse GetSessionDates(int SessionId);
         ActiveSessionVotingsResponse GetActiveSessionVotings(int UserId, int SessionId);
         Task<PresentEnvoysResponse> GetPresentEnvoys(int UserId, int SessionId);
         Task<BasicResponse> ConfirmPresence(int UserId, int SessionId);
@@ -25,6 +27,7 @@ namespace Votereum.Services.Interfaces
         BasicResponse AddSchedulePoint(int SessionId, int Order, string Content, int UserId);
         BasicResponse EditSchedulePoint(int Id, int Order, string Content, int UserId);
         BasicResponse DeleteSchedulePoint(int PointId, int UserId);
+        BasicResponse DeleteSessionDate(int SessionDateId, int UserId);
         Task<BasicResponse> Vote(int UserId, int VotingId, int OptionNumber);
         Task AddAttedance(int SessionId, int amountEnvoys);
         Task<BasicResponse> AddDates(string[] Dates, int SessionId, int? UserId);

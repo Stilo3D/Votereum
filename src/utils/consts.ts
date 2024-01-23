@@ -71,6 +71,7 @@ export const ENDPOINTS = {
     GetCurrentSession: '/Sessions/GetCurrentSession',
     GetSessionVoting: '/Sessions/GetSessionVoting',
     GetSessionVotings: '/Sessions/GetSessionVotings',
+    GetSessionDates: '/Sessions/GetSessionDates',
     GetActiveSessionVotings: '/Sessions/GetActiveSessionVotings',
     GetPresentEnvoys: '/Sessions/GetPresentEnvoys',
     ConfirmPresence: '/Sessions/ConfirmPresence',
@@ -81,6 +82,7 @@ export const ENDPOINTS = {
     GetSchedule: '/Sessions/GetSchedulePoints',
     AddEditSchedulePoint: '/Sessions/AddEditSchedulePoint',
     DeleteSchedulePoint: '/Sessions/DeleteSchedulePoint',
+    DeleteSessionDate: '/Sessions/DeleteSessionDate',
     SendVoteOnSessionVoting: 'Sessions/VoteOnSessionVoting',
     AddSessionDates: '/Sessions/AddSessionDates',
 };
@@ -90,6 +92,7 @@ export const KEYS = {
     ActiveVoting: 'ActiveVoting',
     SessionSchedule: 'SessionSchedule',
     SessionVotings: 'SessionVotings',
+    SessionDates: 'SessionDates',
     PreparedSession: 'PreparedSession',
     PresidentialVotings: 'PresidentialVotings',
     EnvoysDashboard: 'EnvoysDashboard',

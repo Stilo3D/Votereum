@@ -14,3 +14,16 @@
     width: 30% !important;
     max-width: 100% !important;
 }
+.css-axj3wf-MuiFormLabel-root-MuiInputLabel {
+    margin-top: -5% !important;
+    margin-left: -5% !important;
+}
+.css-v3zyv7-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input {
+    padding: 10px 30px 10px 15px !important;
+}
+.css-1vrqiqu-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root{
+    min-width: 100% !important;
+}
+.css-xzkq1u-MuiFormHelperText-root{
+    margin-bottom:  1vh !important;
+}

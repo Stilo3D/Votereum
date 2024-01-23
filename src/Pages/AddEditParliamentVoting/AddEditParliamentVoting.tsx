@@ -11,8 +11,10 @@ import * as Yup from 'yup';
 import './AddEditParliamentVoting.css';
 import useSessions from '../../Hooks/useSessions';
 import { ICreateParliamentVotingState } from '../../Models/CreateParliamentVotingState';
-import { PATHS } from '../../utils/consts';
+import { KEYS, PATHS } from '../../utils/consts';
 import { ISessionVotingsData } from '../../Models/responses/ISessionVotingsData';
+import { useQuery } from 'react-query';
+import { ISessionData } from '../../Models/responses/ISessionData';
 
 const validationSchema = Yup.object().shape({
     Session: Yup.number().required('Musisz wybrać posiedzenie'),
@@ -37,6 +39,15 @@ const AddEditParliamentVoting = () => {
     const [errorMessage, setErrorMessage] = useState('');
     const [idUpdate, setIdUpdate] = useState(0);
     const params = useParams<{ sessionId: string; votingId: string }>();
+    //const [session, setSession] = useState(null);
+    const { getSession } = useSessions();
+    const { data: sessionData } = useQuery<ISessionData | null>(
+        KEYS.PreparedSession,
+        () =>
+            params.sessionId != null && params.sessionId != undefined
+                ? getSession(parseInt(params.sessionId))
+                : null
+    );
     const [initialValues, setInitialValues] = useState({
         Session: params.sessionId || 0,
         VotingType: 0,
@@ -68,8 +79,6 @@ const AddEditParliamentVoting = () => {
                 }
             }
         };
-        // eslint-disable-next-line no-console
-        console.log(params.votingId);
         if (params.votingId != null && params.votingId != undefined) {
             setIdUpdate(parseInt(params.votingId));
             getOneSessionVoting();
@@ -85,8 +94,6 @@ const AddEditParliamentVoting = () => {
             response = await createParliamentVoting(values);
         } else {
             values.IdUpdate = idUpdate;
-            // eslint-disable-next-line no-debugger
-            debugger;
             response = await updateParliamentVoting(values);
         }
         if (response.succeed) {
@@ -148,24 +155,8 @@ const AddEditParliamentVoting = () => {
                                                         : false
                                                 }
                                             >
-                                                <option
-                                                    value={0}
-                                                    disabled
-                                                    hidden
-                                                >
-                                                    Wybierz opcję
-                                                </option>
-                                                <option value={1}>
-                                                    1. Posiedzenie Sejmu X
-                                                    Kadencji
-                                                </option>
-                                                <option value={2}>
-                                                    2. Posiedzenie Sejmu X
-                                                    Kadencji
-                                                </option>
-                                                <option value={3}>
-                                                    3. Posiedzenie Sejmu X
-                                                    Kadencji
+                                                <option value={sessionData?.id}>
+                                                    {sessionData?.name}
                                                 </option>
                                             </Field>
                                             <ErrorMessage

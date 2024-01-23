@@ -49,6 +49,7 @@ namespace Votereum.Models
 
         public List<EnvoysAttendance> Attendances { get; set; }
         public List<SessionVotingUsersVote> SessionVotingsVotes { get; set; }
+        public List<VoteUser> VoteUsers { get; set; }
 
         public User()
         {

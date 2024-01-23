@@ -59,6 +59,17 @@ const useSessions = () => {
         }
     };
 
+    const getSessionDates = async (id: number) => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetSessionDates + '?SessionId=' + id
+            );
+            return response.data.sessionDates;
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
     const getActiveSessionVotings = async (id: number) => {
         try {
             const response = await axiosAuth.get(
@@ -131,7 +142,7 @@ const useSessions = () => {
     const getSchedule = async (id: number) => {
         try {
             const response = await axiosAuth.get(
-                ENDPOINTS.GetSchedule + '?SessionId=' + id
+                ENDPOINTS.GetSchedule + '?SessionDateId=' + id
             );
             return response.data.schedulePoints;
         } catch (error) {
@@ -152,12 +163,24 @@ const useSessions = () => {
             return parseApiErrors(error);
         }
     };
+    const deleteSessionDate = async (id: number): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.delete(
+                ENDPOINTS.DeleteSessionDate + '?SessionDateId=' + id
+            );
+            const message = await response.data.message;
+            return { succeed: true, message: message };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
     return {
         getSessions,
         getSession,
         getCurrentSession,
         getSessionVoting,
         getSessionVotings,
+        getSessionDates,
         getActiveSessionVotings,
         getPresentEnvoysList,
         confirmPresence,
@@ -165,6 +188,7 @@ const useSessions = () => {
         setSessionVotingStatus,
         getSchedule,
         deleteSchedulePoint,
+        deleteSessionDate,
     };
 };
 

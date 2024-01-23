@@ -16,12 +16,12 @@ namespace Votereum.Data
         public DbSet<User> Users { get; set; }
         public DbSet<Role> Roles { get; set; }
         public DbSet<Voting> Votings { get; set; }
-        public DbSet<ParliamentVoting> ParlamentVotings { get; set; }
+        public DbSet<SessionVoting> SessionVotings { get; set; }
         public DbSet<VotingStatuses> VotingStatuses { get; set; }
         public DbSet<SessionVotingStatuses> SessionVotingStatuses { get; set; }
         public DbSet<VotingTypes> VotingTypes { get; set; }
         public DbSet<VoteUser> VoteUsers { get; set; }
-        public DbSet<SessionVotingUsersVote> SessionVotingUsersVotes {  get; set; }
+        public DbSet<SessionVotingUsersVote> SessionVotingUsersVotes { get; set; }
         public DbSet<SessionsParliament> Sessions { get; set; }
         public DbSet<SessionStatuses> SessionStatuses { get; set; } //change to VotingStatuses
         public DbSet<EnvoysAttendance> EnvoysAttendance { get; set; }
@@ -47,10 +47,16 @@ namespace Votereum.Data
                 .IsUnique();
 
             modelBuilder.Entity<VoteUser>()
+                .HasOne(sv => sv.User)
+                .WithMany(u => u.VoteUsers)
+                .HasForeignKey(sv => sv.UserId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<VoteUser>()
                 .HasKey(vu => new { vu.VotingId, vu.UserId });
 
             modelBuilder.Entity<SessionVotingUsersVote>()
-                .HasOne(sv=> sv.User)
+                .HasOne(sv => sv.User)
                 .WithMany(u => u.SessionVotingsVotes)
                 .HasForeignKey(sv => sv.UserId)
                 .OnDelete(DeleteBehavior.NoAction);

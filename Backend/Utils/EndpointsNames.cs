@@ -37,6 +37,7 @@
         public const string GetSession = "GetSession";
         public const string GetCurrentSession = "GetCurrentSession";
         public const string GetSessionVotings = "GetSessionVotings";
+        public const string GetSessionDates = "GetSessionDates";
         public const string GetActiveSessionVotings = "GetActiveSessionVotings";
         public const string GetSessionVoting = "GetSessionVoting";
         public const string GetPresentEnvoys = "GetPresentEnvoys";
@@ -48,6 +49,7 @@
         public const string GetSchedulePoints = "GetSchedulePoints";
         public const string AddEditSchedulePoint = "AddEditSchedulePoint";
         public const string DeleteSchedulePoint = "DeleteSchedulePoint";
+        public const string DeleteSessionDate = "DeleteSessionDate";
         public const string VoteOnSessionVoting = "VoteOnSessionVoting";
         public const string AddSessionDates = "AddSessionDates";
     }

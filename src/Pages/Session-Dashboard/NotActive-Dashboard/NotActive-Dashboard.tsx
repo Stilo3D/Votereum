@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ISessionData } from '../../../Models/responses/ISessionData';
 import { KEYS, PATHS } from '../../../utils/consts';
 import Button from '../../../Components/Button/Button';
@@ -12,7 +12,7 @@ import {
 import { FixedSizeList } from 'react-window';
 import { ISessionVotingsData } from '../../../Models/responses/ISessionVotingsData';
 import useSessions from '../../../Hooks/useSessions';
-import './NotStarted-Dashboard.css';
+import './NotActive-Dashboard.css';
 import { useNavigate } from 'react-router-dom';
 import AddScheduleDialog from '../../../Components/AddSchedulePointDialog/AddSchedulePointDialog';
 import { IScheduleData } from '../../../Models/responses/IScheduleData';
@@ -21,15 +21,19 @@ import { useSnackbar } from '../../../Hooks/useSnackbar';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import { useQuery } from 'react-query';
+import { ISessionDates } from '../../../Models/responses/ISessionDates';
 
-const NotStartedDashboard = (session: ISessionData) => {
+const NotActiveDashboard = (session: ISessionData) => {
     const navigate = useNavigate();
     const [editingMode, setToEditingMode] = useState(false);
     const [idUpdate, setIdUpdate] = useState(0);
     const [editContent, setEditContent] = useState('');
     const [editOrder, setEditOrder] = useState(0);
+    const [editDate, setEditDate] = useState(0);
+    const [datesOptions, setDatesOptions] = useState<ISessionDates[]>([]);
     const {
         getSessionVotings,
+        getSessionDates,
         getSchedule,
         deleteSchedulePoint,
         setSessionStatus,
@@ -45,6 +49,17 @@ const NotStartedDashboard = (session: ISessionData) => {
         queryKey: KEYS.SessionVotings,
         queryFn: () => getSessionVotings(session.id),
     });
+
+    const { data: sessionDates } = useQuery<ISessionDates[]>({
+        queryKey: KEYS.SessionDates,
+        queryFn: () => getSessionDates(session.id),
+    });
+
+    useEffect(() => {
+        if (sessionDates !== undefined) {
+            setDatesOptions(sessionDates);
+        }
+    }, [sessionDates]);
 
     const selectVoting = async (id: number) => {
         navigate(PATHS.EditParliamentVoting + session.id + '/' + id);
@@ -67,11 +82,15 @@ const NotStartedDashboard = (session: ISessionData) => {
         setOpenDialog(false);
     };
 
-    const handleAddPoint = async (scheduleContent: string, order: number) => {
+    const handleAddPoint = async (
+        scheduleContent: string,
+        order: number,
+        sessionDateId: number
+    ) => {
         const response = await addEditSchedulePoint({
             Id: 0,
             Content: scheduleContent,
-            Session: session.id,
+            SessionDateId: sessionDateId,
             Order: order,
         });
         if (response.succeed) {
@@ -87,12 +106,13 @@ const NotStartedDashboard = (session: ISessionData) => {
     const handleEditPoint = async (
         scheduleContent: string,
         order: number,
+        sessionDateId: number,
         id: number
     ) => {
         const response = await addEditSchedulePoint({
             Id: id,
             Content: scheduleContent,
-            Session: session.id,
+            SessionDateId: sessionDateId,
             Order: order,
         });
         if (response.succeed) {
@@ -111,6 +131,7 @@ const NotStartedDashboard = (session: ISessionData) => {
         setIdUpdate(0);
         setEditContent('');
         setEditOrder(0);
+        setEditDate(0);
         handleOpenDialog();
     };
 
@@ -134,7 +155,7 @@ const NotStartedDashboard = (session: ISessionData) => {
 
     return (
         <div className="not-started-container">
-            {schedules !== undefined && (
+            {schedules !== undefined && datesOptions !== undefined && (
                 <>
                     <div className="creating-button-container">
                         <div className="createVoting-div-addSchedulePoint">
@@ -147,7 +168,9 @@ const NotStartedDashboard = (session: ISessionData) => {
                                 idUpdate={idUpdate}
                                 editContent={editContent}
                                 editOrder={editOrder}
+                                editDate={editDate}
                                 startOrder={schedules.length + 1}
+                                options={datesOptions as []}
                             />
                         </div>
                         <div className="create-session-voting-container">
@@ -222,6 +245,10 @@ const NotStartedDashboard = (session: ISessionData) => {
                                                             setEditOrder(
                                                                 schedules[index]
                                                                     ?.order
+                                                            );
+                                                            setEditDate(
+                                                                schedules[index]
+                                                                    ?.sessionDateId
                                                             );
                                                             handleOpenDialog();
                                                         }}
@@ -333,4 +360,4 @@ const NotStartedDashboard = (session: ISessionData) => {
     );
 };
 
-export default NotStartedDashboard;
+export default NotActiveDashboard;

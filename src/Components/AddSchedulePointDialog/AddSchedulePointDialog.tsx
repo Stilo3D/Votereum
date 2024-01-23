@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import React, { ChangeEvent, useEffect, useState } from 'react';
 import './AddSchedulePointDialog.css';
 import {
@@ -7,8 +8,12 @@ import {
     DialogTitle,
     FormHelperText,
     InputLabel,
+    MenuItem,
+    Select,
+    SelectChangeEvent,
     TextField,
 } from '@mui/material';
+import { ISessionDates } from '../../Models/responses/ISessionDates';
 
 const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
     open,
@@ -20,16 +25,18 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
     idUpdate,
     editContent,
     editOrder,
+    editDate,
+    options,
 }) => {
     const [content, setContent] = useState('');
     const [order, setOrder] = useState(0);
     const [id, setId] = useState(0);
     const [mainColor, setMainColor] = useState('white');
     const [helper, setHelper] = useState(false);
+    const [datesOptions, setDatesOptions] = useState([]);
+    const [sessionDateId, setSessionDateId] = useState(0);
 
     const handleClose = () => {
-        setContent('');
-        setOrder(startOrder);
         setHelper(false);
         setMainColor('white');
         onClose();
@@ -40,7 +47,7 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
             setHelper(true);
             setMainColor('red');
         } else {
-            onAddPoint(content, order);
+            onAddPoint(content, order, sessionDateId);
             setHelper(false);
             setMainColor('white');
             setContent('');
@@ -48,12 +55,16 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
         }
     };
 
+    const handleChange = (event: SelectChangeEvent<number>) => {
+        setSessionDateId(event.target.value as number);
+    };
+
     const handleEditPoint = () => {
         if (content.length < 10) {
             setHelper(true);
             setMainColor('red');
         } else {
-            onEditPoint(content, order, id);
+            onEditPoint(content, order, sessionDateId, id);
             setHelper(false);
             setMainColor('white');
             setContent('');
@@ -71,8 +82,10 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
     useEffect(() => {
         setContent(editContent);
         setOrder(editOrder);
+        setSessionDateId(editDate);
+        setDatesOptions(options);
         setId(idUpdate);
-    }, [editContent, editOrder, idUpdate]);
+    }, [editContent, editOrder, editDate, idUpdate, options]);
 
     return (
         <Dialog
@@ -89,7 +102,9 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
             }}
         >
             <DialogTitle className="add-point-title">
-                Dodaj Punkt Harmonogramu
+                {id == 0
+                    ? 'Dodaj Punkt Harmonogramu'
+                    : 'Edytuj Punkt Harmonogramu'}
             </DialogTitle>
             <DialogContent className="custom-dialog_content">
                 <InputLabel>Treść punktu harmonogramu</InputLabel>
@@ -131,6 +146,23 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
                         )
                     }
                 />
+                <InputLabel id="combo-label">Data:</InputLabel>
+                <Select
+                    labelId="combo-label"
+                    type="number"
+                    name="date"
+                    value={sessionDateId}
+                    onChange={(event: SelectChangeEvent<number>) =>
+                        handleChange(event)
+                    }
+                >
+                    <MenuItem value={0}>Wybierz opcję</MenuItem>
+                    {datesOptions.map((option: ISessionDates) => (
+                        <MenuItem key={option.id} value={option.id}>
+                            {option.date}
+                        </MenuItem>
+                    ))}
+                </Select>
                 <InputLabel>Podaj nr porządkowy</InputLabel>
                 <TextField
                     className="add-point-field"
@@ -185,15 +217,20 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
 interface AddSchedulePointDialogProps {
     open: boolean;
     onClose: () => void;
-    // eslint-disable-next-line no-unused-vars
-    onAddPoint: (content: string, order: number) => void;
-    // eslint-disable-next-line no-unused-vars
-    onEditPoint: (content: string, order: number, id: number) => void;
+    onAddPoint: (content: string, order: number, sessionDateId: number) => void;
+    onEditPoint: (
+        content: string,
+        order: number,
+        sessionDateId: number,
+        id: number
+    ) => void;
     startOrder: number;
     editingMode: boolean;
     idUpdate: number;
     editContent: string;
     editOrder: number;
+    editDate: number;
+    options: [];
 }
 
 export default AddSchedulePointDialog;

@@ -2,7 +2,7 @@
 
 namespace Votereum.Models.Responses.Data
 {
-    public class ParliamentVotingData
+    public class SessionVotingData
     {
         public int Id { get; set; } 
         public string Name { get; set; }
