@@ -7,6 +7,7 @@ namespace Votereum.Data
 {
     public class VotereumContext : DbContext
     {
+        public VotereumContext() { }   
 
         public VotereumContext(DbContextOptions<VotereumContext> options)
             : base(options)
