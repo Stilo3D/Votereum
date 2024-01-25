@@ -1,5 +1,6 @@
 ﻿using Microsoft.ApplicationInsights.DataContracts;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing.Matching;
 using Microsoft.DotNet.Scaffolding.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +18,8 @@ using Votereum.Models.Responses.Votings;
 using Votereum.Services.Interfaces;
 using static Microsoft.ApplicationInsights.MetricDimensionNames.TelemetryContext;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using Account = Nethereum.Web3.Accounts.Account;
+using Function = Nethereum.Contracts.Function;
 
 namespace Votereum.Services
 {
@@ -31,6 +34,16 @@ namespace Votereum.Services
             _context = context;
             _configuration = configuration;
             _errorService = errorService;
+        }
+        public Function GetSessionContractFunction(string functionName)
+        {
+            return SessionContract.GetContract(_configuration).GetFunction(functionName);
+        }
+
+        public Account GetAccount()
+        {
+            var account = new Account(_configuration["Contract:privateKey"]);
+            return account;
         }
 
         public SessionResponse GetSession(int UserId, int SessionId)
@@ -348,11 +361,14 @@ namespace Votereum.Services
             BasicResponse response = new();
             try
             {
+                var createSession = GetSessionContractFunction("addSession");
+                var account = GetAccount();
                 var manager = await _context.Users.FirstOrDefaultAsync(u => u.Id == ManagerId);
-                if (manager == null)
-                {
+                var dbTransaction = _context.Database.BeginTransaction();
+
+                if (manager == null)                
                     return _errorService.GetErrorResponse<BasicResponse>("Manager o danym ID nie istnieje", 404);
-                }
+                
                 var newSession = new SessionsParliament
                 {
                     Name = Name,
@@ -361,9 +377,16 @@ namespace Votereum.Services
                     ManagerId = ManagerId,
                     DateTime = DateTime.UtcNow.AddDays(2),
                 };
+
                 _context.Sessions.Add(newSession);
                 _context.SaveChanges();
+
+                var createSessionTx = await createSession.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0),null, new object[] { newSession.Id });
+                if (createSessionTx.Status.Value == new HexBigInteger(1))
+                    dbTransaction.Commit();
+                else dbTransaction.Rollback();
                 response.Message = "Posiedzenie utworzone pomyślnie!";
+
                 return response;
 
             }

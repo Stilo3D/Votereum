@@ -6,7 +6,7 @@ using Votereum.Data;
 
 namespace Votereum.Models
 {
-    public class ParliamentContract
+    public class SessionContract
     {
         public static Contract GetContract(IConfiguration _configuration)
         {
