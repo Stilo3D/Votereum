@@ -22,6 +22,7 @@ using Votereum.Models.Responses.Data;
 using System.Drawing.Printing;
 using Votereum.Models.Responses.Users;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using Votereum.Models.Requests;
 
 namespace Votereum.Services
 {
@@ -268,9 +269,23 @@ namespace Votereum.Services
             result.Message = "Login successful. You have " + userDB.Role.RoleName + " rights";
             return result;
         }
-        public async Task<UserResponse> Register(User user)
+        public async Task<UserResponse> Register(RegisterReq req)
         {
             UserResponse result = new UserResponse();
+            if(!req.Password.Equals(req.RePassword))
+            {
+                return _errorService.GetErrorResponse<UserResponse>("Podane hasła nie są takie same",400);
+            }
+
+            var user = new User
+            {
+                Pesel = req.Pesel,
+                Name = req.Name,
+                Surname = req.Surname,
+                Password = req.Password,
+                IDCardNumber = req.IDCardNumber
+            };
+
             user.Password = user.PasswordHash();
 
             if (UserExists(user.Pesel))

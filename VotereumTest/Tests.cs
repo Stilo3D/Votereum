@@ -84,13 +84,13 @@ namespace VotereumTest
         [Fact]
         public async Task TestUserRegistration()
         {
-            var newUser = new User
+            var newUser = new RegisterReq
             {
                 Pesel = "91051184052",
                 Name = "Test",
                 Surname = "Test",
                 Password = "TestoweHaslo#",
-                Repassword = "TestoweHaslo#",
+                RePassword = "TestoweHaslo#",
                 IDCardNumber = "TBF939767"
             };
 

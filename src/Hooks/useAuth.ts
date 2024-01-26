@@ -31,7 +31,6 @@ const useAuth = () => {
                 LOCALSTORAGE.expirationToken,
                 expires.toString()
             );
-            console.log(decodedToken);
             login({
                 id: decodedToken.sub,
                 name: decodedToken.name,

@@ -257,7 +257,7 @@ namespace Votereum.Services
 
         public Function GetFunction(string functionName)
         {
-            return VoteContract.GetContract(_configuration).GetFunction(functionName);
+            return PresidentialContract.GetContract(_configuration).GetFunction(functionName);
         }
 
         public Account GetAccount()
