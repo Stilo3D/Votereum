@@ -18,6 +18,7 @@ namespace Votereum.Services
         private readonly VotereumContext _context;
         private readonly IConfiguration _configuration;
         //private readonly VotingStatusCheckService _statusCheckService;
+        private readonly PresidentialContract presidentialContract;
 
         private readonly IErrorService _errorService;
 
@@ -27,6 +28,7 @@ namespace Votereum.Services
             _configuration = configuration;
             _errorService = errorService;
             //_statusCheckService = statusCheckService;
+            presidentialContract = new PresidentialContract(_configuration);
         }
         public VotingProcedureResponse GetVoting(int UserId, int VotingId)
         {
@@ -66,8 +68,8 @@ namespace Votereum.Services
         {
             VotingsResponse response = new VotingsResponse();
             response.votings = new List<VotingData>();
-            var account = GetAccount();
-            var checkActiveVoting = GetPresidentialContractFunction("anyVotingActive");
+            var account = presidentialContract.GetAccount();
+            var checkActiveVoting = presidentialContract.GetPresidentialContractFunction("anyVotingActive");
 
             var detectActiveVoting = await checkActiveVoting.CallAsync<bool>(account.Address, null, null, new object[0]);
 
@@ -77,8 +79,8 @@ namespace Votereum.Services
             }
 
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
-            var activeVoting = GetPresidentialContractFunction("getLatestVotingId");
-            var getAllResults = GetPresidentialContractFunction("getAllResults");
+            var activeVoting = presidentialContract.GetPresidentialContractFunction("getLatestVotingId");
+            var getAllResults = presidentialContract.GetPresidentialContractFunction("getAllResults");
             var votingId = await activeVoting.CallAsync<int>(account.Address, null, null, new object[0]);
             var voting = await _context.Votings.FirstOrDefaultAsync(v => v.Id == votingId);
 
@@ -128,8 +130,8 @@ namespace Votereum.Services
         public async Task<VotingResponse> GetActiveVotingProcedure(int UserId)
         {
             VotingResponse response = new VotingResponse();
-            var account = GetAccount();
-            var checkActiveVoting = GetPresidentialContractFunction("anyVotingActive");
+            var account = presidentialContract.GetAccount();
+            var checkActiveVoting = presidentialContract.GetPresidentialContractFunction("anyVotingActive");
 
             var detectActiveVoting = await checkActiveVoting.CallAsync<bool>(account.Address, null, null, new object[0]);
 
@@ -137,8 +139,8 @@ namespace Votereum.Services
                 return _errorService.GetErrorResponse<VotingResponse>("Brak aktywnego głosowania", 404);
 
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
-            var activeVoting = GetPresidentialContractFunction("getLatestVotingId");
-            var getAllResults = GetPresidentialContractFunction("getAllResults");
+            var activeVoting = presidentialContract.GetPresidentialContractFunction("getLatestVotingId");
+            var getAllResults = presidentialContract.GetPresidentialContractFunction("getAllResults");
             var votingId = await activeVoting.CallAsync<int>(account.Address, null, null, new object[0]);
             var voting = await _context.Votings.FirstOrDefaultAsync(v => v.Id == votingId);
 
@@ -184,8 +186,8 @@ namespace Votereum.Services
         public async Task<VotingResults> GetVotingResults(int UserId, int VotingId)
         {
             VotingResults response = new VotingResults();
-            var account = GetAccount();
-            var getAllResultsFun = GetPresidentialContractFunction("getAllResults");
+            var account = presidentialContract.GetAccount();
+            var getAllResultsFun = presidentialContract.GetPresidentialContractFunction("getAllResults");
             var foundVoting = await _context.Votings.FirstOrDefaultAsync(v => v.Id == VotingId);
             var user = await _context.Users.FirstOrDefaultAsync(user => user.Id == UserId);
             if (user?.RoleId! != 1 && foundVoting?.ManagerId != UserId)
@@ -255,17 +257,6 @@ namespace Votereum.Services
 
         }
 
-        public Function GetPresidentialContractFunction(string functionName)
-        {
-            return PresidentialContract.GetContract(_configuration).GetFunction(functionName);
-        }
-
-        public Account GetAccount()
-        {
-            var account = new Account(_configuration["Contract:privateKey"]);
-            return account;
-        }
-
         public bool IncrementVotingStatus(int votingId)
         {
             var voting = _context.Votings.FirstOrDefault(v => v.Id == votingId);
@@ -279,18 +270,18 @@ namespace Votereum.Services
         public async Task<BasicResponse> InsertVoting(string Name, string Description, int TypeId, int ManagerId)
         {
             BasicResponse response = new BasicResponse();
-            var createVoting = GetPresidentialContractFunction("addVoting");
-            var getVotingId = GetPresidentialContractFunction("getLatestVotingId");
-            var account = GetAccount();
-            var CLEARSMARTCONTRACTSTATE = await GetPresidentialContractFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
+            var createVoting = presidentialContract.GetPresidentialContractFunction("addVoting");
+            var getVotingId = presidentialContract.GetPresidentialContractFunction("getLatestVotingId");
+            var account = presidentialContract.GetAccount();
+            var CLEARSMARTCONTRACTSTATE = await presidentialContract.GetPresidentialContractFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
             var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
 
             if (createVotingTx.Status.Value == new HexBigInteger(1))
             {
                 object[] _input = new object[0];
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
-                _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
-                _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [VoteUsers]");
+                //_context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
+                //_context.Database.ExecuteSqlRaw("TRUNCATE TABLE [VoteUsers]");
                 _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerId });
                 _context.SaveChanges();
                 response.Message = "Głosowanie utworzone pomyślnie!";
@@ -360,8 +351,8 @@ namespace Votereum.Services
             BasicResponse response = new BasicResponse();
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             var voting = _context.Votings.FirstOrDefault(v => v.Id == VotingId);
-            var voteMethod = GetPresidentialContractFunction("vote");
-            var account = GetAccount();
+            var voteMethod = presidentialContract.GetPresidentialContractFunction("vote");
+            var account = presidentialContract.GetAccount();
             if (user == null || voting == null)
                 return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas głosowania", 404);
 
@@ -387,9 +378,9 @@ namespace Votereum.Services
         public async Task<BasicResponse> AddCandidates(string[] Candidates, int? UserId)
         {
             BasicResponse response = new BasicResponse();
-            var addCandidatesFun = GetPresidentialContractFunction("addCandidates");
-            var latestVotingIdFun = GetPresidentialContractFunction("getLatestVotingId");
-            var account = GetAccount();
+            var addCandidatesFun = presidentialContract.GetPresidentialContractFunction("addCandidates");
+            var latestVotingIdFun = presidentialContract.GetPresidentialContractFunction("getLatestVotingId");
+            var account = presidentialContract.GetAccount();
 
             var latestVotingId = await latestVotingIdFun.CallAsync<int>(account.Address, null, null, new object[0]);
             var foundVoting = _context.Votings.FirstOrDefault(voting => voting.Id == latestVotingId);
@@ -418,8 +409,8 @@ namespace Votereum.Services
             if (!(foundVoting?.ManagerId == UserId))
                 return _errorService.GetErrorResponse<BasicResponse>("Brak uprawnień do otwarcia głosowania", 403);
 
-            var openVoting = GetPresidentialContractFunction("openVoting");
-            var account = GetAccount();
+            var openVoting = presidentialContract.GetPresidentialContractFunction("openVoting");
+            var account = presidentialContract.GetAccount();
             var transaction = await openVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[0]);
 
             if (transaction.Status.Value == new HexBigInteger(1))
@@ -443,8 +434,8 @@ namespace Votereum.Services
             if (!(foundVoting?.ManagerId == UserId))
                 return _errorService.GetErrorResponse<BasicResponse>("Brak uprawnień do zamknięcia głosowania", 403);
 
-            var openVoting = GetPresidentialContractFunction("closeVoting");
-            var account = GetAccount();
+            var openVoting = presidentialContract.GetPresidentialContractFunction("closeVoting");
+            var account = presidentialContract.GetAccount();
             var transaction = await openVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[0]);
 
             if (transaction.Status.Value == new HexBigInteger(1))

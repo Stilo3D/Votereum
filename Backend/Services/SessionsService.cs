@@ -1,14 +1,6 @@
-﻿using Microsoft.ApplicationInsights.DataContracts;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing.Matching;
-using Microsoft.DotNet.Scaffolding.Shared;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using NBitcoin.Secp256k1;
+﻿using Microsoft.EntityFrameworkCore;
 using Nethereum.Hex.HexTypes;
-using Org.BouncyCastle.Asn1.X509;
 using System.Globalization;
-using System.Linq;
 using Votereum.Data;
 using Votereum.Models;
 using Votereum.Models.Responses;
@@ -16,10 +8,6 @@ using Votereum.Models.Responses.Data;
 using Votereum.Models.Responses.Sessions;
 using Votereum.Models.Responses.Votings;
 using Votereum.Services.Interfaces;
-using static Microsoft.ApplicationInsights.MetricDimensionNames.TelemetryContext;
-using static System.Runtime.InteropServices.JavaScript.JSType;
-using Account = Nethereum.Web3.Accounts.Account;
-using Function = Nethereum.Contracts.Function;
 
 namespace Votereum.Services
 {
@@ -28,23 +16,15 @@ namespace Votereum.Services
         private readonly VotereumContext _context;
         private readonly IConfiguration _configuration;
         private readonly IErrorService _errorService;
+        private readonly SessionContract sessionContract ;
 
         public SessionService(VotereumContext context, IConfiguration configuration, IErrorService errorService)
         {
             _context = context;
             _configuration = configuration;
             _errorService = errorService;
-        }
-        public Function GetSessionContractFunction(string functionName)
-        {
-            return SessionContract.GetContract(_configuration).GetFunction(functionName);
-        }
-
-        public Account GetAccount()
-        {
-            var account = new Account(_configuration["Contract:privateKey"]);
-            return account;
-        }
+            sessionContract = new SessionContract(_configuration);
+        }        
 
         public SessionResponse GetSession(int UserId, int SessionId)
         {
@@ -361,8 +341,8 @@ namespace Votereum.Services
             BasicResponse response = new();
             try
             {
-                var createSession = GetSessionContractFunction("addSession");
-                var account = GetAccount();
+                var createSession = sessionContract.GetSessionContractFunction("addSession");
+                var account = sessionContract.GetAccount();
                 var manager = await _context.Users.FirstOrDefaultAsync(u => u.Id == ManagerId);
                 var dbTransaction = _context.Database.BeginTransaction();
 
