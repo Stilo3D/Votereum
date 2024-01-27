@@ -3,11 +3,14 @@ using Nethereum.Hex.HexTypes;
 using System.Globalization;
 using Votereum.Data;
 using Votereum.Models;
+using Votereum.Models.Dtos;
 using Votereum.Models.Responses;
 using Votereum.Models.Responses.Data;
 using Votereum.Models.Responses.Sessions;
 using Votereum.Models.Responses.Votings;
 using Votereum.Services.Interfaces;
+using static Microsoft.ApplicationInsights.MetricDimensionNames.TelemetryContext;
+using sessionContractConsts = Votereum.Utils.SessionContractConsts;
 
 namespace Votereum.Services
 {
@@ -16,7 +19,7 @@ namespace Votereum.Services
         private readonly VotereumContext _context;
         private readonly IConfiguration _configuration;
         private readonly IErrorService _errorService;
-        private readonly SessionContract sessionContract ;
+        private readonly SessionContract sessionContract;
 
         public SessionService(VotereumContext context, IConfiguration configuration, IErrorService errorService)
         {
@@ -24,7 +27,7 @@ namespace Votereum.Services
             _configuration = configuration;
             _errorService = errorService;
             sessionContract = new SessionContract(_configuration);
-        }        
+        }
 
         public SessionResponse GetSession(int UserId, int SessionId)
         {
@@ -215,22 +218,19 @@ namespace Votereum.Services
 
         }
 
-        public ActiveSessionVotingsResponse GetActiveSessionVotings(int UserId, int SessionId)
+        public async Task<ActiveSessionVotingsResponse> GetActiveSessionVotings(int UserId, int SessionId)//HEREE
         {
             var session = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).FirstOrDefault(session => session.Id == SessionId);
-            if (session == null)
-            {
-                return _errorService.GetErrorResponse<ActiveSessionVotingsResponse>("Nie znaleziono posiedzenia", 404);
-            }
-            if (session.Status == null)
-            {
-                return _errorService.GetErrorResponse<ActiveSessionVotingsResponse>("Status jest nieprawidłowy", 404);
-            }
             var votings = _context.SessionVotings.Include(v => v.Type).Where(v => v.SessionId == SessionId).ToList().OrderBy(v => v.Order);
+            var getResultsFun = sessionContract.GetSessionContractFunction("getResultsFromSequentialVoting");
+            var account = sessionContract.GetAccount();
+            var dbTransaction = _context.Database.BeginTransaction();
+
+            if (session == null)
+                return _errorService.GetErrorResponse<ActiveSessionVotingsResponse>("Nie znaleziono posiedzenia", 404);
             if (votings == null)
-            {
                 return _errorService.GetErrorResponse<ActiveSessionVotingsResponse>("Nie znaleziono żadnych głosowań", 404);
-            }
+
             ActiveSessionVotingsResponse response = new();
             response.Votings = new List<ActiveSessionVoting>();
             int NextOrder = 1;
@@ -270,6 +270,10 @@ namespace Votereum.Services
 
                 response.Votings.Add(newVoting);
             }
+            //var sessionVotingsResults = await getResultsFun.CallDeserializingToObjectAsync<SessionSeqVotingResults>(account.Address, null, null, new object[] { SessionId, 12 });
+
+
+
             var presence = _context.EnvoysAttendance.Include(ea => ea.SessionDate).Where(ea => ea.SessionDate.Date.Equals(DateTime.Now.Date) && ea.SessionDate.SessionId == SessionId).ToList();
             var presenceCount = presence.Count();
             response.PresentEnvoysNumber = presenceCount;
@@ -279,7 +283,7 @@ namespace Votereum.Services
         public async Task<PresentEnvoysResponse> GetPresentEnvoys(int UserId, int SessionId)
         {
             PresentEnvoysResponse response = new();
-            var SessionDate = _context.SessionDates.Include(sd => sd.Session).FirstOrDefault(sd => sd.Date.Equals(DateTime.Now.Date) && sd.SessionId == SessionId);
+            var SessionDate = _context.SessionDates.Include(sd => sd.Session).FirstOrDefault(sd => sd.Date.ToString("dd/mm/yyy").Equals(DateTime.Now.ToString("dd/mm/yyy")) && sd.SessionId == SessionId);
             if (SessionDate == null)
             {
                 return _errorService.GetErrorResponse<PresentEnvoysResponse>("Na dzisiejszy dzień nie są zaplanowane posiedzenia", 404);
@@ -306,7 +310,7 @@ namespace Votereum.Services
             {
                 var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
                 var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
-                var SessionDate = _context.SessionDates.Include(sd => sd.Session).FirstOrDefault(sd => sd.Date.Equals(DateTime.Now.Date) && sd.SessionId == SessionId);
+                var SessionDate = _context.SessionDates.Include(sd => sd.Session).FirstOrDefault(sd => sd.Date.ToString("dd/mm/yyy").Equals(DateTime.Now.ToString("dd/mm/yyy")) && sd.SessionId == SessionId);
                 if (session == null)
                 {
                     return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
@@ -336,19 +340,21 @@ namespace Votereum.Services
             return response;
         }
 
+
         public async Task<BasicResponse> InsertSession(string Name, string Description, int ManagerId)
         {
             BasicResponse response = new();
             try
             {
+
                 var createSession = sessionContract.GetSessionContractFunction("addSession");
                 var account = sessionContract.GetAccount();
                 var manager = await _context.Users.FirstOrDefaultAsync(u => u.Id == ManagerId);
                 var dbTransaction = _context.Database.BeginTransaction();
 
-                if (manager == null)                
+                if (manager == null)
                     return _errorService.GetErrorResponse<BasicResponse>("Manager o danym ID nie istnieje", 404);
-                
+
                 var newSession = new SessionsParliament
                 {
                     Name = Name,
@@ -361,10 +367,14 @@ namespace Votereum.Services
                 _context.Sessions.Add(newSession);
                 _context.SaveChanges();
 
-                var createSessionTx = await createSession.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0),null, new object[] { newSession.Id });
+                var createSessionTx = await createSession.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { newSession.Id });
                 if (createSessionTx.Status.Value == new HexBigInteger(1))
                     dbTransaction.Commit();
-                else dbTransaction.Rollback();
+                else
+                {
+                    dbTransaction.Rollback();
+                    return _errorService.GetErrorResponse<BasicResponse>("Błąd podczas dodawania posiedzenia", 500);
+                }
                 response.Message = "Posiedzenie utworzone pomyślnie!";
 
                 return response;
@@ -456,151 +466,164 @@ namespace Votereum.Services
             BasicResponse response = new BasicResponse();
             var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
             var type = _context.VotingTypes.FirstOrDefault(t => t.Id == TypeId);
-            if (session == null)
-            {
-                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
-            }
+            var addVotingTransaction = _context.Database.BeginTransaction();
+            var createVoting = sessionContract.GetSessionContractFunction("addVoting");
+            var account = sessionContract.GetAccount();
+
+            if (session == null || type == null)
+                return _errorService.GetErrorResponse<BasicResponse>("Błędne posiedzenie lub typ głosowania", 404);
             if (session.ManagerId != UserId)
-            {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
-            }
-            if (type == null)
-            {
-                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono typu głosowania", 404);
-            }
             if (Order < 1)
-            {
                 return _errorService.GetErrorResponse<BasicResponse>("Numer głosowania musi być większy od 0", 400);
-            }
             if (_context.SessionVotings.Any(pv => pv.SessionId == SessionId && pv.Order == Order))
             {
                 var votings = _context.SessionVotings.Where(pv => pv.SessionId == SessionId & pv.Order >= Order).ToList();
                 foreach (var voting in votings)
-                {
                     voting.Order++;
-                }
             }
-            _context.SessionVotings.Add(new SessionVoting { SessionId = SessionId, TypeId = TypeId, Order = Order, Name = Name, Description = Description });
+
+            var newVoting = new SessionVoting { SessionId = SessionId, TypeId = TypeId, Order = Order, Name = Name, Description = Description };
+            _context.SessionVotings.Add(newVoting);
             _context.SaveChanges();
+
+            var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, newVoting.Name, newVoting.TypeId == 4 ? sessionContractConsts.ListVotingType : sessionContractConsts.SequentialVotingType });
+            if (createVotingTx.Status.Value == new HexBigInteger(1))
+                addVotingTransaction.Commit();
+            else
+            {
+                addVotingTransaction.Rollback();
+                return _errorService.GetErrorResponse<BasicResponse>("Błąd podczas dodawania głosowania", 500);
+            }
             response.Message = " Dodano głosowanie pomyślnie!";
+
             return response;
         }
 
-        public BasicResponse UpdateSessionVoting(int UserId, int UpdateVotingId, int SessionId, int TypeId, int Order, string Name, string Description)
+        public async Task<BasicResponse> UpdateSessionVoting(int UserId, int UpdateVotingId, int SessionId, int TypeId, int Order, string Name, string Description)
         {
             BasicResponse response = new BasicResponse();
             var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
-            if (session == null)
-            {
-                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
-            }
-            if (session.ManagerId != UserId)
-            {
-                return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
-            }
-
             var voting = _context.SessionVotings.FirstOrDefault(pv => pv.Id == UpdateVotingId);
-            if (voting == null)
-            {
-                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono głosowania", 404);
-            }
+            var changeVotingName = sessionContract.GetSessionContractFunction("changeVotingName");
+            var account = sessionContract.GetAccount();
+            var dbTransaction = _context.Database.BeginTransaction();
+
+            if (session == null || voting == null)
+                return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia lub głosowania", 404);
+            if (session.ManagerId != UserId)
+                return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
 
             if (voting.StatusId != 2)
             {
                 var votingWithNewOrder = _context.SessionVotings.FirstOrDefault(pv => pv.Order == Order);
                 int lastOrder = voting.Order;
                 if (votingWithNewOrder != null)
-                {
                     votingWithNewOrder.Order = lastOrder;
-                }
+
                 voting.SessionId = SessionId;
                 voting.Order = Order;
                 voting.Name = Name;
                 voting.Description = Description;
                 voting.TypeId = TypeId;
                 _context.SaveChanges();
+                var changeVotingTx = await changeVotingName.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, Name, TypeId == 4 ? sessionContractConsts.ListVotingType : sessionContractConsts.SequentialVotingType });
+
+                if (changeVotingTx.Status.Value == new HexBigInteger(1))
+                    dbTransaction.Commit();
+                else
+                {
+                    dbTransaction.Rollback();
+                    return _errorService.GetErrorResponse<BasicResponse>("Błąd podczas edycji głosowania", 500);
+                }
+
                 response.Message = "Głosowanie zapisane pomyślnie!";
                 return response;
             }
             else return _errorService.GetErrorResponse<BasicResponse>("Nie można edytować zamkniętych głosowań", 400);
         }
 
-        public BasicResponse ChangeStatus(int UserId, int SessionId, int? StatusId)
+        public async Task<BasicResponse> ChangeStatusAsync(int UserId, int SessionId, int? StatusId)
         {
             BasicResponse response = new BasicResponse();
             SessionStatuses status = null;
+            int[] impactfulStatuses = new int[] { 0, 3, 4, 5 };
+            var dbTransaction = _context.Database.BeginTransaction();
             var session = _context.Sessions.Include(s => s.Status).FirstOrDefault(s => s.Id == SessionId);
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
+            var changeSessionStatus = sessionContract.GetSessionContractFunction("changeSessionStatus");
+            var account = sessionContract.GetAccount();
+
             if (session == null)
-            {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
-            }
-            if (session.ManagerId != UserId)
-            {
-                return _errorService.GetErrorResponse<SessionResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
-            }
+
             if (StatusId != null)
             {
                 status = _context.SessionStatuses.FirstOrDefault(ss => ss.Id == StatusId);
                 if (status == null)
-                {
                     return _errorService.GetErrorResponse<BasicResponse>("Podano nieprawidłowy status", 404);
-                }
-            }
-            if (user == null)
-            {
-                return _errorService.GetErrorResponse<BasicResponse>("Użytkownik nie istnieje", 404);
             }
             int newStatusId = status != null ? status.Id : session.StatusId == 4 ? 1 : ++session.StatusId;
             var newStatus = _context.SessionStatuses.FirstOrDefault(ss => ss.Id == newStatusId);
             if (newStatus == null)
-            {
                 return _errorService.GetErrorResponse<BasicResponse>("Nowy status jest nieprawidłowy", 404);
-            }
+
             session.StatusId = newStatusId;
             _context.SaveChanges();
-            if (newStatusId == 2 && user.IsEnvoy == true)
+            var changeStatusTx = impactfulStatuses.Any(value => value == newStatusId) ? await changeSessionStatus.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, sessionContract.StatusesParser(newStatusId, true) }) : null; //check if status should be change in contract
+
+            if (changeStatusTx == null || changeStatusTx.Status.Value == new HexBigInteger(1))
+                dbTransaction.Commit();
+            else
             {
-                ConfirmPresence(UserId, SessionId);
+                dbTransaction.Rollback();
+                return _errorService.GetErrorResponse<BasicResponse>("Błąd podczas zmiany statusu", 500);
             }
+
+            if (newStatusId == 2 && user.IsEnvoy == true)
+                ConfirmPresence(UserId, SessionId);
+
             response.Message = "Status został zmieniony";
             return response;
         }
 
-        public BasicResponse ChangeVotingStatus(int UserId, int VotingId, int? StatusId)
+        public async Task<BasicResponse> ChangeVotingStatus(int UserId, int VotingId, int? StatusId)
         {
             BasicResponse response = new BasicResponse();
             SessionVotingStatuses status = null;
             var voting = _context.SessionVotings.Include(s => s.Status).Include(s => s.Session).FirstOrDefault(s => s.Id == VotingId);
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
+            var changeVotingStatusFun = sessionContract.GetSessionContractFunction("changeVotingStatus");
+            var account = sessionContract.GetAccount();
+            var dbTransaction = _context.Database.BeginTransaction();
+
             if (voting == null)
-            {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono głosowania", 404);
-            }
             if (voting.Session.ManagerId != UserId)
-            {
                 return _errorService.GetErrorResponse<SessionResponse>("Nie posiadasz uprawnień do tego posiedzenia", 403);
-            }
             if (StatusId != null)
             {
                 status = _context.SessionVotingStatuses.FirstOrDefault(ss => ss.Id == StatusId);
                 if (status == null)
-                {
                     return _errorService.GetErrorResponse<BasicResponse>("Podano nieprawidłowy status", 404);
-                }
             }
-            if (user == null)
-            {
-                return _errorService.GetErrorResponse<BasicResponse>("Użytkownik nie istnieje", 404);
-            }
+
             int newStatusId = status != null ? status.Id : ++voting.StatusId;
-            var newStatus = _context.SessionStatuses.FirstOrDefault(ss => ss.Id == newStatusId);
+            var newStatus = _context.SessionVotingStatuses.FirstOrDefault(ss => ss.Id == newStatusId);
             if (newStatus == null)
-            {
                 return _errorService.GetErrorResponse<BasicResponse>("Nowy status jest nieprawidłowy", 404);
-            }
             voting.StatusId = newStatusId;
             _context.SaveChanges();
+
+            var changeStatusTx = await changeVotingStatusFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { voting.Session.Id, VotingId, sessionContract.StatusesParser(newStatusId, false), voting.TypeId == 4 ? sessionContractConsts.ListVotingType : sessionContractConsts.SequentialVotingType });
+
+            if (changeStatusTx.Status.Value == new HexBigInteger(1))
+                dbTransaction.Commit();
+            else
+            {
+                dbTransaction.Rollback();
+                return _errorService.GetErrorResponse<BasicResponse>("Błąd podczas zmiany statusu", 500);
+            }
             response.Message = "Status został zmieniony";
             return response;
         }
@@ -790,31 +813,31 @@ namespace Votereum.Services
             BasicResponse response = new BasicResponse();
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             var voting = _context.SessionVotings.FirstOrDefault(v => v.Id == VotingId);
-            //var voteMethod = GetFunction("vote");
-            //var account = GetAccount();
+            var voteInSeqVotingFun = sessionContract.GetSessionContractFunction("voteInSequentialVoting");
+            var account = sessionContract.GetAccount();
+            var dbTransaction = _context.Database.BeginTransaction();
+
             if (voting == null)
-            {
                 return _errorService.GetErrorResponse<BasicResponse>("Głosowanie nie istnieje", 404);
-            }
             if (user.IsEnvoy == false && user.RoleId != 3)
-            {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie masz uprawnień do oddania głosu w tym głosowaniu", 400);
-            }
             if (_context.SessionVotingUsersVotes.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id))
-            {
                 return _errorService.GetErrorResponse<BasicResponse>("Głos został już oddany", 400);
-            }
-            //var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { CandidateNumber });
-            //if (transaction.Status.Value == new HexBigInteger(1))
-            //{
+
             response.Message = "Zagłosowano pomyślnie";
             _context.SessionVotingUsersVotes.Add(new SessionVotingUsersVote { UserId = UserId, VotingId = VotingId });
-            _context.SaveChangesAsync();
-            //}
-            //else
-            //{
-            //    return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas głosowania", 400);
-            //}
+            _context.SaveChanges();
+
+            var voteTx = await voteInSeqVotingFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { voting.SessionId, VotingId, OptionNumber, UserId, user.Name + " " + user.Surname });
+
+            if (voteTx.Status.Value == new HexBigInteger(1))
+                dbTransaction.Commit();
+            else
+            {
+                dbTransaction.Rollback();
+                return _errorService.GetErrorResponse<BasicResponse>("Błąd podczas zmiany statusu", 500);
+            }
+
             return response;
         }
 
@@ -880,7 +903,7 @@ namespace Votereum.Services
                     }
                     if (counter == amountEnvoys)
                         break;
-                    await Task.Delay(100);
+                    await Task.Delay(50);
                 }
 
             }

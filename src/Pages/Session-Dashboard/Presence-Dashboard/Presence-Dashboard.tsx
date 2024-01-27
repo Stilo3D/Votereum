@@ -21,7 +21,7 @@ const PresenceDashboard = (session: ISessionData) => {
         KEYS.PresenceDashboard,
         async () => await getPresentEnvoysList(session.id),
         {
-            refetchInterval: 1000,
+            refetchInterval: 500,
         }
     );
 

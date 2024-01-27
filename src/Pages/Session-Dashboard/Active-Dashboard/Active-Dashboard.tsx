@@ -107,7 +107,7 @@ const ActiveDashboard = (session: ISessionData) => {
                                             {({ index, style }) => (
                                                 <ListItem
                                                     style={style}
-                                                    key={index}
+                                                    key={`Shedule${index}`}
                                                     component="div"
                                                     disablePadding
                                                 >

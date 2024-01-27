@@ -133,7 +133,8 @@ using (var scope = app.Services.CreateScope())
             {
                 new VotingTypes { Name = "Prezydenckie" },
                 new VotingTypes { Name = "Większość zwykła" },
-                new VotingTypes { Name = "Większość absolutna" }
+                new VotingTypes { Name = "Większość absolutna" },
+                new VotingTypes { Name = "Lista" }
             };
             List<VotingStatuses> votingStatuses = new List<VotingStatuses>
             {

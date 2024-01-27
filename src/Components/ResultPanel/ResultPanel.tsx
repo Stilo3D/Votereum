@@ -11,9 +11,9 @@ const ResultPanel = (voting: IActiveSessionVotingData) => {
                 <div className="candidates-container">
                     <div className="option-result">
                         <Progress key={1} nameValue={'ZA'} value={45} />
-                        <Progress key={1} nameValue={'PRZECIW'} value={35} />
+                        <Progress key={2} nameValue={'PRZECIW'} value={35} />
                         <Progress
-                            key={1}
+                            key={3}
                             nameValue={'WSTRZYMAŁO SIĘ'}
                             value={20}
                         />

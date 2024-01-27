@@ -2,6 +2,7 @@
 using Nethereum.Web3;
 using Account = Nethereum.Web3.Accounts.Account;
 using Function = Nethereum.Contracts.Function;
+using consts = Votereum.Utils.SessionContractConsts;
 
 namespace Votereum.Models
 {
@@ -447,6 +448,31 @@ namespace Votereum.Models
         {
             var account = new Account(_configuration["Contract:privateKey"]);
             return account;
+        }
+
+        public string StatusesParser(int status, bool forSessions)
+        {
+            if (forSessions)
+            {
+                switch (status)
+                {
+                    case 0: return consts.NotInitiatedStatus;
+                    case 3: return consts.ActiveStatus;
+                    case 4: return consts.SuspendedStatus;
+                    case 5: return consts.ClosedStatus;
+                    default: return "";
+                }
+            }
+			else
+			{
+                switch (status)
+                {
+                    case 0: return consts.NotInitiatedStatus;
+                    case 1: return consts.ActiveStatus;
+                    case 2: return consts.ClosedStatus;
+                    default: return "";
+                }
+            }
         }
     }
 }
