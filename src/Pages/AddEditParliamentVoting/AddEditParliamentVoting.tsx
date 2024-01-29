@@ -15,6 +15,7 @@ import { KEYS, PATHS } from '../../utils/consts';
 import { ISessionVotingsData } from '../../Models/responses/ISessionVotingsData';
 import { useQuery } from 'react-query';
 import { ISessionData } from '../../Models/responses/ISessionData';
+import AddOptionsToListVoting from '../../Components/AddOptionsToListVoting/AddOptionsToListVoting';
 
 const validationSchema = Yup.object().shape({
     Session: Yup.number().required('Musisz wybrać posiedzenie'),
@@ -38,8 +39,10 @@ const AddEditParliamentVoting = () => {
     const { isLoading, setIsLoading, setSessionVote } = useStore();
     const [errorMessage, setErrorMessage] = useState('');
     const [idUpdate, setIdUpdate] = useState(0);
+    const [listVotingSelected, setListVotingSelected] = useState(false);
+    const [options, setOptions] = useState<string[]>([]);
+
     const params = useParams<{ sessionId: string; votingId: string }>();
-    //const [session, setSession] = useState(null);
     const { getSession } = useSessions();
     const { data: sessionData } = useQuery<ISessionData | null>(
         KEYS.PreparedSession,
@@ -109,6 +112,15 @@ const AddEditParliamentVoting = () => {
             setErrorMessage(response.message);
         }
         setIsLoading(false);
+    };
+
+    const handleAddOption = (optionName: string) => {
+        setOptions([...options, optionName]);
+    };
+    const handleRemoveOption = (optionNr: number) => {
+        const updatedOptions = [...options];
+        updatedOptions.splice(optionNr, 1);
+        setOptions(updatedOptions);
     };
 
     return (
@@ -183,14 +195,35 @@ const AddEditParliamentVoting = () => {
                                                 >
                                                     Wybierz opcję
                                                 </option>
-                                                <option value={2}>
+                                                <option
+                                                    value={2}
+                                                    onClick={() =>
+                                                        setListVotingSelected(
+                                                            false
+                                                        )
+                                                    }
+                                                >
                                                     Większość bezwgledna
                                                 </option>
-                                                <option value={3}>
+                                                <option
+                                                    value={3}
+                                                    onClick={() =>
+                                                        setListVotingSelected(
+                                                            false
+                                                        )
+                                                    }
+                                                >
                                                     Większosć wzgledna
                                                 </option>
-                                                <option value={4}>
-                                                    Głosowanie na liste
+                                                <option
+                                                    value={4}
+                                                    onClick={() =>
+                                                        setListVotingSelected(
+                                                            true
+                                                        )
+                                                    }
+                                                >
+                                                    Głosowanie na listę
                                                 </option>
                                             </Field>
                                             <ErrorMessage
@@ -198,6 +231,16 @@ const AddEditParliamentVoting = () => {
                                                 component="div"
                                                 className="error-message"
                                             />
+                                            {listVotingSelected && (
+                                                <AddOptionsToListVoting
+                                                    onAddOption={
+                                                        handleAddOption
+                                                    }
+                                                    onRemoveOption={
+                                                        handleRemoveOption
+                                                    }
+                                                />
+                                            )}
                                         </div>
                                         <div className="ParliamentVotingField">
                                             <label htmlFor="Order">

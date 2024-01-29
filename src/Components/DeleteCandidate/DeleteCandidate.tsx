@@ -20,7 +20,7 @@ const DeleteCandidate: React.FC<DeleteCandidateProps> = ({
 
     return (
         <div className="removeLinkDiv">
-            <a className="removeLink" href="#" onClick={display}>
+            <a className="removeLink" onClick={display}>
                 Usuń
             </a>
         </div>

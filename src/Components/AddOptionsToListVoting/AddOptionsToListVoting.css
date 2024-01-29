@@ -1,0 +1,16 @@
+.error-message {
+    color: red;
+    font-size: 1rem;
+}
+
+.input-text {
+    -moz-appearance: none;
+    appearance: none;
+}
+.header-of-option {
+    font-weight: 300;
+    font-size: 0.8em;
+}
+.smallLabel-option {
+    font-size: 0.6em;
+}
