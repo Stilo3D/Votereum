@@ -244,7 +244,6 @@ namespace Votereum.Services
                     Name = voting.Name,
                     Description = voting.Description,
                     TypeId = voting.TypeId,
-                    TypeName = voting.Type.Name,
                     StatusId = voting.StatusId,
                     SessionId = voting.SessionId,
                     Order = voting.Order,
@@ -254,23 +253,25 @@ namespace Votereum.Services
                     VotesNumber = _context.SessionVotingUsersVotes.Where(sv => sv.VotingId == voting.Id).Count(),
                 };
 
+                var sessionVotingsResults = await getResultsFun.CallDeserializingToObjectAsync<SessionSeqVotingResults>(account.Address, null, null, new object[] { SessionId, newVoting.Id });
+
+                newVoting.abstainVotesNumber = sessionVotingsResults.votesAbstain.Count();  //assign results to voting
+                newVoting.forVotesNumber = sessionVotingsResults.votesFor.Count();
+                newVoting.againstVotesNumber = sessionVotingsResults.votesAgainst.Count();
+
                 if (voting.StatusId == 1)
                 {
                     var vote = _context.SessionVotingUsersVotes.FirstOrDefault(v => v.UserId == UserId && v.VotingId == voting.Id);
                     if (vote != null)
-                    {
                         newVoting.Voted = true;
-                    }
                     response.ActiveVoting = newVoting;
                 }
                 if (voting.StatusId == 2)
-                {
                     response.LastVoting = newVoting;
-                }
+
 
                 response.Votings.Add(newVoting);
             }
-            //var sessionVotingsResults = await getResultsFun.CallDeserializingToObjectAsync<SessionSeqVotingResults>(account.Address, null, null, new object[] { SessionId, 12 });
 
 
 
@@ -283,21 +284,19 @@ namespace Votereum.Services
         public async Task<PresentEnvoysResponse> GetPresentEnvoys(int UserId, int SessionId)
         {
             PresentEnvoysResponse response = new();
-            var SessionDate = _context.SessionDates.Include(sd => sd.Session).FirstOrDefault(sd => sd.Date.ToString("dd/mm/yyy").Equals(DateTime.Now.ToString("dd/mm/yyy")) && sd.SessionId == SessionId);
+            var SessionDate = _context.SessionDates.FirstOrDefault(sd => sd.SessionId == SessionId && sd.Date.DayOfYear == DateTime.Now.DayOfYear && sd.Date.Year == DateTime.Now.Year);    //check if date is today
             if (SessionDate == null)
-            {
                 return _errorService.GetErrorResponse<PresentEnvoysResponse>("Na dzisiejszy dzień nie są zaplanowane posiedzenia", 404);
-            }
+
             var AttedanceEnvoysList = _context.EnvoysAttendance.Include(ae => ae.Envoy).Where(ae => ae.SessionDateId == SessionDate.Id).ToList();
             foreach (var attendance in AttedanceEnvoysList)
-            {
                 response.Envoys.Add(new PresentEnvoy
                 {
                     Id = attendance.EnvoyId,
                     Name = attendance.Envoy.Name,
                     Surname = attendance.Envoy.Surname,
                 });
-            }
+
             response.NumberOfPresent = AttedanceEnvoysList.Count;
             response.IsQuorum = AttedanceEnvoysList.Count >= 231;
             return response;
