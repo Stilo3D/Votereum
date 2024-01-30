@@ -4,4 +4,5 @@ export interface IUsersData {
     surname: string;
     pesel: string;
     roleId: number;
+    position: string;
 }

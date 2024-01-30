@@ -182,7 +182,7 @@ const FillPresidentialVotingData = () => {
                                         {fieldsDisabled
                                             ? 'Głosowanie prezydenckie ' +
                                               endDate?.getFullYear()
-                                            : 'Uzupełnij procedurę głosowania'}
+                                            : 'Uzupełnij głosowanie prezydenckie'}
                                     </h1>
                                     <div className="input-div">
                                         <div>
