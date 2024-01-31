@@ -9,4 +9,5 @@ export interface ISessionVotingsData {
     sessionId: number;
     typeId: number;
     results: IVoteResult[];
+    listOptions?: string[];
 }

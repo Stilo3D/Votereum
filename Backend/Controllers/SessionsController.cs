@@ -157,13 +157,13 @@ namespace Votereum.Controllers
 
         [HttpGet(EndpointsNames.GetSessionVoting)]
         [Authorize(Roles = RoleAccessRights.Manager)]
-        public ActionResult<SessionVotingResponse> GetSessionVoting(int VotingId)
+        public async Task<ActionResult<SessionVotingResponse>> GetSessionVoting(int VotingId)
         {
             SessionVotingResponse response;
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = _sessionService.GetSessionVoting(userId, VotingId);
+                response = await _sessionService.GetSessionVoting(userId, VotingId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -226,7 +226,7 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = await _sessionService.InsertSessionVoting(userId, req.SessionId, req.TypeId, req.Order, req.Name, req.Description);
+                response = await _sessionService.InsertSessionVoting(userId, req.SessionId, req.TypeId, req.Order, req.Name, req.Description,  req.ListOptions);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

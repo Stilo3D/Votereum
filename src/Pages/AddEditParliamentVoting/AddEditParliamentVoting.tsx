@@ -41,6 +41,7 @@ const AddEditParliamentVoting = () => {
     const [idUpdate, setIdUpdate] = useState(0);
     const [listVotingSelected, setListVotingSelected] = useState(false);
     const [options, setOptions] = useState<string[]>([]);
+    const [optionsIncluded, setOptionsIncluded] = useState(false);
 
     const params = useParams<{ sessionId: string; votingId: string }>();
     const { getSession } = useSessions();
@@ -69,7 +70,7 @@ const AddEditParliamentVoting = () => {
                     const data = JSON.stringify(response.data);
                     const votesData = JSON.parse(data);
                     const voting: ISessionVotingsData = votesData.session;
-                    if (voting) {
+                    if (voting)
                         setInitialValues({
                             Session: voting?.sessionId,
                             VotingType: voting?.typeId,
@@ -77,7 +78,13 @@ const AddEditParliamentVoting = () => {
                             Title: voting?.name,
                             Description: voting?.description,
                         });
+                    if (voting.listOptions != null) {
+                        setOptionsIncluded(true);
+                        setOptions(voting.listOptions);
                     }
+                    if (voting.listOptions?.length == 0 && voting.typeId == 4)
+                        setListVotingSelected(true); //if list is empty then include addition form
+
                     setSessionVote(voting);
                 }
             }
@@ -93,24 +100,29 @@ const AddEditParliamentVoting = () => {
     const handleSubmit = async (values: ICreateParliamentVotingState) => {
         setIsLoading(true);
         let response;
-        if (idUpdate == 0) {
-            response = await createParliamentVoting(values);
-        } else {
+        if (idUpdate == 0)
+            response =
+                values.VotingType == 4
+                    ? await createParliamentVoting({
+                          ...values,
+                          ListOptions: options,
+                      })
+                    : await createParliamentVoting(values);
+        else {
             values.IdUpdate = idUpdate;
             response = await updateParliamentVoting(values);
         }
+
         if (response.succeed) {
             Navigate(PATHS.SessionDashboard + params.sessionId);
             showSnackbar(response.message || '', 'success');
-        } else {
+        } else
             showSnackbar(
                 response.message || 'Wystąpił nieoczekiwany błąd',
                 'error'
             );
-        }
-        if (response.message) {
-            setErrorMessage(response.message);
-        }
+
+        if (response.message) setErrorMessage(response.message);
         setIsLoading(false);
     };
 
@@ -241,6 +253,28 @@ const AddEditParliamentVoting = () => {
                                                     }
                                                 />
                                             )}
+                                            {optionsIncluded &&
+                                                !listVotingSelected && //situation when user opens list voting form and the list is empty
+                                                options.map((option, index) => (
+                                                    <div
+                                                        key={index}
+                                                        className="VotingType"
+                                                    >
+                                                        <label
+                                                            htmlFor={`Candidates[${index}]`}
+                                                            className="smallLabel-option"
+                                                        >
+                                                            Opcja {index + 1}:
+                                                        </label>
+                                                        <Field
+                                                            type="text"
+                                                            value={option}
+                                                            name={`Options[${index}]`}
+                                                            className="input-text"
+                                                            disabled
+                                                        />
+                                                    </div>
+                                                ))}
                                         </div>
                                         <div className="ParliamentVotingField">
                                             <label htmlFor="Order">

@@ -5,9 +5,7 @@ import DeleteCandidate from '../DeleteCandidate/DeleteCandidate';
 import AddCandidateDialog from '../AddCandidateDialog/AddCanddiateDialog';
 
 const AddOptionsToListVoting: React.FC<AddOptionsToListVotingProps> = ({
-    // eslint-disable-next-line react/prop-types
     onAddOption,
-    // eslint-disable-next-line react/prop-types
     onRemoveOption,
 }) => {
     const [options, setOptions] = useState<string[]>([]);

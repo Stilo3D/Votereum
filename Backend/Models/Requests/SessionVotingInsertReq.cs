@@ -12,5 +12,6 @@ namespace Votereum.Models.Requests
         public string Description { get; set; }
         public int TypeId { get; set; }
         public int UpdateId { get; set; }
+        public string[]? ListOptions { get; set; }
     }
 }

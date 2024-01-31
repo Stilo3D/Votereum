@@ -74,6 +74,7 @@ const usePutData = () => {
                     Order: data.Order,
                     Name: data.Title,
                     Description: data.Description,
+                    ListOptions: data.ListOptions,
                 }
             );
             const message = await response.data.message;
