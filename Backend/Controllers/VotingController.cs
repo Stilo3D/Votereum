@@ -7,6 +7,7 @@ using Org.BouncyCastle.Ocsp;
 using System.Security.Claims;
 using Votereum.Data;
 using Votereum.Models;
+using Votereum.Models.Dtos;
 using Votereum.Models.Requests;
 using Votereum.Models.Responses;
 using Votereum.Models.Responses.Data;
@@ -87,7 +88,7 @@ namespace Votereum.Controllers
             }
             return _httpService.HttpOK(response);
         }
-        
+
         [HttpGet(EndpointsNames.GetActiveVoting)]
         [Authorize(Roles = RoleAccessRights.All)]
         public async Task<ActionResult<VotingResponse>> GetActiveVotingProcedure()
@@ -98,8 +99,8 @@ namespace Votereum.Controllers
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
                 response = await _votingService.GetActiveVotingProcedure(userId);
 
-                if (response.ErrorCode != 0)                
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);                
+                if (response.ErrorCode != 0)
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
             }
             catch (Exception ex)
             {
@@ -363,5 +364,62 @@ namespace Votereum.Controllers
             }
             return _httpService.HttpOK(response);
         }
+
+        [HttpGet(EndpointsNames.GetPDFResults)]
+        public ActionResult<string> GetPDFResults(int VotingId)
+        {
+            byte[] response;
+            FileContentResult file;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                var results = _votingService.GetVotingResults(userId, VotingId);
+
+                var list = new List<ResultDto>();
+                list.Add(new ResultDto { Name = "ZA", Result = 248, ResultType = "głosów" });
+                list.Add(new ResultDto { Name = "PRZECIW", Result = 194, ResultType = "głosów" });
+                list.Add(new ResultDto { Name = "WSTRZYMUJE SIĘ", Result = 18, ResultType = "głosów" });
+
+                var votesList = new List<(string, string)>();
+
+                var users = _context.Users.Where(u => u.RoleId == 3 || u.IsEnvoy == true).ToList();
+                int i = 0;
+                for (i = 0; i < users.Count; i++)
+                {
+                    if (i < 248)
+                    {
+                        votesList.Add(new(users[i].Name + " " + users[i].Surname, "ZA"));
+                    }
+                    else if (i< 442)
+                    { 
+                        votesList.Add(new(users[i].Name + " " + users[i].Surname, "PRZECIW"));
+                    }
+                    else
+                    {
+                        votesList.Add(new(users[i].Name + " " + users[i].Surname, "WSTRZYMUJĘ\nSIĘ"));
+                    }
+                }
+
+                var dto = new PDFGenerateDto { Name = "Głosowanie 1 na V posiedzeniu sejmu", OptionsHeader = "Wybór", ResultHeader = "Ilość Posłow", Position = users[0].Position, Signature = users[0].Name + " " + users[0].Surname, IsPublic = true, Votes = votesList };
+                response = PDFGenerator.PDFGenerate(list, dto);
+                return File(response, "application/pdf", "Wynik.pdf");
+                //if (response.ErrorCode != 0)
+                //    return _httpService.HttpResult(response.ErrorCode, response.Message);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return file;
+        }
     }
 }
+
+/*
+ * 
+ *                 list.Add(new PDFGenerateDto { Name = "ZA", Result = 200, ResultType = "głosów" });
+                list.Add(new PDFGenerateDto { Name = "PRZECIW", Result = 100, ResultType = "głosów" });
+                list.Add(new PDFGenerateDto { Name = "WSTRZYMUJE SIĘ", Result = 20, ResultType = "głosów" });
+                response = PDFGenerator.PDFGenerate(list,"Głosowanie 1 na V posiedzeniu sejmu", 1, false);
+ * 
+ * */
