@@ -617,4 +617,4 @@ contract SessionData {
     // }
 }
 
-//Address of newest contract - 0x7A060EBF55CEAd2ab87970438ed2b21774B1DcF8
+//Address of newest contract - 0x368173A7e408FF39DeEf8dd98d1230a3F40E3E09
