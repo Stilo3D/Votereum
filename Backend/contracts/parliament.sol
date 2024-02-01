@@ -58,7 +58,7 @@ contract SessionData {
     }
 
     modifier requireOwner() {
-        require(msg.sender == owner, "Not permitted to call a method");
+        require(msg.sender == owner, "Not permitted to call func");
         _;
     }
 
@@ -85,7 +85,7 @@ contract SessionData {
         else if (data == Statuses.Suspended) return "suspended";
         else if (data == Statuses.Undefined) return "undefined";
 
-        revert("Invalid enum provided");
+        revert();
     }
 
     function stringEqual(string memory a, string memory b)
@@ -127,7 +127,7 @@ contract SessionData {
         else if (stringEqual(status, "suspended")) return Statuses.Suspended;
         else if (stringEqual(status, "closed")) return Statuses.Closed;
 
-        revert("Provided status is invalid");
+        revert("Invalid Status");
     }
 
     function checkIfVotingExists(
@@ -135,14 +135,8 @@ contract SessionData {
         uint256 votingId,
         string memory votingType
     ) internal view returns (bool) {
-        require(
-            checkSessionExists(sessionId),
-            "Session with provided ID doesnt exist!"
-        );
-        require(
-            validVotingType(votingType),
-            "Provided type of voting is invalid"
-        );
+        require(checkSessionExists(sessionId), "Session with ID not exists");
+        require(validVotingType(votingType), "Type of voting is invalid");
 
         uint256 indexOfSession = findSessionIndex(sessionId);
 
@@ -173,10 +167,7 @@ contract SessionData {
         view
         returns (bool)
     {
-        require(
-            checkSessionExists(sessionId),
-            "Session with provided ID doesnt exist!"
-        );
+        require(checkSessionExists(sessionId), "Session not exists");
 
         uint256 indexOfSession = findSessionIndex(sessionId);
         if (sessions[indexOfSession].status == Statuses.Closed) return true;
@@ -190,12 +181,9 @@ contract SessionData {
     ) internal view returns (bool) {
         require(
             checkIfVotingExists(sessionId, votingId, votingType),
-            "Voting with provided ID doesnt exist in the session!"
+            "Voting with provided ID doesnt exist"
         );
-        require(
-            validVotingType(votingType),
-            "Provided type of voting is invalid"
-        );
+        require(validVotingType(votingType));
 
         uint256 indexOfSession = findSessionIndex(sessionId);
         uint256 indexOfVoting = findVotingIndex(
@@ -226,12 +214,9 @@ contract SessionData {
     ) internal view returns (uint256) {
         require(
             checkIfVotingExists(sessionId, votingId, votingType),
-            "Voting with provided ID doesnt exist in the session!"
+            "Voting with provided ID not exists"
         );
-        require(
-            validVotingType(votingType),
-            "Provided type of voting is invalid"
-        );
+        require(validVotingType(votingType), "Invalid type");
 
         uint256 indexOfSession = findSessionIndex(sessionId);
 
@@ -256,11 +241,18 @@ contract SessionData {
         return 0;
     }
 
+    function checkIfEnvoyVoted(EnvoyData[] memory envoysList, uint256 id)
+        internal
+        pure
+        returns (bool)
+    {
+        for (uint256 i = 0; i < envoysList.length; i++)
+            if (envoysList[i].id == id) return true;
+        return false;
+    }
+
     function addSession(uint256 sessionId) external requireOwner {
-        require(
-            !checkSessionExists(sessionId),
-            "Session with provided ID exists already"
-        );
+        require(!checkSessionExists(sessionId), "Session ID exists");
 
         sessions.push();
         Session storage newSession = sessions[sessions.length - 1];
@@ -272,10 +264,7 @@ contract SessionData {
         external
         requireOwner
     {
-        require(
-            !checkIfSessionIsClosed(sessionId),
-            "Session with provided ID is closed"
-        );
+        require(!checkIfSessionIsClosed(sessionId), "Session closed");
 
         uint256 index = findSessionIndex(sessionId);
         sessions[index].status = getEnumStatusFromString(newStatus);
@@ -291,10 +280,7 @@ contract SessionData {
             !checkIfVotingIsClosed(sessionId, votingId, votingType),
             "Voting is closed"
         );
-        require(
-            validVotingType(votingType),
-            "Provided type of voting is invalid"
-        );
+        require(validVotingType(votingType), "Provided type is invalid");
 
         uint256 indexOfSession = findSessionIndex(sessionId);
         uint256 indexOfVoting = findVotingIndex(
@@ -314,7 +300,7 @@ contract SessionData {
             return;
         }
 
-        revert("Error during change of voting status");
+        revert();
     }
 
     function getSessionStatus(uint256 sessionId)
@@ -323,10 +309,7 @@ contract SessionData {
         requireOwner
         returns (string memory)
     {
-        require(
-            checkSessionExists(sessionId),
-            "Session with provided ID doesnt exist!"
-        );
+        require(checkSessionExists(sessionId), "Session with ID doesnt exist!");
         uint256 index = findSessionIndex(sessionId);
 
         return returnStringFromEnum(sessions[index].status);
@@ -341,12 +324,9 @@ contract SessionData {
         require(
             checkSessionExists(sessionId) &&
                 !checkIfVotingExists(sessionId, votingId, votingType),
-            "Session with provided ID doesnt exist or there is already voting with provided ID created!"
+            "Session ID doesnt exist or  voting with ID is created!"
         );
-        require(
-            validVotingType(votingType),
-            "Provided type of voting is invalid"
-        );
+        require(validVotingType(votingType), "Invalid type");
 
         uint256 index = findSessionIndex(sessionId);
 
@@ -378,7 +358,7 @@ contract SessionData {
     ) external view requireOwner returns (string memory) {
         require(
             checkIfVotingExists(sessionId, votingId, votingType),
-            "Voting with provided ID doesnt exist!"
+            "Voting ID doesnt exist!"
         );
         require(
             validVotingType(votingType),
@@ -441,17 +421,21 @@ contract SessionData {
     function addOptionsToListVoting(
         uint256 sessionId,
         uint256 votingId,
-        string[] memory votingOptions
+        string[] memory votingOptions,
+        uint256 optionsNumberToChoose
     ) external requireOwner {
         require(
             votingOptions.length > 0 &&
                 !checkIfVotingIsClosed(sessionId, votingId, "list"),
-            "Voting with provided ID doesnt exist or options array is empty or voting status is invalid!"
+            "Voting doesnt exist/options array empty/voting status invalid!"
         );
 
         uint256 index = findSessionIndex(sessionId);
         uint256 indexOfVoting = findVotingIndex(sessionId, votingId, "list");
 
+        sessions[index]
+            .listVotings[indexOfVoting]
+            .optionsToChoose = optionsNumberToChoose;
         for (uint256 i = 0; i < votingOptions.length; i++) {
             ListOption[] storage refResults = sessions[index]
                 .listVotings[indexOfVoting]
@@ -496,7 +480,7 @@ contract SessionData {
     {
         require(
             checkIfVotingExists(sessionId, votingId, "list"),
-            "Voting with provided ID doesnt exist!"
+            "Voting ID doesnt exist!"
         );
 
         uint256 index = findSessionIndex(sessionId);
@@ -520,7 +504,7 @@ contract SessionData {
     {
         require(
             checkIfVotingExists(sessionId, votingId, "sequential"),
-            "Voting with provided ID doesnt exist!"
+            "Voting ID doesnt exist!"
         );
 
         uint256 index = findSessionIndex(sessionId);
@@ -545,7 +529,7 @@ contract SessionData {
     ) external requireOwner {
         require(
             !checkIfVotingIsClosed(sessionId, votingId, "sequential"),
-            "Voting with provided ID doesnt exist or its status is invalid!"
+            "Voting not exists or closed!"
         );
 
         EnvoyData memory voter = EnvoyData(envoyName, envoyId);
@@ -558,6 +542,10 @@ contract SessionData {
         SequentialVoting storage votingRef = sessions[index].sequentialVotings[
             indexOfVoting
         ];
+
+        require(!checkIfEnvoyVoted(votingRef.pro, envoyId));
+        require(!checkIfEnvoyVoted(votingRef.against, envoyId));
+        require(!checkIfEnvoyVoted(votingRef.abstain, envoyId));
         if (vote == -1) {
             votingRef.against.push(voter);
             return;
@@ -568,7 +556,11 @@ contract SessionData {
             votingRef.abstain.push(voter);
             return;
         }
-        revert("Invalid vote!");
+        revert();
+    }
+
+    function getSessionsData() external view returns (Session[] memory) {
+        return (sessions);
     }
 
     function voteInListVoting(
@@ -580,7 +572,7 @@ contract SessionData {
     ) external requireOwner {
         require(
             !checkIfVotingIsClosed(sessionId, votingId, "list"),
-            "Voting with provided ID doesnt exist!"
+            "Voting not exists!"
         );
 
         EnvoyData memory voter = EnvoyData(envoyName, envoyId);
@@ -590,33 +582,38 @@ contract SessionData {
             indexOfVoting
         ];
 
+        for (uint256 i = 0; i < votingRef.results.length; i++) {
+            require(!checkIfEnvoyVoted(votingRef.results[i].voters, envoyId));
+        }
+
         for (uint256 i = 0; i < votingRef.results.length; i++)
             if (votingRef.results[i].id == optionId) {
                 votingRef.results[i].voters.push(voter);
                 return;
             }
-        revert("Invalid vote!");
+        revert();
     }
 
-    // modifier requireVotingWithStatus(string memory status) {
-    //     if (votings.length == 0)
-    //         //if there is no votings created
-    //         _;
-    //     else
-    //         require(
-    //             keccak256(bytes(votings[indexOfActiveVoting].status)) ==
-    //                 keccak256(bytes(status)),
-    //             string(abi.encodePacked("No voting with status: ", status))
-    //         );
-    //     _;
-    // }
+    // function getSessionsVotingIds(uint256 sessionId)
+    //     external
+    //     view
+    //     returns (uint256[] memory, uint256[] memory)
+    // {
+    //     uint256 index = findSessionIndex(sessionId);
 
-    // function clearState() external requireOwner {
-    //     indexOfActiveVoting = 0;
-    //     votingActive = false;
-    //     candidatesAdded = false;
+    //     uint256[] memory a = new uint256[](sessions[index].listVotings.length);
+    //     uint256[] memory b = new uint256[](
+    //         sessions[index].sequentialVotings.length
+    //     );
 
-    //     delete votings;
+    //     for (uint256 i = 0; i < sessions[index].listVotings.length; i++) {
+    //         a[i] = sessions[index].listVotings[i].id;
+    //     }
+    //     for (uint256 i = 0; i < sessions[index].sequentialVotings.length; i++) {
+    //         b[i] = sessions[index].sequentialVotings[i].id;
+    //     }
+
+    //     return (a, b);
     // }
 }
 

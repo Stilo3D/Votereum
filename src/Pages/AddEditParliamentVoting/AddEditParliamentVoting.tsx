@@ -110,7 +110,13 @@ const AddEditParliamentVoting = () => {
                     : await createParliamentVoting(values);
         else {
             values.IdUpdate = idUpdate;
-            response = await updateParliamentVoting(values);
+            response =
+                values.VotingType == 4
+                    ? await updateParliamentVoting({
+                          ...values,
+                          ListOptions: options,
+                      })
+                    : await updateParliamentVoting(values);
         }
 
         if (response.succeed) {

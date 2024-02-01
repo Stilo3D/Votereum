@@ -24,7 +24,6 @@ const VotePanel = (voting: IActiveSessionVotingData) => {
     const showSnackbar = useSnackbar();
 
     const handleSubmit = async (values: ISendVoteForSessionVoting) => {
-        console.log(values);
         setIsLoading(true);
         const res = await sendVoteForSessionVoting(values);
         if (res.succeed) showSnackbar('Zagłosowano pomyślnie', 'success');
@@ -58,6 +57,7 @@ const VotePanel = (voting: IActiveSessionVotingData) => {
                                     <a className="vote-description">
                                         {voting?.description}
                                     </a>
+
                                     <div className="candidates-container">
                                         <div
                                             key={1}
@@ -152,6 +152,7 @@ const VotePanel = (voting: IActiveSessionVotingData) => {
                                             </div>
                                         )}
                                     </div>
+
                                     <div className="vote-buttons-div">
                                         <Button
                                             type="submit"

@@ -247,7 +247,7 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = await _sessionService.UpdateSessionVoting(userId, req.UpdateId, req.SessionId, req.TypeId, req.Order, req.Name, req.Description);
+                response = await _sessionService.UpdateSessionVoting(userId, req.UpdateId, req.SessionId, req.TypeId, req.Order, req.Name, req.Description, req.ListOptions);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

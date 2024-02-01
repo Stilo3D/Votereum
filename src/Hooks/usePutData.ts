@@ -96,6 +96,7 @@ const usePutData = () => {
                     Name: data.Title,
                     Description: data.Description,
                     UpdateId: data.IdUpdate,
+                    ListOptions: data.ListOptions,
                 }
             );
             const message = await response.data.message;

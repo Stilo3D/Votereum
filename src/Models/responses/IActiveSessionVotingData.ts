@@ -15,6 +15,7 @@ export interface IActiveSessionVotingData {
     againstVotesNumber?: number;
     abstainVotesNumber?: number;
     listVotingResults?: listVotingResults[];
+    listOptions?: string[];
 }
 
 interface listVotingResults {

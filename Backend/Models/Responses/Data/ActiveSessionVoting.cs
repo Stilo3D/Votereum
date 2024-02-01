@@ -17,5 +17,6 @@
         public int forVotesNumber { get; set; }
         public int abstainVotesNumber { get; set; }
         public int againstVotesNumber { get; set; }
+        public List<string> listOptions { get; set; }
     }
 }

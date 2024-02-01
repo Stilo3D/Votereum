@@ -3,6 +3,7 @@ using Nethereum.Web3;
 using Account = Nethereum.Web3.Accounts.Account;
 using Function = Nethereum.Contracts.Function;
 using consts = Votereum.Utils.SessionContractConsts;
+using Microsoft.OpenApi.Validations;
 
 namespace Votereum.Models
 {
@@ -15,6 +16,7 @@ namespace Votereum.Models
         }
         private Contract GetContract()
         {
+
             var abi = @"[
 	{
 		""inputs"": [
@@ -32,6 +34,11 @@ namespace Votereum.Models
 				""internalType"": ""string[]"",
 				""name"": ""votingOptions"",
 				""type"": ""string[]""
+			},
+			{
+				""internalType"": ""uint256"",
+				""name"": ""optionsNumberToChoose"",
+				""type"": ""uint256""
 			}
 		],
 		""name"": ""addOptionsToListVoting"",
@@ -383,6 +390,180 @@ namespace Votereum.Models
 		""type"": ""function""
 	},
 	{
+		""inputs"": [],
+		""name"": ""getSessionsData"",
+		""outputs"": [
+			{
+				""components"": [
+					{
+						""internalType"": ""uint256"",
+						""name"": ""id"",
+						""type"": ""uint256""
+					},
+					{
+						""internalType"": ""enum SessionData.Statuses"",
+						""name"": ""status"",
+						""type"": ""uint8""
+					},
+					{
+						""components"": [
+							{
+								""internalType"": ""uint256"",
+								""name"": ""id"",
+								""type"": ""uint256""
+							},
+							{
+								""internalType"": ""string"",
+								""name"": ""name"",
+								""type"": ""string""
+							},
+							{
+								""internalType"": ""enum SessionData.Statuses"",
+								""name"": ""status"",
+								""type"": ""uint8""
+							},
+							{
+								""internalType"": ""uint256"",
+								""name"": ""totalVotesNumber"",
+								""type"": ""uint256""
+							},
+							{
+								""components"": [
+									{
+										""internalType"": ""string"",
+										""name"": ""fullname"",
+										""type"": ""string""
+									},
+									{
+										""internalType"": ""uint256"",
+										""name"": ""id"",
+										""type"": ""uint256""
+									}
+								],
+								""internalType"": ""struct SessionData.EnvoyData[]"",
+								""name"": ""pro"",
+								""type"": ""tuple[]""
+							},
+							{
+								""components"": [
+									{
+										""internalType"": ""string"",
+										""name"": ""fullname"",
+										""type"": ""string""
+									},
+									{
+										""internalType"": ""uint256"",
+										""name"": ""id"",
+										""type"": ""uint256""
+									}
+								],
+								""internalType"": ""struct SessionData.EnvoyData[]"",
+								""name"": ""against"",
+								""type"": ""tuple[]""
+							},
+							{
+								""components"": [
+									{
+										""internalType"": ""string"",
+										""name"": ""fullname"",
+										""type"": ""string""
+									},
+									{
+										""internalType"": ""uint256"",
+										""name"": ""id"",
+										""type"": ""uint256""
+									}
+								],
+								""internalType"": ""struct SessionData.EnvoyData[]"",
+								""name"": ""abstain"",
+								""type"": ""tuple[]""
+							}
+						],
+						""internalType"": ""struct SessionData.SequentialVoting[]"",
+						""name"": ""sequentialVotings"",
+						""type"": ""tuple[]""
+					},
+					{
+						""components"": [
+							{
+								""internalType"": ""uint256"",
+								""name"": ""id"",
+								""type"": ""uint256""
+							},
+							{
+								""internalType"": ""string"",
+								""name"": ""name"",
+								""type"": ""string""
+							},
+							{
+								""internalType"": ""enum SessionData.Statuses"",
+								""name"": ""status"",
+								""type"": ""uint8""
+							},
+							{
+								""internalType"": ""uint256"",
+								""name"": ""totalVotesNumber"",
+								""type"": ""uint256""
+							},
+							{
+								""internalType"": ""uint256"",
+								""name"": ""optionsToChoose"",
+								""type"": ""uint256""
+							},
+							{
+								""components"": [
+									{
+										""internalType"": ""string"",
+										""name"": ""name"",
+										""type"": ""string""
+									},
+									{
+										""internalType"": ""uint256"",
+										""name"": ""id"",
+										""type"": ""uint256""
+									},
+									{
+										""internalType"": ""uint256"",
+										""name"": ""votesNumber"",
+										""type"": ""uint256""
+									},
+									{
+										""components"": [
+											{
+												""internalType"": ""string"",
+												""name"": ""fullname"",
+												""type"": ""string""
+											},
+											{
+												""internalType"": ""uint256"",
+												""name"": ""id"",
+												""type"": ""uint256""
+											}
+										],
+										""internalType"": ""struct SessionData.EnvoyData[]"",
+										""name"": ""voters"",
+										""type"": ""tuple[]""
+									}
+								],
+								""internalType"": ""struct SessionData.ListOption[]"",
+								""name"": ""results"",
+								""type"": ""tuple[]""
+							}
+						],
+						""internalType"": ""struct SessionData.ListVoting[]"",
+						""name"": ""listVotings"",
+						""type"": ""tuple[]""
+					}
+				],
+				""internalType"": ""struct SessionData.Session[]"",
+				""name"": """",
+				""type"": ""tuple[]""
+			}
+		],
+		""stateMutability"": ""view"",
+		""type"": ""function""
+	},
+	{
 		""inputs"": [
 			{
 				""internalType"": ""uint256"",
@@ -463,8 +644,8 @@ namespace Votereum.Models
                     default: return "";
                 }
             }
-			else
-			{
+            else
+            {
                 switch (status)
                 {
                     case 0: return consts.NotInitiatedStatus;

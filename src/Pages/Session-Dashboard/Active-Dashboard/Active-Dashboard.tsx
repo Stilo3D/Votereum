@@ -13,6 +13,7 @@ import { IActiveSessionVotingData } from '../../../Models/responses/IActiveSessi
 import VotePanel from '../../../Components/VotePanel/VotePanel';
 import ResultPanel from '../../../Components/ResultPanel/ResultPanel';
 import Button from '../../../Components/Button/Button';
+import ListVotingPanel from '../../../Components/ListVotingPanel/ListVotingPanel';
 
 const ActiveDashboard = (session: ISessionData) => {
     const navigate = useNavigate();
@@ -135,7 +136,11 @@ const ActiveDashboard = (session: ISessionData) => {
                             </h2>
                             {activeVoting != null && (
                                 <div className="voting-panel">
-                                    <VotePanel {...activeVoting} />
+                                    {activeVoting.typeId != 4 ? (
+                                        <VotePanel {...activeVoting} />
+                                    ) : (
+                                        <ListVotingPanel {...activeVoting} />
+                                    )}
                                     {activeVoting !== undefined && (
                                         <h2 className="votes-number-header">
                                             Liczba posłów którzy oddali głos:{' '}

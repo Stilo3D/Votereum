@@ -10,7 +10,7 @@ namespace Votereum.Services.Interfaces
         SessionResponse GetSession(int UserId, int SessionId);
         SessionResponse GetCurrentSession();
         Task<SessionsResponse> GetSessions();
-        VotingProcedureResponse GetSessionForEdit(int UserId,int SessionId);
+        VotingProcedureResponse GetSessionForEdit(int UserId, int SessionId);
         SessionVotingsResponse GetSessionVotings(int UserId, int SessionId);
         SessionDatesResponse GetSessionDates(int SessionId);
         Task<ActiveSessionVotingsResponse> GetActiveSessionVotings(int UserId, int SessionId);
@@ -20,7 +20,7 @@ namespace Votereum.Services.Interfaces
         BasicResponse UpdateSession(int UserId, int UpdateVotingId, string Name, string Description, int ManagerId);
         Task<SessionVotingResponse> GetSessionVoting(int UserId, int VotingId);
         Task<BasicResponse> InsertSessionVoting(int UserId, int SessionId, int TypeId, int Order, string Name, string Description, string?[] ListOptions);
-        Task<BasicResponse> UpdateSessionVoting(int UserId, int UpdateVotingId, int SessionId, int TypeId, int Order, string Name, string Description);
+        Task<BasicResponse> UpdateSessionVoting(int UserId, int UpdateVotingId, int SessionId, int TypeId, int Order, string Name, string Description, string?[] ListOptions);
         Task<BasicResponse> ChangeStatusAsync(int UserId, int SessionId, int? StatusId);
         Task<BasicResponse> ChangeVotingStatus(int UserId, int VotingId, int? StatusId);
         ScheduleResponse GetSchedulePoints(int UserId, int SessionId);

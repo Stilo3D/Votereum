@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.EntityFrameworkCore;
+using Nethereum.ABI.FunctionEncoding.Attributes;
 using Nethereum.Hex.HexTypes;
 using System.Globalization;
 using Votereum.Data;
@@ -219,12 +220,27 @@ namespace Votereum.Services
 
         }
 
+        [FunctionOutput]
+        public class Kurwaaaa
+        {
+            [Parameter("uint[]", "listIds", 1)]
+            public List<int> listIds { get; set; }
+            [Parameter("uint[]", "seq", 2)]
+            public List<int> seqIds { get; set; }
+
+
+        }
         public async Task<ActiveSessionVotingsResponse> GetActiveSessionVotings(int UserId, int SessionId)//HEREE
         {
             var session = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).FirstOrDefault(session => session.Id == SessionId);
             var votings = _context.SessionVotings.Include(v => v.Type).Where(v => v.SessionId == SessionId).ToList().OrderBy(v => v.Order);
             var getResultsFun = sessionContract.GetSessionContractFunction("getResultsFromSequentialVoting");
+            var getOptionsFunc = sessionContract.GetSessionContractFunction("getOptionsFromListVoting");
+            var XDDDDDDDDDDDDDDDD = sessionContract.GetSessionContractFunction("getSessionsVotingIds");
             var account = sessionContract.GetAccount();
+            var kurwa = await XDDDDDDDDDDDDDDDD.CallDeserializingToObjectAsync<Kurwaaaa>(account.Address, null, null, new object[] { SessionId });
+
+
             var dbTransaction = _context.Database.BeginTransaction();
 
             if (session == null)
@@ -254,11 +270,23 @@ namespace Votereum.Services
                     VotesNumber = _context.SessionVotingUsersVotes.Where(sv => sv.VotingId == voting.Id).Count(),
                 };
 
-                var sessionVotingsResults = await getResultsFun.CallDeserializingToObjectAsync<SessionSeqVotingResults>(account.Address, null, null, new object[] { SessionId, newVoting.Id });
+                if (voting.TypeId == 4) //if its a list voting, we have to downlaod options
+                {
+                    var getOptionsTx = await getOptionsFunc.CallDeserializingToObjectAsync<SessionListVotingOptions>(account.Address, null, null, new object[] { voting.SessionId, voting.Id });
+                    newVoting.listOptions = new List<string>();
 
-                newVoting.abstainVotesNumber = sessionVotingsResults.votesAbstain.Count();  //assign results to voting
-                newVoting.forVotesNumber = sessionVotingsResults.votesFor.Count();
-                newVoting.againstVotesNumber = sessionVotingsResults.votesAgainst.Count();
+                    foreach (var option in getOptionsTx.optionNames)
+                        newVoting.listOptions.Add(option);
+                }
+                else
+                {
+
+                    var sessionVotingsResults = await getResultsFun.CallDeserializingToObjectAsync<SessionSeqVotingResults>(account.Address, null, null, new object[] { SessionId, newVoting.Id });
+
+                    newVoting.abstainVotesNumber = sessionVotingsResults.votesAbstain.Count();  //assign results to voting
+                    newVoting.forVotesNumber = sessionVotingsResults.votesFor.Count();
+                    newVoting.againstVotesNumber = sessionVotingsResults.votesAgainst.Count();
+                }
 
                 if (voting.StatusId == 1)
                 {
@@ -459,8 +487,8 @@ namespace Votereum.Services
             {
                 var getOptionsTx = await getOptionsFunc.CallDeserializingToObjectAsync<SessionListVotingOptions>(account.Address, null, null, new object[] { voting.SessionId, voting.Id });
                 response.session.ListOptions = new List<string>();
-                
-                foreach (var option in getOptionsTx.optionNames)                
+
+                foreach (var option in getOptionsTx.optionNames)
                     response.session.ListOptions.Add(option);
             }
 
@@ -497,7 +525,7 @@ namespace Votereum.Services
             var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, newVoting.Name, newVoting.TypeId == 4 ? sessionContractConsts.ListVotingType : sessionContractConsts.SequentialVotingType });
             Nethereum.RPC.Eth.DTOs.TransactionReceipt addOptionsTx = new Nethereum.RPC.Eth.DTOs.TransactionReceipt();
 
-            if (TypeId == 4)
+            if (TypeId == 4 && ListOptions.Length > 0)  //options have to exist
                 addOptionsTx = await addOptions.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, ListOptions });
 
             if (createVotingTx.Status.Value == new HexBigInteger(1) && TypeId == 4 && addOptionsTx.Status.Value == new HexBigInteger(1))
@@ -524,14 +552,17 @@ namespace Votereum.Services
             return response;
         }
 
-        public async Task<BasicResponse> UpdateSessionVoting(int UserId, int UpdateVotingId, int SessionId, int TypeId, int Order, string Name, string Description)
+        public async Task<BasicResponse> UpdateSessionVoting(int UserId, int UpdateVotingId, int SessionId, int TypeId, int Order, string Name, string Description, string[]? ListOptions)
         {
             BasicResponse response = new BasicResponse();
             var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
             var voting = _context.SessionVotings.FirstOrDefault(pv => pv.Id == UpdateVotingId);
             var changeVotingName = sessionContract.GetSessionContractFunction("changeVotingName");
+            var getOptionsFunc = sessionContract.GetSessionContractFunction("getOptionsFromListVoting");
+            var addOptions = sessionContract.GetSessionContractFunction("addOptionsToListVoting");
             var account = sessionContract.GetAccount();
             var dbTransaction = _context.Database.BeginTransaction();
+            var getOptionsTx = await getOptionsFunc.CallDeserializingToObjectAsync<SessionListVotingOptions>(account.Address, null, null, new object[] { voting.SessionId, voting.Id });
 
             if (session == null || voting == null)
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia lub głosowania", 404);
@@ -541,7 +572,9 @@ namespace Votereum.Services
             if (voting.StatusId != 2)
             {
                 var votingWithNewOrder = _context.SessionVotings.FirstOrDefault(pv => pv.Order == Order);
+                Nethereum.RPC.Eth.DTOs.TransactionReceipt addOptionsTx = new Nethereum.RPC.Eth.DTOs.TransactionReceipt();
                 int lastOrder = voting.Order;
+
                 if (votingWithNewOrder != null)
                     votingWithNewOrder.Order = lastOrder;
 
@@ -550,10 +583,14 @@ namespace Votereum.Services
                 voting.Name = Name;
                 voting.Description = Description;
                 voting.TypeId = TypeId;
+
+                if (TypeId == 4 && ListOptions.Length > 0 && getOptionsTx.optionIds.Count() == 0) //if voting has no option added
+                    addOptionsTx = await addOptions.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, ListOptions });
+
                 _context.SaveChanges();
                 var changeVotingTx = await changeVotingName.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, Name, TypeId == 4 ? sessionContractConsts.ListVotingType : sessionContractConsts.SequentialVotingType });
 
-                if (changeVotingTx.Status.Value == new HexBigInteger(1))
+                if (changeVotingTx.Status.Value == new HexBigInteger(1) && (addOptionsTx.Status == null || addOptionsTx.Status.Value == new HexBigInteger(1)))
                     dbTransaction.Commit();
                 else
                 {
