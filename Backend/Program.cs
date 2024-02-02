@@ -169,7 +169,7 @@ using (var scope = app.Services.CreateScope())
         {
             List<User> users = new List<User>
             {
-                new User("01234567890", "Przemysław", "Kuczynski", "Admin123#", "ADM 123456", 1,null, true),
+                new User("01234567890", "Przemysław", "Kuczyński", "Admin123#", "ADM 123456", 1,null, true),
                 new User("01234567891", "Rafał", "Kurzyna", "Admin123#", "ADM 123456", 1,null, true),
                 new User("12345678901", "Przemysław", "Kuczyński", "Manage123#", "MAN 123123", 2,"Marszałek Sejmu RP", true, true),
                 new User("12345678902", "Rafał", "Kurzyna", "Manage123#", "MAN 123123", 2,"Przewodniczący Państwowej Komisji Wyborczej", true),

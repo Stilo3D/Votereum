@@ -29,10 +29,22 @@ namespace Votereum.Data
                         BaseFont.CreateFont(BaseFont.HELVETICA_BOLD, BaseFont.CP1257, BaseFont.EMBEDDED);
 
                     // Document Header
-                    Font headerFont = new Font(baseFontBold, 32, Font.BOLD);
-                    Paragraph header = new Paragraph(details.Name, headerFont);
-                    header.Alignment = Element.ALIGN_CENTER;
-                    document.Add(header);
+                    Font header1Font = new Font(baseFontBold, 28, Font.BOLD);
+                    Font header2Font = new Font(baseFontBold, 24, Font.BOLD);
+                    Font header3Font = new Font(baseFontBold, 20, Font.BOLD);
+                    Font header4Font = new Font(baseFontBold, 16, Font.BOLD);
+                    Paragraph header1 = new Paragraph(details.VotingNumber, header1Font);
+                    Paragraph header2 = new Paragraph(details.Name, header2Font);
+                    Paragraph header3= new Paragraph(details.SessionName, header3Font);
+                    Paragraph header4 = new Paragraph(details.SessionDate, header4Font);
+                    header1.Alignment = Element.ALIGN_CENTER;
+                    header2.Alignment = Element.ALIGN_CENTER;
+                    header3.Alignment = Element.ALIGN_CENTER;
+                    header4.Alignment = Element.ALIGN_CENTER;
+                    document.Add(header1);
+                    document.Add(header2);
+                    document.Add(header3);
+                    document.Add(header4);
 
                     // Space between header
                     Paragraph spacing = new Paragraph();
@@ -40,26 +52,23 @@ namespace Votereum.Data
                     document.Add(spacing);
 
                     Font dataFont = new Font(baseFont, 20);
-                    // Dodaj tabelę z danymi przesyłek
+                    //Add table with votes amount
                     PdfPTable dataTable = new PdfPTable(2);
 
-                    // Utwórz nagłówki tabeli
-                    Font headtableFont = new Font(baseFont, 20, Font.BOLD);
-
+                    // Table headers
+                    Font headtableFont = new Font(baseFont, 16, Font.BOLD);
+                    headtableFont.Color = BaseColor.WHITE;
                     PdfPCell headerCell1 = new PdfPCell(new Phrase(details.OptionsHeader, headtableFont));
                     PdfPCell headerCell2 = new PdfPCell(new Phrase(details.ResultHeader, headtableFont));
-
-                    // Ustaw styl czcionki dla nagłówków
                     headerCell1.HorizontalAlignment = Element.ALIGN_CENTER;
                     headerCell1.VerticalAlignment = Element.ALIGN_MIDDLE;
-                    headerCell1.BackgroundColor = new BaseColor(11, 184, 167);
+                    headerCell1.BackgroundColor = BaseColor.BLACK;
                     headerCell1.FixedHeight = 40f;
 
                     headerCell2.HorizontalAlignment = Element.ALIGN_CENTER;
                     headerCell2.VerticalAlignment = Element.ALIGN_MIDDLE;
-                    headerCell2.BackgroundColor = new BaseColor(11, 184, 167);
+                    headerCell2.BackgroundColor = BaseColor.BLACK;
 
-                    // Dodaj nagłówki do tabeli
                     dataTable.AddCell(headerCell1);
                     dataTable.AddCell(headerCell2);
 
@@ -96,18 +105,17 @@ namespace Votereum.Data
                         var resultFont = new Font(baseFont, 8);
                         for (int i = 0; i < totalColumns; i += 3)
                         {
-                            // Dodawanie dwóch kolumn do wiersza
-                            PdfPCell cell1 = new PdfPCell(new Phrase("Osoba", headtableFont));
-                            PdfPCell cell2 = new PdfPCell(new Phrase("Głos", headtableFont));
+                            PdfPCell cell1 = new PdfPCell(new Phrase(details.NamedColumn1, headtableFont));
+                            PdfPCell cell2 = new PdfPCell(new Phrase(details.NamedColumn2, headtableFont));
                             cell1.HorizontalAlignment = Element.ALIGN_CENTER;
                             cell1.VerticalAlignment = Element.ALIGN_MIDDLE;
-                            cell1.BackgroundColor = new BaseColor(11, 184, 167);
-                            cell1.FixedHeight = 20f;
+                            cell1.BackgroundColor = BaseColor.BLACK;
+                            cell1.FixedHeight = 25f;
                             cell1.NoWrap = true;
 
                             cell2.HorizontalAlignment = Element.ALIGN_CENTER;
                             cell2.VerticalAlignment = Element.ALIGN_MIDDLE;
-                            cell2.BackgroundColor = new BaseColor(11, 184, 167);
+                            cell2.BackgroundColor = BaseColor.BLACK;
                             cell2.NoWrap = true;
 
                             cell1.Colspan = 2;
@@ -162,9 +170,6 @@ namespace Votereum.Data
                     ct2.Go();
 
                     contentByte.EndText();
-
-
-
                 }
                 catch (IOException)
                 {

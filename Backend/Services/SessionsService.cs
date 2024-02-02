@@ -1,4 +1,5 @@
-﻿using Microsoft.ApplicationInsights.DataContracts;
+﻿using Azure;
+using Microsoft.ApplicationInsights.DataContracts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.DotNet.Scaffolding.Shared;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +11,7 @@ using System.Globalization;
 using System.Linq;
 using Votereum.Data;
 using Votereum.Models;
+using Votereum.Models.Dtos;
 using Votereum.Models.Responses;
 using Votereum.Models.Responses.Data;
 using Votereum.Models.Responses.Sessions;
@@ -853,6 +855,69 @@ namespace Votereum.Services
                 response.Message = ex.Message;
                 response.ErrorCode = 500;
             }
+            return response;
+        }
+        public PDFResponse GetPDFResults(int UserId, int VotingId)
+        {
+            PDFResponse response = new();
+
+            //Pobierane z blockchain///////////////////////////////////////////////////////////////////
+            var list = new List<ResultDto>
+            {
+                new ResultDto { Name = "ZA", Result = 248, ResultType = "głosów" },
+                new ResultDto { Name = "PRZECIW", Result = 194, ResultType = "głosów" },
+                new ResultDto { Name = "WSTRZYMUJE SIĘ", Result = 18, ResultType = "głosów" }
+            };
+
+            var votesList = new List<(string, string)>();
+
+            var users = _context.Users.Where(u => u.RoleId == 3 || u.IsEnvoy == true).ToList();
+            int i = 0;
+            for (i = 0; i < users.Count; i++)
+            {
+                if (i < 248)
+                {
+                    votesList.Add(new(users[i].Name + " " + users[i].Surname, "ZA"));
+                }
+                else if (i < 442)
+                {
+                    votesList.Add(new(users[i].Name + " " + users[i].Surname, "PRZECIW"));
+                }
+                else
+                {
+                    votesList.Add(new(users[i].Name + " " + users[i].Surname, "WSTRZYMUJĘ\nSIĘ"));
+                }
+            }
+            ///////////////////////////////////////////////////////////////////////////////////////////
+
+            var voting = _context.SessionVotings.Include(sv => sv.Session).ThenInclude(s => s.Manager).FirstOrDefault(sv => sv.Id == VotingId);
+            var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
+            if (voting == null)
+            {
+                return _errorService.GetErrorResponse<PDFResponse>("Nie znaleziono głosowania", 404);
+            }
+            if (user == null)
+            {
+                return _errorService.GetErrorResponse<PDFResponse>("Nie znaleziono użytkownika", 404);
+            }
+            bool IsManager = user.Id == voting.Session.Manager.Id ? true : false;
+
+            var dto = new PDFGenerateDto
+            {
+                VotingNumber = "Głosowanie nr " + voting.Order,
+                Name = voting.Name,
+                SessionName = voting.Session.Name,
+                SessionDate = "Data Zakończenia: " + voting.EndDate.ToString(),
+                OptionsHeader = "Wybór",
+                ResultHeader = "Ilość Posłow",
+                NamedColumn1 = "Osoba",
+                NamedColumn2 = "Głos",
+                Position = IsManager ? user.Position : null,
+                Signature = IsManager ? user.Name + " " + user.Surname : null,
+                IsPublic = true,
+                Votes = votesList
+            };
+            response.pdfBytes = PDFGenerator.PDFGenerate(list, dto);
             return response;
         }
 
