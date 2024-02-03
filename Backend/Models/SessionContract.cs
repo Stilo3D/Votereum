@@ -19,6 +19,11 @@ namespace Votereum.Models
 
             var abi = @"[
 	{
+		""inputs"": [],
+		""stateMutability"": ""nonpayable"",
+		""type"": ""constructor""
+	},
+	{
 		""inputs"": [
 			{
 				""internalType"": ""uint256"",
@@ -157,77 +162,6 @@ namespace Votereum.Models
 			}
 		],
 		""name"": ""changeVotingStatus"",
-		""outputs"": [],
-		""stateMutability"": ""nonpayable"",
-		""type"": ""function""
-	},
-	{
-		""inputs"": [],
-		""stateMutability"": ""nonpayable"",
-		""type"": ""constructor""
-	},
-	{
-		""inputs"": [
-			{
-				""internalType"": ""uint256"",
-				""name"": ""sessionId"",
-				""type"": ""uint256""
-			},
-			{
-				""internalType"": ""uint256"",
-				""name"": ""votingId"",
-				""type"": ""uint256""
-			},
-			{
-				""internalType"": ""uint256[]"",
-				""name"": ""optionIds"",
-				""type"": ""uint256[]""
-			},
-			{
-				""internalType"": ""uint256"",
-				""name"": ""envoyId"",
-				""type"": ""uint256""
-			},
-			{
-				""internalType"": ""string"",
-				""name"": ""envoyName"",
-				""type"": ""string""
-			}
-		],
-		""name"": ""voteInListVoting"",
-		""outputs"": [],
-		""stateMutability"": ""nonpayable"",
-		""type"": ""function""
-	},
-	{
-		""inputs"": [
-			{
-				""internalType"": ""uint256"",
-				""name"": ""sessionId"",
-				""type"": ""uint256""
-			},
-			{
-				""internalType"": ""uint256"",
-				""name"": ""votingId"",
-				""type"": ""uint256""
-			},
-			{
-				""internalType"": ""int256"",
-				""name"": ""vote"",
-				""type"": ""int256""
-			},
-			{
-				""internalType"": ""uint256"",
-				""name"": ""envoyId"",
-				""type"": ""uint256""
-			},
-			{
-				""internalType"": ""string"",
-				""name"": ""envoyName"",
-				""type"": ""string""
-			}
-		],
-		""name"": ""voteInSequentialVoting"",
 		""outputs"": [],
 		""stateMutability"": ""nonpayable"",
 		""type"": ""function""
@@ -389,6 +323,25 @@ namespace Votereum.Models
 				""internalType"": ""struct SessionData.EnvoyData[]"",
 				""name"": """",
 				""type"": ""tuple[]""
+			}
+		],
+		""stateMutability"": ""view"",
+		""type"": ""function""
+	},
+	{
+		""inputs"": [
+			{
+				""internalType"": ""uint256"",
+				""name"": ""sessionId"",
+				""type"": ""uint256""
+			}
+		],
+		""name"": ""getSessionStatus"",
+		""outputs"": [
+			{
+				""internalType"": ""string"",
+				""name"": """",
+				""type"": ""string""
 			}
 		],
 		""stateMutability"": ""view"",
@@ -574,9 +527,19 @@ namespace Votereum.Models
 				""internalType"": ""uint256"",
 				""name"": ""sessionId"",
 				""type"": ""uint256""
+			},
+			{
+				""internalType"": ""uint256"",
+				""name"": ""votingId"",
+				""type"": ""uint256""
+			},
+			{
+				""internalType"": ""string"",
+				""name"": ""votingType"",
+				""type"": ""string""
 			}
 		],
-		""name"": ""getSessionStatus"",
+		""name"": ""getVotingStatus"",
 		""outputs"": [
 			{
 				""internalType"": ""string"",
@@ -600,20 +563,57 @@ namespace Votereum.Models
 				""type"": ""uint256""
 			},
 			{
-				""internalType"": ""string"",
-				""name"": ""votingType"",
-				""type"": ""string""
-			}
-		],
-		""name"": ""getVotingStatus"",
-		""outputs"": [
+				""internalType"": ""uint256[]"",
+				""name"": ""optionIds"",
+				""type"": ""uint256[]""
+			},
+			{
+				""internalType"": ""uint256"",
+				""name"": ""envoyId"",
+				""type"": ""uint256""
+			},
 			{
 				""internalType"": ""string"",
-				""name"": """",
+				""name"": ""envoyName"",
 				""type"": ""string""
 			}
 		],
-		""stateMutability"": ""view"",
+		""name"": ""voteInListVoting"",
+		""outputs"": [],
+		""stateMutability"": ""nonpayable"",
+		""type"": ""function""
+	},
+	{
+		""inputs"": [
+			{
+				""internalType"": ""uint256"",
+				""name"": ""sessionId"",
+				""type"": ""uint256""
+			},
+			{
+				""internalType"": ""uint256"",
+				""name"": ""votingId"",
+				""type"": ""uint256""
+			},
+			{
+				""internalType"": ""int256"",
+				""name"": ""vote"",
+				""type"": ""int256""
+			},
+			{
+				""internalType"": ""uint256"",
+				""name"": ""envoyId"",
+				""type"": ""uint256""
+			},
+			{
+				""internalType"": ""string"",
+				""name"": ""envoyName"",
+				""type"": ""string""
+			}
+		],
+		""name"": ""voteInSequentialVoting"",
+		""outputs"": [],
+		""stateMutability"": ""nonpayable"",
 		""type"": ""function""
 	}
 ]";

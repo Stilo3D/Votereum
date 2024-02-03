@@ -54,10 +54,7 @@ const ListVotingPanel = (voting: IActiveSessionVotingData) => {
                 if (single.voted)
                     idArray.push(votedOptions.indexOf(single.option));
 
-        const res = await sendVoteForSessionListVoting(idArray, voting.id);
-        console.log(res);
-        // if (res.succeed) showSnackbar('Zagłosowano pomyślnie', 'success');
-        // else showSnackbar('Wystąpił nieoczekiwany błąd', 'error');
+        await sendVoteForSessionListVoting(idArray, voting.id);
         setIsLoading(false);
     };
     return (

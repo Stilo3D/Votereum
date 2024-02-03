@@ -580,6 +580,7 @@ contract SessionData {
             "Voting not exists!"
         );
 
+        bool voted = false;
         EnvoyData memory voter = EnvoyData(envoyName, envoyId);
         uint256 index = findSessionIndex(sessionId);
         uint256 indexOfVoting = findVotingIndex(sessionId, votingId, "list");
@@ -594,10 +595,11 @@ contract SessionData {
             for (uint256 i = 0; i < votingRef.results.length; i++)
                 if (votingRef.results[i].id == optionIds[v]) {
                     votingRef.results[i].voters.push(voter);
-                    return;
+                    votingRef.results[i].votesNumber++;
+                    voted = true;
                 }
 
-        revert();
+        if (!voted) revert();
     }
 
     // function getSessionsVotingIds(uint256 sessionId)
@@ -623,4 +625,4 @@ contract SessionData {
     // }
 }
 
-//Address of newest contract - 0x6935c224223e9cD790902083D0d05B7b131D8647
+//Address of newest contract - 0x0678d21075283b691367B1232e9dF43eA77F9AB2

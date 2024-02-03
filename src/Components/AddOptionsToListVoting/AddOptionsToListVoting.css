@@ -14,3 +14,13 @@
 .smallLabel-option {
     font-size: 0.6em;
 }
+
+.MuiDialog-paper,
+.css-1qxadfk-MuiPaper-root-MuiDialog-paper {
+    width: 20% !important;
+}
+
+.css-axj3wf-MuiFormLabel-root-MuiInputLabel-root {
+    padding-top: 2.7vh !important;
+    padding-left: 1.2vw !important;
+}

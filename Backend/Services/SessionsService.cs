@@ -236,6 +236,7 @@ namespace Votereum.Services
             var votings = _context.SessionVotings.Include(v => v.Type).Where(v => v.SessionId == SessionId).ToList().OrderBy(v => v.Order);
             var getResultsFun = sessionContract.GetSessionContractFunction("getResultsFromSequentialVoting");
             var getOptionsFunc = sessionContract.GetSessionContractFunction("getOptionsFromListVoting");
+            var getListResultsFun = sessionContract.GetSessionContractFunction("getResultsFromListVoting");
             var account = sessionContract.GetAccount();
             var dbTransaction = _context.Database.BeginTransaction();
 
@@ -269,14 +270,18 @@ namespace Votereum.Services
                 if (voting.TypeId == 4) //if its a list voting, we have to downlaod options
                 {
                     var getOptionsTx = await getOptionsFunc.CallDeserializingToObjectAsync<SessionListVotingOptions>(account.Address, null, null, new object[] { voting.SessionId, voting.Id });
+                    var getResultsTx = await getListResultsFun.CallDeserializingToObjectAsync<SessionListVotingResults>(account.Address, null, null, new object[] { voting.SessionId, voting.Id });
                     newVoting.ListOptions = new List<string>();
+                    newVoting.ListVotingResults = new List<listVotingResults>();
+
                     newVoting.OptionsNumberToChoose = getOptionsTx.optionNumberToChoose;
                     foreach (var option in getOptionsTx.optionNames)
                         newVoting.ListOptions.Add(option);
+                    foreach (var result in getResultsTx.listVotingResults)
+                        newVoting.ListVotingResults.Add(new listVotingResults { OptionNr = (int)result.id, Votes = (int)result.votesNumber });
                 }
                 else
                 {
-
                     var sessionVotingsResults = await getResultsFun.CallDeserializingToObjectAsync<SessionSeqVotingResults>(account.Address, null, null, new object[] { SessionId, newVoting.Id });
 
                     newVoting.AbstainVotesNumber = sessionVotingsResults.votesAbstain.Count();  //assign results to voting

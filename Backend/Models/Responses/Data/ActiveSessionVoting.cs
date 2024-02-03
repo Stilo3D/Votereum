@@ -19,5 +19,12 @@
         public int AgainstVotesNumber { get; set; }
         public int OptionsNumberToChoose { get; set; }
         public List<string> ListOptions { get; set; }
+        public List<listVotingResults> ListVotingResults { get; set; }
+    }
+
+    public class listVotingResults
+    {
+        public int OptionNr { get; set; }
+        public int Votes { get; set; }
     }
 }

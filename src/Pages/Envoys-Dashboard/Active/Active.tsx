@@ -11,6 +11,8 @@ import { IScheduleData } from '../../../Models/responses/IScheduleData';
 import { useQuery } from 'react-query';
 import { IActiveSessionVotingData } from '../../../Models/responses/IActiveSessionVotingData';
 import { KEYS } from '../../../utils/consts';
+import ListVotingPanel from '../../../Components/ListVotingPanel/ListVotingPanel';
+import ListResultPanel from '../../../Components/ListResultPanel/ListResultPanel';
 
 // eslint-disable-next-line no-unused-vars
 const Active = (session: ISessionData) => {
@@ -45,7 +47,7 @@ const Active = (session: ISessionData) => {
             {schedules !== undefined && (
                 <>
                     <div className="full-active-dashboard">
-                        <div className="session-schedule-tile">
+                        <div className="session-schedule-tile-envoy">
                             <div className="content">
                                 <h2>Harmonogram obrad:</h2>
                                 <div className="session-schedule-data-container">
@@ -93,16 +95,24 @@ const Active = (session: ISessionData) => {
                         <div className="center-tile-envoy">
                             {activeVoting != null && (
                                 <div className="voting-panel">
-                                    <VotePanel {...activeVoting} />
+                                    {activeVoting.typeId != 4 ? (
+                                        <VotePanel {...activeVoting} />
+                                    ) : (
+                                        <ListVotingPanel {...activeVoting} />
+                                    )}
                                 </div>
                             )}
                             {lastVoting != null && activeVoting == null && (
                                 <div className="result-panel">
-                                    <ResultPanel {...lastVoting} />
+                                    {lastVoting.typeId != 4 ? (
+                                        <ResultPanel {...lastVoting} />
+                                    ) : (
+                                        <ListResultPanel {...lastVoting} />
+                                    )}
                                 </div>
                             )}
                         </div>
-                        <div className="session-votings-tile">
+                        <div className="session-votings-tile-envoy">
                             <div className="content">
                                 <h2>Głosowania:</h2>
                                 <div className="session-votings-data-container">

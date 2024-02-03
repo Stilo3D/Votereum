@@ -5,7 +5,11 @@ namespace Votereum.Models.Dtos
 {
     public class EnvoyData
     {
+        [Parameter("string", "fullname", 1)]
+
         public string fullname { get; set; }
+        [Parameter("uint", "id", 2)]
+
         public BigInteger id { get; set; }
     }
     [FunctionOutput]
