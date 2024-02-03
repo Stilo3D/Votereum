@@ -58,6 +58,7 @@ const AddEditParliamentVoting = () => {
         Order: 0,
         Title: '',
         Description: '',
+        OptionsNumber: 0,
     });
 
     useEffect(() => {
@@ -77,6 +78,9 @@ const AddEditParliamentVoting = () => {
                             Order: voting?.order,
                             Title: voting?.name,
                             Description: voting?.description,
+                            OptionsNumber: voting?.optionsNumberToChoose
+                                ? voting?.optionsNumberToChoose
+                                : 0,
                         });
                     if (voting.listOptions != null) {
                         setOptionsIncluded(true);
@@ -250,17 +254,33 @@ const AddEditParliamentVoting = () => {
                                                 className="error-message"
                                             />
                                             {listVotingSelected && (
-                                                <AddOptionsToListVoting
-                                                    onAddOption={
-                                                        handleAddOption
-                                                    }
-                                                    onRemoveOption={
-                                                        handleRemoveOption
-                                                    }
-                                                />
+                                                <>
+                                                    <AddOptionsToListVoting
+                                                        onAddOption={
+                                                            handleAddOption
+                                                        }
+                                                        onRemoveOption={
+                                                            handleRemoveOption
+                                                        }
+                                                    />
+                                                    <label htmlFor="VotingType">
+                                                        Ilość opcji do wyboru:
+                                                    </label>
+                                                    <Field
+                                                        type="number"
+                                                        name="OptionsNumber"
+                                                        className="input-text"
+                                                    />
+                                                    <ErrorMessage
+                                                        name="OptionsNumber"
+                                                        component="div"
+                                                        className="error-message"
+                                                    />
+                                                </>
                                             )}
                                             {optionsIncluded &&
-                                                !listVotingSelected && //situation when user opens list voting form and the list is empty
+                                                !listVotingSelected &&
+                                                //situation when user opens list voting form and the list is NOT empty
                                                 options.map((option, index) => (
                                                     <div
                                                         key={index}
@@ -281,6 +301,22 @@ const AddEditParliamentVoting = () => {
                                                         />
                                                     </div>
                                                 ))}
+
+                                            {optionsIncluded &&
+                                                !listVotingSelected && (
+                                                    <>
+                                                        <label htmlFor="VotingType">
+                                                            Ilość opcji do
+                                                            wyboru:
+                                                        </label>
+                                                        <Field
+                                                            type="number"
+                                                            name="OptionsNumber"
+                                                            className="input-text"
+                                                            disabled
+                                                        />
+                                                    </>
+                                                )}
                                         </div>
                                         <div className="ParliamentVotingField">
                                             <label htmlFor="Order">

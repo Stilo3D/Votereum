@@ -179,9 +179,9 @@ namespace Votereum.Models
 				""type"": ""uint256""
 			},
 			{
-				""internalType"": ""uint256"",
-				""name"": ""optionId"",
-				""type"": ""uint256""
+				""internalType"": ""uint256[]"",
+				""name"": ""optionIds"",
+				""type"": ""uint256[]""
 			},
 			{
 				""internalType"": ""uint256"",
@@ -256,6 +256,11 @@ namespace Votereum.Models
 				""internalType"": ""string[]"",
 				""name"": """",
 				""type"": ""string[]""
+			},
+			{
+				""internalType"": ""uint256"",
+				""name"": """",
+				""type"": ""uint256""
 			}
 		],
 		""stateMutability"": ""view"",

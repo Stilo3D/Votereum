@@ -2,9 +2,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Org.BouncyCastle.Ocsp;
 using System.Security.Claims;
 using Votereum.Data;
+using Votereum.Models;
 using Votereum.Models.Requests;
 using Votereum.Models.Responses;
 using Votereum.Models.Responses.Sessions;
@@ -226,7 +228,7 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = await _sessionService.InsertSessionVoting(userId, req.SessionId, req.TypeId, req.Order, req.Name, req.Description,  req.ListOptions);
+                response = await _sessionService.InsertSessionVoting(userId, req.SessionId, req.TypeId, req.Order, req.Name, req.Description,  req.ListOptions, req.OptionsNumber);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -247,7 +249,7 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = await _sessionService.UpdateSessionVoting(userId, req.UpdateId, req.SessionId, req.TypeId, req.Order, req.Name, req.Description, req.ListOptions);
+                response = await _sessionService.UpdateSessionVoting(userId, req.UpdateId, req.SessionId, req.TypeId, req.Order, req.Name, req.Description, req.ListOptions, req.OptionsNumber);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -402,6 +404,26 @@ namespace Votereum.Controllers
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
                 response = await _sessionService.Vote(userId,req.VotingId, req.OptionNumber);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+        [HttpPost(EndpointsNames.VoteOnSessionListVoting)]
+        [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
+        public async Task<ActionResult<BasicResponse>> VoteInListVoting([FromBody] SessionVotingListVoteReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = await _sessionService.VoteInListVoting(userId, req.VotingId, req.OptionIds);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

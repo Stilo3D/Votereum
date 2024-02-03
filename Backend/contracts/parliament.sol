@@ -136,7 +136,7 @@ contract SessionData {
         string memory votingType
     ) internal view returns (bool) {
         require(checkSessionExists(sessionId), "Session with ID not exists");
-        require(validVotingType(votingType), "Type of voting is invalid");
+        require(validVotingType(votingType));
 
         uint256 indexOfSession = findSessionIndex(sessionId);
 
@@ -179,10 +179,7 @@ contract SessionData {
         uint256 votingId,
         string memory votingType
     ) internal view returns (bool) {
-        require(
-            checkIfVotingExists(sessionId, votingId, votingType),
-            "Voting with provided ID doesnt exist"
-        );
+        require(checkIfVotingExists(sessionId, votingId, votingType));
         require(validVotingType(votingType));
 
         uint256 indexOfSession = findSessionIndex(sessionId);
@@ -216,7 +213,7 @@ contract SessionData {
             checkIfVotingExists(sessionId, votingId, votingType),
             "Voting with provided ID not exists"
         );
-        require(validVotingType(votingType), "Invalid type");
+        require(validVotingType(votingType));
 
         uint256 indexOfSession = findSessionIndex(sessionId);
 
@@ -280,7 +277,7 @@ contract SessionData {
             !checkIfVotingIsClosed(sessionId, votingId, votingType),
             "Voting is closed"
         );
-        require(validVotingType(votingType), "Provided type is invalid");
+        require(validVotingType(votingType), "Type invalid");
 
         uint256 indexOfSession = findSessionIndex(sessionId);
         uint256 indexOfVoting = findVotingIndex(
@@ -309,7 +306,7 @@ contract SessionData {
         requireOwner
         returns (string memory)
     {
-        require(checkSessionExists(sessionId), "Session with ID doesnt exist!");
+        require(checkSessionExists(sessionId), "Session ID doesnt exist!");
         uint256 index = findSessionIndex(sessionId);
 
         return returnStringFromEnum(sessions[index].status);
@@ -324,7 +321,7 @@ contract SessionData {
         require(
             checkSessionExists(sessionId) &&
                 !checkIfVotingExists(sessionId, votingId, votingType),
-            "Session ID doesnt exist or  voting with ID is created!"
+            "Session ID doesnt exist or voting ID is created!"
         );
         require(validVotingType(votingType), "Invalid type");
 
@@ -450,11 +447,15 @@ contract SessionData {
         external
         view
         requireOwner
-        returns (uint256[] memory, string[] memory)
+        returns (
+            uint256[] memory,
+            string[] memory,
+            uint256
+        )
     {
         require(
             checkIfVotingExists(sessionId, votingId, "list"),
-            "Voting with provided ID doesnt exist!"
+            "Voting ID doesnt exist!"
         );
 
         uint256 index = findSessionIndex(sessionId);
@@ -469,7 +470,11 @@ contract SessionData {
             optionNames[i] = refResults[i].name;
         }
 
-        return (optionIds, optionNames);
+        return (
+            optionIds,
+            optionNames,
+            sessions[index].listVotings[indexOfVoting].optionsToChoose
+        );
     }
 
     function getResultsFromListVoting(uint256 sessionId, uint256 votingId)
@@ -566,7 +571,7 @@ contract SessionData {
     function voteInListVoting(
         uint256 sessionId,
         uint256 votingId,
-        uint256 optionId,
+        uint256[] memory optionIds,
         uint256 envoyId,
         string memory envoyName
     ) external requireOwner {
@@ -585,12 +590,13 @@ contract SessionData {
         for (uint256 i = 0; i < votingRef.results.length; i++) {
             require(!checkIfEnvoyVoted(votingRef.results[i].voters, envoyId));
         }
+        for (uint256 v = 0; v < optionIds.length; v++)
+            for (uint256 i = 0; i < votingRef.results.length; i++)
+                if (votingRef.results[i].id == optionIds[v]) {
+                    votingRef.results[i].voters.push(voter);
+                    return;
+                }
 
-        for (uint256 i = 0; i < votingRef.results.length; i++)
-            if (votingRef.results[i].id == optionId) {
-                votingRef.results[i].voters.push(voter);
-                return;
-            }
         revert();
     }
 
@@ -617,4 +623,4 @@ contract SessionData {
     // }
 }
 
-//Address of newest contract - 0x368173A7e408FF39DeEf8dd98d1230a3F40E3E09
+//Address of newest contract - 0x6935c224223e9cD790902083D0d05B7b131D8647

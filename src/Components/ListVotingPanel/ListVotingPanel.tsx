@@ -1,78 +1,93 @@
+/* eslint-disable no-unused-vars */
 import './ListVotingPanel.css';
 import useData from '../../Hooks/useData';
-import * as Yup from 'yup';
 import Button from '../Button/Button';
-import { ErrorMessage, Form, Formik } from 'formik';
+import { Form } from 'formik';
 import { Radio } from '@mui/material';
 import useStore from '../../Zustand/useStore';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSnackbar } from '../../Hooks/useSnackbar';
 import Loader from '../../Hooks/Loader';
 import { IActiveSessionVotingData } from '../../Models/responses/IActiveSessionVotingData';
-import { ISendVoteForSessionVoting } from '../../Models/requests/ISendVoteForSessionVoting';
 
-const validationSchema = Yup.object().shape({
-    OptionNr: Yup.number().required().moreThan(-2),
-    VotingId: Yup.string().required(),
-    UserId: Yup.number().required(),
-});
+interface optionVotes {
+    option: string;
+    voted: boolean;
+}
 
 const ListVotingPanel = (voting: IActiveSessionVotingData) => {
-    const [errorMessage] = useState('');
-    const { sendVoteForSessionVoting } = useData();
-    const { user, isLoading, setIsLoading } = useStore();
-    const showSnackbar = useSnackbar();
+    const { isLoading, setIsLoading } = useStore();
+    const { sendVoteForSessionListVoting } = useData();
+    const optionsNumberToChoose = voting.optionsNumberToChoose;
+    const initialVotesOnOptions: optionVotes[] | undefined =
+        voting?.listOptions?.map((option) => ({
+            option: option,
+            voted: false,
+        }));
+    const [numberOfOptionsChosen, setNumberOfOptionsChosen] = useState(0);
+    const [votesOnOptions, setVotesOnOptions] = useState<
+        optionVotes[] | undefined
+    >(initialVotesOnOptions);
 
-    const handleSubmit = async (values: ISendVoteForSessionVoting) => {
+    useEffect(() => {
+        const votedOptions = votesOnOptions?.filter((option) => option.voted);
+        setNumberOfOptionsChosen(votedOptions?.length || 0);
+    }, [votesOnOptions]);
+
+    const handleSelect = async (index: number) => {
+        if (votesOnOptions != undefined) {
+            const updatedVotesOnOptions = [...votesOnOptions];
+            updatedVotesOnOptions[index] = {
+                ...updatedVotesOnOptions[index],
+                voted: !votesOnOptions[index].voted,
+            };
+            setVotesOnOptions(updatedVotesOnOptions);
+        }
+    };
+    const handleSubmit = async () => {
         setIsLoading(true);
-        const res = await sendVoteForSessionVoting(values);
-        if (res.succeed) showSnackbar('Zagłosowano pomyślnie', 'success');
-        else showSnackbar('Wystąpił nieoczekiwany błąd', 'error');
+        // eslint-disable-next-line prefer-const
+        let idArray: number[] = [];
+        const votedOptions = votesOnOptions?.map((option) => option.option);
+        if (votesOnOptions != undefined && votedOptions != undefined)
+            for (const single of votesOnOptions)
+                if (single.voted)
+                    idArray.push(votedOptions.indexOf(single.option));
 
+        const res = await sendVoteForSessionListVoting(idArray, voting.id);
+        console.log(res);
+        // if (res.succeed) showSnackbar('Zagłosowano pomyślnie', 'success');
+        // else showSnackbar('Wystąpił nieoczekiwany błąd', 'error');
         setIsLoading(false);
     };
     return (
         <div>
             {isLoading ? (
                 <Loader message="Proszę czekać, trwa przetwarzanie głosu" />
-            ) : (
-                <Formik
-                    initialValues={{
-                        VotingId: voting.id,
-                        UserId: user?.id as number,
-                        OptionNr: 100,
-                    }}
-                    validationSchema={validationSchema}
-                    onSubmit={(values: ISendVoteForSessionVoting) =>
-                        handleSubmit(values)
-                    }
-                >
-                    {({ values, dirty, setFieldValue }) =>
-                        !voting?.voted ? (
-                            <div className="vote-container">
-                                <Form>
-                                    <h1 className="vote-header">
-                                        {voting?.name}
-                                    </h1>
-                                    <a className="vote-description">
-                                        {voting?.description}
-                                    </a>
-
-                                    <div className="candidates-container">
+            ) : !voting?.voted ? (
+                <div className="vote-container">
+                    <div>
+                        <h1 className="vote-header">{voting?.name}</h1>
+                        <a className="vote-description">
+                            {voting?.description}
+                        </a>
+                        <div className="candidates-container">
+                            {votesOnOptions !== undefined &&
+                                voting?.listOptions?.map((option, index) => (
+                                    <div key={index}>
                                         <div
-                                            key={1}
                                             className={
-                                                values.OptionNr === 1
+                                                votesOnOptions[index].voted
                                                     ? 'candidate-container green-border'
                                                     : 'candidate-container'
                                             }
-                                            onClick={() =>
-                                                setFieldValue('OptionNr', 1)
-                                            }
+                                            onClick={() => handleSelect(index)}
                                         >
                                             <Radio
-                                                name="OptionNr"
-                                                checked={values.OptionNr === 1}
+                                                name={option}
+                                                checked={
+                                                    votesOnOptions[index].voted
+                                                }
                                                 color="success"
                                                 id={String(1)}
                                             />
@@ -80,97 +95,30 @@ const ListVotingPanel = (voting: IActiveSessionVotingData) => {
                                                 className="candidate-label"
                                                 htmlFor={String(1)}
                                             >
-                                                ZA
+                                                {option}
                                             </label>
-                                            <ErrorMessage
-                                                name="Erorr"
-                                                component="div"
-                                                className="error-message"
-                                            />
                                         </div>
-                                        <div
-                                            key={2}
-                                            className={
-                                                values.OptionNr === -1
-                                                    ? 'candidate-container green-border'
-                                                    : 'candidate-container'
-                                            }
-                                            onClick={() =>
-                                                setFieldValue('OptionNr', -1)
-                                            }
-                                        >
-                                            <Radio
-                                                name="OptionNr"
-                                                checked={values.OptionNr === -1}
-                                                color="success"
-                                                id={String(2)}
-                                            />
-                                            <label
-                                                className="candidate-label"
-                                                htmlFor={String(2)}
-                                            >
-                                                PRZECIW
-                                            </label>
-                                            <ErrorMessage
-                                                name="Erorr"
-                                                component="div"
-                                                className="error-message"
-                                            />
-                                        </div>
-                                        <div
-                                            key={3}
-                                            className={
-                                                values.OptionNr === 0
-                                                    ? 'candidate-container green-border'
-                                                    : 'candidate-container'
-                                            }
-                                            onClick={() =>
-                                                setFieldValue('OptionNr', 0)
-                                            }
-                                        >
-                                            <Radio
-                                                name="OptionNr"
-                                                checked={values.OptionNr === 0}
-                                                color="success"
-                                                id={String(1)}
-                                            />
-                                            <label
-                                                className="candidate-label"
-                                                htmlFor={String(3)}
-                                            >
-                                                WSTRZYMUJĘ SIĘ
-                                            </label>
-                                            <ErrorMessage
-                                                name="Erorr"
-                                                component="div"
-                                                className="error-message"
-                                            />
-                                        </div>
-                                        {errorMessage && (
-                                            <div className="error-message">
-                                                {errorMessage}
-                                            </div>
-                                        )}
                                     </div>
+                                ))}
+                        </div>
 
-                                    <div className="vote-buttons-div">
-                                        <Button
-                                            type="submit"
-                                            text="Oddaj Głos"
-                                            className="btn1 submitButton"
-                                            disabled={!dirty}
-                                            fontWeight={100}
-                                        />
-                                    </div>
-                                </Form>
-                            </div>
-                        ) : (
-                            <h3 className="after-vote">
-                                Oddałeś już swój głos
-                            </h3>
-                        )
-                    }
-                </Formik>
+                        <div className="vote-buttons-div">
+                            <Button
+                                type="submit"
+                                text="Oddaj Głos"
+                                className="btn1 submitButton"
+                                fontWeight={100}
+                                disabled={
+                                    numberOfOptionsChosen !=
+                                    optionsNumberToChoose
+                                }
+                                onClick={() => handleSubmit()}
+                            />
+                        </div>
+                    </div>
+                </div>
+            ) : (
+                <h3 className="after-vote">Oddałeś już swój głos</h3>
             )}
         </div>
     );

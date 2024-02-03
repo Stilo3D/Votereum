@@ -2,7 +2,7 @@
 using System.Numerics;
 
 namespace Votereum.Models.Dtos
-{ 
+{
     [FunctionOutput]
     public class SessionListVotingOptions
     {
@@ -11,6 +11,8 @@ namespace Votereum.Models.Dtos
 
         [Parameter("string[]", "optionNames", 2)]
         public List<string> optionNames { get; set; }
- 
+        [Parameter("uint", "optionNumberToChoose", 3)]
+        public int optionNumberToChoose { get; set; }
+
     }
 }

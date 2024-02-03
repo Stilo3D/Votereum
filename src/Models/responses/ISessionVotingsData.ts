@@ -8,6 +8,7 @@ export interface ISessionVotingsData {
     order: number;
     sessionId: number;
     typeId: number;
+    optionsNumberToChoose?: number;
     results: IVoteResult[];
     listOptions?: string[];
 }

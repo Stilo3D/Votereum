@@ -19,8 +19,8 @@ namespace Votereum.Services.Interfaces
         Task<BasicResponse> InsertSession(string Name, string Description, int ManagerId);
         BasicResponse UpdateSession(int UserId, int UpdateVotingId, string Name, string Description, int ManagerId);
         Task<SessionVotingResponse> GetSessionVoting(int UserId, int VotingId);
-        Task<BasicResponse> InsertSessionVoting(int UserId, int SessionId, int TypeId, int Order, string Name, string Description, string?[] ListOptions);
-        Task<BasicResponse> UpdateSessionVoting(int UserId, int UpdateVotingId, int SessionId, int TypeId, int Order, string Name, string Description, string?[] ListOptions);
+        Task<BasicResponse> InsertSessionVoting(int UserId, int SessionId, int TypeId, int Order, string Name, string Description, string?[] ListOptions, int? OptionsNumber);
+        Task<BasicResponse> UpdateSessionVoting(int UserId, int UpdateVotingId, int SessionId, int TypeId, int Order, string Name, string Description, string?[] ListOptions, int? OptionsNumber);
         Task<BasicResponse> ChangeStatusAsync(int UserId, int SessionId, int? StatusId);
         Task<BasicResponse> ChangeVotingStatus(int UserId, int VotingId, int? StatusId);
         ScheduleResponse GetSchedulePoints(int UserId, int SessionId);
@@ -29,6 +29,7 @@ namespace Votereum.Services.Interfaces
         BasicResponse DeleteSchedulePoint(int PointId, int UserId);
         BasicResponse DeleteSessionDate(int SessionDateId, int UserId);
         Task<BasicResponse> Vote(int UserId, int VotingId, int OptionNumber);
+        Task<BasicResponse> VoteInListVoting(int UserId, int VotingId, int[] OptionIds);
         Task AddAttedance(int SessionId, int amountEnvoys);
         Task<BasicResponse> AddDates(string[] Dates, int SessionId, int? UserId);
     }

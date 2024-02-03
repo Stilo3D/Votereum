@@ -14,9 +14,10 @@
         public int Order { get; set; }
         public bool Voted { get; set; }
         public int VotesNumber { get; set; }
-        public int forVotesNumber { get; set; }
-        public int abstainVotesNumber { get; set; }
-        public int againstVotesNumber { get; set; }
-        public List<string> listOptions { get; set; }
+        public int ForVotesNumber { get; set; }
+        public int AbstainVotesNumber { get; set; }
+        public int AgainstVotesNumber { get; set; }
+        public int OptionsNumberToChoose { get; set; }
+        public List<string> ListOptions { get; set; }
     }
 }

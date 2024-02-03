@@ -29,20 +29,8 @@
     font-weight: 700;
     margin-right: 5vw;
 }
-.candidates-container {
-    margin: 0 auto;
-    width: 100%;
-}
 .candidate-container {
-    background-color: black;
-    border: 3px solid #fff;
-    border-radius: 3rem;
-    text-align: left;
-    display: flex;
-    align-items: center;
-    margin: 5vw;
-    margin-top: 1vw;
-    margin-bottom: 1vw;
+    cursor: pointer;
 }
 
 .candidate-label {
@@ -54,4 +42,5 @@
 
 .green-border {
     border: 3px solid green;
+    cursor: pointer;
 }
