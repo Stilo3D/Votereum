@@ -68,11 +68,13 @@ const UserHome = () => {
                             </div>
                         </div>
                         <div className="results-container">
+                            <h2> Kandydaci</h2>
                             {voting.results?.map((result) => (
                                 <Progress
                                     key={result.candidateNr}
                                     nameValue={result.name}
                                     value={result.percentageOfVotes}
+                                    withResults={false}
                                 />
                             ))}
                         </div>
@@ -85,16 +87,18 @@ const UserHome = () => {
                                     text={
                                         voting.isVoted
                                             ? 'Głos Oddany'
-                                            : voting.statusId == 3
-                                            ? 'Głosowanie zakończone'
                                             : voting.statusId == 0 ||
                                               voting.statusId == 1
                                             ? 'Głosowanie nierozpoczęte'
+                                            : voting.statusId == 3
+                                            ? 'Głosowanie zakończone'
                                             : ''
                                     }
                                     color={
                                         voting.statusId == 0 ||
-                                        voting.statusId == 2
+                                        voting.statusId == 1
+                                            ? 'Orange'
+                                            : voting.statusId == 3
                                             ? 'Red'
                                             : voting.isVoted
                                             ? 'Green'

@@ -17,16 +17,16 @@ namespace Votereum.Services
     {
         private readonly VotereumContext _context;
         private readonly IConfiguration _configuration;
-        //private readonly VotingStatusCheckService _statusCheckService;
+        private readonly CheckVotingStatusService _statusCheckService;
 
         private readonly IErrorService _errorService;
 
-        public VotingService(VotereumContext context, IConfiguration configuration, IErrorService errorService)
+        public VotingService(VotereumContext context, IConfiguration configuration, IErrorService errorService, CheckVotingStatusService statusCheckService)
         {
             _context = context;
             _configuration = configuration;
             _errorService = errorService;
-            //_statusCheckService = statusCheckService;
+            _statusCheckService = statusCheckService;
         }
         public VotingProcedureResponse GetVoting(int UserId, int VotingId)
         {
@@ -128,26 +128,36 @@ namespace Votereum.Services
         public async Task<VotingResponse> GetActiveVotingProcedure(int UserId)
         {
             VotingResponse response = new VotingResponse();
+            Voting voting = new();
             var account = GetAccount();
             var checkActiveVoting = GetFunction("anyVotingActive");
 
             var detectActiveVoting = await checkActiveVoting.CallAsync<bool>(account.Address, null, null, new object[0]);
 
-            if (!detectActiveVoting)
-                return _errorService.GetErrorResponse<VotingResponse>("Brak aktywnego głosowania", 404);
+            //if (!detectActiveVoting)
+            //{
+            //    return _errorService.GetErrorResponse<VotingResponse>("Brak aktywnego głosowania", 404);
+            //}
 
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
-            var activeVoting = GetFunction("getLatestVotingId");
             var getAllResults = GetFunction("getAllResults");
-            var votingId = await activeVoting.CallAsync<int>(account.Address, null, null, new object[0]);
-            var voting = await _context.Votings.FirstOrDefaultAsync(v => v.Id == votingId);
-
-            if (user == null)
-                return _errorService.GetErrorResponse<VotingResponse>("Użytkownik nie istnieje", 404);
-
+            CheckVotingStatusService.VotingsCheck(_context);
+            if (detectActiveVoting)
+            {
+                var activeVoting = GetFunction("getLatestVotingId");
+                var votingId = await activeVoting.CallAsync<int>(account.Address, null, null, new object[0]);
+                voting = await _context.Votings.FirstOrDefaultAsync(v => v.Id == votingId);
+            }
+            else
+            {
+                voting = await _context.Votings
+                    .FirstOrDefaultAsync(v => v.StartDate >= DateTime.Now.AddDays(-3) && v.EndDate <= DateTime.Now.AddDays(3));
+                if (!detectActiveVoting && voting == null)
+                    return _errorService.GetErrorResponse<VotingResponse>("Nie znaleziono głosowania", 404);
+            }
             if (voting != null)
             {
-                object[] _input = new object[0];
+                //object[] _input = new object[0];
 
                 var results = await getAllResults.CallDeserializingToObjectAsync<VotingResultsDto>(account.Address, null, null, new object[] { voting.Id });
                 var sum = results.Votes.Sum();
@@ -175,9 +185,6 @@ namespace Votereum.Services
 
                 response.voting = newVote;
             }
-            else
-                return _errorService.GetErrorResponse<VotingResponse>("Nie znaleziono głosowania", 404);
-
             return response;
         }
 
@@ -289,7 +296,7 @@ namespace Votereum.Services
             {
                 object[] _input = new object[0];
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
-               // _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
+                // _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
                 _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [VoteUsers]");
                 _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerId });
                 _context.SaveChanges();

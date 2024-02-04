@@ -41,7 +41,7 @@ namespace Votereum.Services
                 Log.Error("Wystapił wyjątek", ex);
             }
         }
-        private bool VotingsCheck(VotereumContext _context)
+        public static bool VotingsCheck(VotereumContext _context)
         {
             /*
                0 - Głosowanie stworzone; do konfiguracji; nierozpoczęte

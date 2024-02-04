@@ -338,7 +338,7 @@ namespace Votereum.Controllers
                 }
                 else
                 {
-                    response = _sessionService.EditSchedulePoint(req.Id, req.Order, req.Content, userId);
+                    response = _sessionService.EditSchedulePoint(req.Id, req.SessionDateId, req.Order, req.Content, userId);
                 }
                 if (response.ErrorCode != 0)
                 {

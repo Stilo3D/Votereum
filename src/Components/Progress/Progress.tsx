@@ -4,8 +4,14 @@ type ProgressProps = {
     nameValue: string;
     value: number;
     color?: string;
+    withResults?: boolean;
 };
-const ProgressBar: React.FC<ProgressProps> = ({ nameValue, value, color }) => {
+const ProgressBar: React.FC<ProgressProps> = ({
+    nameValue,
+    value,
+    color,
+    withResults,
+}) => {
     const containerStyles = {
         height: 50,
         width: '100%',
@@ -18,9 +24,12 @@ const ProgressBar: React.FC<ProgressProps> = ({ nameValue, value, color }) => {
         marginBottom: '1vh',
     };
 
+    if (withResults == undefined || withResults == null) {
+        withResults = true;
+    }
     const fillerStyles = {
         height: '100%',
-        width: `${value}%`,
+        width: withResults ? `${value}%` : 0,
         backgroundColor: color || '#444',
         borderRadius: 5,
         textAlign: 'left' as const,
@@ -40,7 +49,7 @@ const ProgressBar: React.FC<ProgressProps> = ({ nameValue, value, color }) => {
             <div style={fillerStyles}>
                 <span style={labelStyles}>{nameValue}</span>
             </div>
-            <a className="value">{`${value}%`}</a>
+            {withResults && <a className="value">{`${value}%`}</a>}
         </div>
     );
 };
