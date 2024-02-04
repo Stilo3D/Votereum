@@ -52,5 +52,8 @@
         public const string DeleteSessionDate = "DeleteSessionDate";
         public const string VoteOnSessionVoting = "VoteOnSessionVoting";
         public const string AddSessionDates = "AddSessionDates";
+
+        //Other
+        public const string GetPDFResults = "GetPdfResults";
     }
 }
