@@ -7,6 +7,7 @@ using Org.BouncyCastle.Ocsp;
 using System.Security.Claims;
 using Votereum.Data;
 using Votereum.Models;
+using Votereum.Models.Dtos;
 using Votereum.Models.Requests;
 using Votereum.Models.Responses;
 using Votereum.Models.Responses.Data;
@@ -87,7 +88,7 @@ namespace Votereum.Controllers
             }
             return _httpService.HttpOK(response);
         }
-        
+
         [HttpGet(EndpointsNames.GetActiveVoting)]
         [Authorize(Roles = RoleAccessRights.All)]
         public async Task<ActionResult<VotingResponse>> GetActiveVotingProcedure()
@@ -98,8 +99,8 @@ namespace Votereum.Controllers
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
                 response = await _votingService.GetActiveVotingProcedure(userId);
 
-                if (response.ErrorCode != 0)                
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);                
+                if (response.ErrorCode != 0)
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
             }
             catch (Exception ex)
             {

@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using Org.BouncyCastle.Ocsp;
 using System.Security.Claims;
 using Votereum.Data;
+using Votereum.Models.Dtos;
 using Votereum.Models;
 using Votereum.Models.Requests;
 using Votereum.Models.Responses;
@@ -455,6 +456,25 @@ namespace Votereum.Controllers
             }
 
             return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.GetPDFResults)]
+        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
+        public ActionResult<PDFResponse> GetPDFResults(int VotingId)
+        {
+            PDFResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.GetPDFResults(userId, VotingId);
+                if (response.ErrorCode != 0)
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                return File(response.pdfBytes, "application/pdf", "Wyniki.pdf");
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
         }
 
         //Endpoint test

@@ -30,7 +30,8 @@ namespace Votereum.Services.Interfaces
         BasicResponse DeleteSessionDate(int SessionDateId, int UserId);
         Task<BasicResponse> Vote(int UserId, int VotingId, int OptionNumber);
         Task<BasicResponse> VoteInListVoting(int UserId, int VotingId, int[] OptionIds);
-        Task AddAttedance(int SessionId, int amountEnvoys);
         Task<BasicResponse> AddDates(string[] Dates, int SessionId, int? UserId);
+        PDFResponse GetPDFResults(int UserId, int VotingId);
+        Task AddAttedance(int SessionId, int amountEnvoys);
     }
 }

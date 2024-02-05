@@ -19,6 +19,7 @@ using Votereum.Models.Dtos;
 using Votereum.Models.Responses.Data;
 using Votereum.Models.Responses.Users;
 using System.Collections.Specialized;
+using Votereum.Models.Requests;
 
 namespace Votereum.Services.Interfaces
 {
@@ -31,7 +32,7 @@ namespace Votereum.Services.Interfaces
         Task<UsersResponse> GetSearchedPaginatedUsers(string searchQuery, int pageNumber, int pageSize);
         Task<RolesResponse> GetRoles();
         Task<AuthResponse> Login(UserLogin user);
-        Task<UserResponse> Register(User user);
+        Task<UserResponse> Register(RegisterReq req);
         BasicResponse ValidPasswordReset(string Pesel, string IdCardNumber);
         BasicResponse ChangePassword(string Password, string RePassword, int UserId);
         BasicResponse SetUserRole(int userId, int roleId);

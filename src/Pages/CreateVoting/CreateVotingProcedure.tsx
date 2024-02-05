@@ -7,13 +7,13 @@ import './CreateVotingProcedure.css';
 import { CreateVotingProcedureState } from '../../Models/CreateVotingProcedureState';
 import usePutData from '../../Hooks/usePutData';
 import useData from '../../Hooks/useData';
-import { IUsersPartData } from '../../Models/responses/IUsersPartData';
 import { useNavigate, useParams } from 'react-router-dom';
 import Loader from '../../Hooks/Loader';
 import { useSnackbar } from '../../Hooks/useSnackbar';
 import useStore from '../../Zustand/useStore';
 import useVotings from '../../Hooks/useVotings';
 import { IVotingData } from '../../Models/responses/IVotingData';
+import { IUsersData } from '../../Models/responses/IUsersData';
 
 const validationSchema = Yup.object().shape({
     Type: Yup.string()
@@ -38,7 +38,7 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
     const { getManagementPeople } = useData();
     const { getVoting } = useVotings();
     const { isLoading, setIsLoading, setVote } = useStore();
-    const [managePeople, setManagePeople] = useState<IUsersPartData[]>([]);
+    const [managePeople, setManagePeople] = useState<IUsersData[]>([]);
     const [errorMessage, setErrorMessage] = useState('');
     const [disabledFields, setDisabledFields] = useState<boolean>(false);
     const [idUpdate, setIdUpdate] = useState(0);
@@ -114,7 +114,7 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
             if (response.succeed) {
                 const data = JSON.stringify(response.data);
                 const managePeopleData = JSON.parse(data);
-                const users: IUsersPartData[] = managePeopleData.users;
+                const users: IUsersData[] = managePeopleData.users;
                 setManagePeople(users);
             }
         };
@@ -245,6 +245,10 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
                                                               >
                                                                   {user.name}{' '}
                                                                   {user.surname}
+                                                                  {' - '}{' '}
+                                                                  {
+                                                                      user.position
+                                                                  }
                                                               </option>
                                                           )
                                                       )

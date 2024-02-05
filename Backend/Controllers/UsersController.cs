@@ -61,7 +61,7 @@ namespace Votereum.Controllers
         }
 
         [HttpPost(EndpointsNames.Register)]
-        public async Task<ActionResult<UserData>> Register([FromForm] User user)
+        public async Task<ActionResult<UserData>> Register([FromForm] RegisterReq user)
         {
             UserResponse response;
             try

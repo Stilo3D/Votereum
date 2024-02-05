@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import Button from '../../Components/Button/Button';
 import { KEYS, PATHS } from '../../utils/consts';
 import './UserHome.css';

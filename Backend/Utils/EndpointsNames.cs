@@ -53,5 +53,8 @@
         public const string VoteOnSessionVoting = "VoteOnSessionVoting";
         public const string VoteOnSessionListVoting = "VoteOnSessionListVoting";
         public const string AddSessionDates = "AddSessionDates";
+
+        //Other
+        public const string GetPDFResults = "GetPdfResults";
     }
 }

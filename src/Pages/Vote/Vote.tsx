@@ -61,7 +61,7 @@ const Vote = () => {
                     onSubmit={(values: ISendVote) => handleSubmit(values)}
                 >
                     {({ values, isValid, dirty, setFieldValue }) => (
-                        <div className="vote-container">
+                        <div className="vote-container-presidential">
                             <Form>
                                 <h1 className="vote-header">{vote?.name}</h1>
                                 <a className="vote-description">
