@@ -329,7 +329,7 @@ namespace Votereum.Services
             {
                 var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
                 var session = _context.Sessions.FirstOrDefault(s => s.Id == SessionId);
-                var SessionDate = _context.SessionDates.Include(sd => sd.Session).FirstOrDefault(sd => sd.Date.ToString("dd/mm/yyy").Equals(DateTime.Now.ToString("dd/mm/yyy")) && sd.SessionId == SessionId);
+                var SessionDate = _context.SessionDates.FirstOrDefault(sd => sd.SessionId == SessionId && sd.Date.DayOfYear == DateTime.Now.DayOfYear && sd.Date.Year == DateTime.Now.Year);
                 if (session == null)
                 {
                     return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
@@ -669,7 +669,7 @@ namespace Votereum.Services
             voting.StatusId = newStatusId;
             _context.SaveChanges();
 
-            var changeStatusTx = await changeVotingStatusFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { voting.Session.Id, VotingId, sessionContract.StatusesParser(newStatusId, false), voting.TypeId == 4 ? ContractVotingTypes.list: ContractVotingTypes.sequential});
+            var changeStatusTx = await changeVotingStatusFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { voting.Session.Id, VotingId, sessionContract.StatusesParser(newStatusId, false), voting.TypeId == 4 ? ContractVotingTypes.list : ContractVotingTypes.sequential });
 
             if (changeStatusTx.Status.Value == new HexBigInteger(1))
                 dbTransaction.Commit();
