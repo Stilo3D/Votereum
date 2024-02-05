@@ -100,8 +100,10 @@ namespace VotereumTest
 
             var result = await _usersController.Register(newUser);
 
-            var objectResult = Assert.IsType<OkObjectResult>(result.Result);
-            Assert.Equal(StatusCodes.Status200OK, objectResult.StatusCode);
+            var okObjectResult = Assert.IsType<OkObjectResult>(result.Result);
+            Assert.IsType<BasicResponse>(okObjectResult.Value);
+
+            Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
         }
 
         [Fact]
@@ -121,7 +123,7 @@ namespace VotereumTest
             var result = _usersController.ChangePassword(changePasswordRequest);
             
             var okObjectResult = Assert.IsType<OkObjectResult>(result.Result);
-            var changePasswordResponse = Assert.IsType<BasicResponse>(okObjectResult.Value);
+            Assert.IsType<BasicResponse>(okObjectResult.Value);
 
             Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
         }
@@ -140,7 +142,7 @@ namespace VotereumTest
             var result = _votingController.GetVotingProcedure(req.Type, req.VotingId);
             
             var okObjectResult = Assert.IsType<OkObjectResult>(result.Result);
-            var response = Assert.IsType<VotingProcedureResponse>(okObjectResult.Value);
+            Assert.IsType<VotingProcedureResponse>(okObjectResult.Value);
 
             Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
         }
@@ -158,7 +160,7 @@ namespace VotereumTest
             var result = _sessionController.AddEditSchedulePoint(req);
 
             var okObjectResult = Assert.IsType<OkObjectResult>(result.Result);
-            var response = Assert.IsType<BasicResponse>(okObjectResult.Value);
+            Assert.IsType<BasicResponse>(okObjectResult.Value);
 
             Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
         }
@@ -171,7 +173,7 @@ namespace VotereumTest
             var result = await _sessionController.Vote(req);
 
             var okObjectResult = Assert.IsType<OkObjectResult>(result.Result);
-            var response = Assert.IsType<BasicResponse>(okObjectResult.Value);
+            Assert.IsType<BasicResponse>(okObjectResult.Value);
 
             Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
         }

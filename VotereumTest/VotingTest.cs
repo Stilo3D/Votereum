@@ -31,12 +31,6 @@ namespace VotereumTest
     }
     public class VotingTest
     {
-        //public readonly IVotingService _votingService;
-        //public VotingTest(VotingService votingService)
-        //{
-        //    _votingService = votingService;
-        //}
-
         public readonly Mock<IVotingService> _votingService = new();
 
         [Theory]
