@@ -2,8 +2,8 @@
 using Nethereum.Web3;
 using Account = Nethereum.Web3.Accounts.Account;
 using Function = Nethereum.Contracts.Function;
-using consts = Votereum.Utils.SessionContractConsts;
 using Microsoft.OpenApi.Validations;
+using static Votereum.Utils.SessionContractEnums;
 
 namespace Votereum.Models
 {
@@ -642,23 +642,22 @@ namespace Votereum.Models
             {
                 switch (status)
                 {
-                    case 0: return consts.NotInitiatedStatus;
-                    case 3: return consts.ActiveStatus;
-                    case 4: return consts.SuspendedStatus;
-                    case 5: return consts.ClosedStatus;
-                    default: return "";
-                }
+                    case 0: return ContractStatuses.notInitiated.ToString();
+                    case 3: return ContractStatuses.active.ToString();
+                    case 4: return ContractStatuses.suspended.ToString();
+                    case 5: return ContractStatuses.closed.ToString();
+                 }
             }
             else
             {
                 switch (status)
                 {
-                    case 0: return consts.NotInitiatedStatus;
-                    case 1: return consts.ActiveStatus;
-                    case 2: return consts.ClosedStatus;
-                    default: return "";
-                }
+                    case 0: return ContractStatuses.notInitiated.ToString();
+                    case 1: return ContractStatuses.active.ToString();
+                    case 2: return ContractStatuses.closed.ToString();
+                 }
             }
-        }
+			return "";
+         }
     }
 }

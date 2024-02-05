@@ -148,8 +148,7 @@ using (var scope = app.Services.CreateScope())
                 new SessionVotingStatuses {Id=0, Name= "Nierozpoczęte"},
                 new SessionVotingStatuses {Id=1, Name= "Aktywne"},
                 new SessionVotingStatuses {Id=2, Name= "Zakończone"},
-                new SessionVotingStatuses {Id=3, Name= "Opcje dodane"},
-            };
+             };
             List<SessionStatuses> sesssionsStatuses = new List<SessionStatuses>
             {
                 new SessionStatuses {Id=0, Name= "Nierozpoczęte"},

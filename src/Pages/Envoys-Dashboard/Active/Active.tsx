@@ -31,7 +31,7 @@ const Active = (session: ISessionData) => {
         KEYS.SessionVotings,
         async () => await getActiveSessionVotings(session.id),
         {
-            refetchInterval: 1000 * 60,
+            refetchInterval: 1000,
         }
     );
     useEffect(() => {

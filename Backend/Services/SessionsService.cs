@@ -12,7 +12,7 @@ using Votereum.Models.Responses.Sessions;
 using Votereum.Models.Responses.Votings;
 using Votereum.Services.Interfaces;
 using static Microsoft.ApplicationInsights.MetricDimensionNames.TelemetryContext;
-using sessionContractConsts = Votereum.Utils.SessionContractConsts;
+using static Votereum.Utils.SessionContractEnums;
 
 namespace Votereum.Services
 {
@@ -220,17 +220,7 @@ namespace Votereum.Services
 
         }
 
-        [FunctionOutput]
-        public class Kurwaaaa
-        {
-            [Parameter("uint[]", "listIds", 1)]
-            public List<int> listIds { get; set; }
-            [Parameter("uint[]", "seq", 2)]
-            public List<int> seqIds { get; set; }
-
-
-        }
-        public async Task<ActiveSessionVotingsResponse> GetActiveSessionVotings(int UserId, int SessionId)//HEREE
+        public async Task<ActiveSessionVotingsResponse> GetActiveSessionVotings(int UserId, int SessionId)
         {
             var session = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).FirstOrDefault(session => session.Id == SessionId);
             var votings = _context.SessionVotings.Include(v => v.Type).Where(v => v.SessionId == SessionId).ToList().OrderBy(v => v.Order);
@@ -524,7 +514,7 @@ namespace Votereum.Services
             _context.SessionVotings.Add(newVoting);
             _context.SaveChanges();
 
-            var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, newVoting.Name, newVoting.TypeId == 4 ? sessionContractConsts.ListVotingType : sessionContractConsts.SequentialVotingType });
+            var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, newVoting.Name, newVoting.TypeId == 4 ? ContractVotingTypes.list : ContractVotingTypes.sequential });
             Nethereum.RPC.Eth.DTOs.TransactionReceipt addOptionsTx = new Nethereum.RPC.Eth.DTOs.TransactionReceipt();
 
             if (TypeId == 4 && ListOptions.Length > 0)  //options have to exist
@@ -590,7 +580,7 @@ namespace Votereum.Services
                     addOptionsTx = await addOptions.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, ListOptions, OptionsNumber });
 
                 _context.SaveChanges();
-                var changeVotingTx = await changeVotingName.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, Name, TypeId == 4 ? sessionContractConsts.ListVotingType : sessionContractConsts.SequentialVotingType });
+                var changeVotingTx = await changeVotingName.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, Name, TypeId == 4 ? ContractVotingTypes.list : ContractVotingTypes.sequential });
 
                 if (changeVotingTx.Status.Value == new HexBigInteger(1) && (addOptionsTx.Status == null || addOptionsTx.Status.Value == new HexBigInteger(1)))
                     dbTransaction.Commit();
@@ -619,7 +609,8 @@ namespace Votereum.Services
 
             if (session == null)
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
-
+            if (session.ManagerId == UserId)
+                return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 404);
             if (StatusId != null)
             {
                 status = _context.SessionStatuses.FirstOrDefault(ss => ss.Id == StatusId);
@@ -678,7 +669,7 @@ namespace Votereum.Services
             voting.StatusId = newStatusId;
             _context.SaveChanges();
 
-            var changeStatusTx = await changeVotingStatusFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { voting.Session.Id, VotingId, sessionContract.StatusesParser(newStatusId, false), voting.TypeId == 4 ? sessionContractConsts.ListVotingType : sessionContractConsts.SequentialVotingType });
+            var changeStatusTx = await changeVotingStatusFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { voting.Session.Id, VotingId, sessionContract.StatusesParser(newStatusId, false), voting.TypeId == 4 ? ContractVotingTypes.list: ContractVotingTypes.sequential});
 
             if (changeStatusTx.Status.Value == new HexBigInteger(1))
                 dbTransaction.Commit();
