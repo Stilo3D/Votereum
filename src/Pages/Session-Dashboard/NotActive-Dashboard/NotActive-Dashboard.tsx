@@ -187,7 +187,7 @@ const NotActiveDashboard = (session: ISessionData) => {
                         </div>
                     </div>
                     <div className="full-notstarted-dashboard">
-                        <div className="session-schedule-tile">
+                        <div className="session-schedule-tile-notactive">
                             <div className="votings-content">
                                 <h2>Harmonogram obrad:</h2>
                                 <div className="session-votings-data-container">
@@ -287,7 +287,7 @@ const NotActiveDashboard = (session: ISessionData) => {
                                 </div>
                             </div>
                         </div>
-                        <div className="session-votings-tile">
+                        <div className="session-votings-tile-notactive">
                             <div className="votings-content">
                                 <h2>Lista głosowań na posiedzeniu:</h2>
                                 <div className="session-votings-data-container">

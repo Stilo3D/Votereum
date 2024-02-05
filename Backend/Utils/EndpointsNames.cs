@@ -51,6 +51,7 @@
         public const string DeleteSchedulePoint = "DeleteSchedulePoint";
         public const string DeleteSessionDate = "DeleteSessionDate";
         public const string VoteOnSessionVoting = "VoteOnSessionVoting";
+        public const string VoteOnSessionListVoting = "VoteOnSessionListVoting";
         public const string AddSessionDates = "AddSessionDates";
 
         //Other

@@ -5,7 +5,6 @@ import { Box, ListItem, ListItemText } from '@mui/material';
 import { FixedSizeList } from 'react-window';
 import useSessions from '../../../Hooks/useSessions';
 import './Active-Dashboard.css';
-import { useNavigate } from 'react-router-dom';
 import { IScheduleData } from '../../../Models/responses/IScheduleData';
 import { useQuery } from 'react-query';
 import { IActiveSessionVotingsData } from '../../../Models/responses/IActiveSessionVotingsData';
@@ -13,16 +12,18 @@ import { IActiveSessionVotingData } from '../../../Models/responses/IActiveSessi
 import VotePanel from '../../../Components/VotePanel/VotePanel';
 import ResultPanel from '../../../Components/ResultPanel/ResultPanel';
 import Button from '../../../Components/Button/Button';
+import ListVotingPanel from '../../../Components/ListVotingPanel/ListVotingPanel';
+import ListResultPanel from '../../../Components/ListResultPanel/ListResultPanel';
+import { useNavigate } from 'react-router-dom';
 
 const ActiveDashboard = (session: ISessionData) => {
-    const navigate = useNavigate();
     const {
         getActiveSessionVotings,
         getSchedule,
         setSessionStatus,
         setSessionVotingStatus,
     } = useSessions();
-
+    const navigate = useNavigate();
     const [envoysNumber, setEnvoysNumber] = useState(0);
     const [envoysNumberVotes, setEnvoysNumberVotes] = useState(0);
     const [sessionVotings, setSessionVotings] =
@@ -42,7 +43,7 @@ const ActiveDashboard = (session: ISessionData) => {
             refetchInterval: 1000,
         }
     );
-    useEffect(() => {
+    const fetchData = () => {
         if (sessionVotingsData !== undefined) {
             setSessionVotings(sessionVotingsData.votings);
             setEnvoysNumber(sessionVotingsData.presentEnvoysNumber);
@@ -54,6 +55,10 @@ const ActiveDashboard = (session: ISessionData) => {
                     : 0
             );
         }
+    };
+
+    useEffect(() => {
+        fetchData();
     }, [sessionVotingsData]);
 
     const changeStatusClick = async (statusId: number) => {
@@ -75,7 +80,7 @@ const ActiveDashboard = (session: ISessionData) => {
         );
         if (result) {
             const response = await setSessionVotingStatus(votingId, statusId);
-            if (response.succeed) navigate(0);
+            if (response.succeed) fetchData();
         }
     };
 
@@ -107,7 +112,7 @@ const ActiveDashboard = (session: ISessionData) => {
                                             {({ index, style }) => (
                                                 <ListItem
                                                     style={style}
-                                                    key={index}
+                                                    key={`Shedule${index}`}
                                                     component="div"
                                                     disablePadding
                                                 >
@@ -135,7 +140,11 @@ const ActiveDashboard = (session: ISessionData) => {
                             </h2>
                             {activeVoting != null && (
                                 <div className="voting-panel">
-                                    <VotePanel {...activeVoting} />
+                                    {activeVoting.typeId != 4 ? (
+                                        <VotePanel {...activeVoting} />
+                                    ) : (
+                                        <ListVotingPanel {...activeVoting} />
+                                    )}
                                     {activeVoting !== undefined && (
                                         <h2 className="votes-number-header">
                                             Liczba posłów którzy oddali głos:{' '}
@@ -146,7 +155,11 @@ const ActiveDashboard = (session: ISessionData) => {
                             )}
                             {lastVoting != null && activeVoting == null && (
                                 <div className="result-panel">
-                                    <ResultPanel {...lastVoting} />
+                                    {lastVoting.typeId != 4 ? (
+                                        <ResultPanel {...lastVoting} />
+                                    ) : (
+                                        <ListResultPanel {...lastVoting} />
+                                    )}
                                 </div>
                             )}
                         </div>

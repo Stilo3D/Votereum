@@ -74,6 +74,8 @@ const usePutData = () => {
                     Order: data.Order,
                     Name: data.Title,
                     Description: data.Description,
+                    ListOptions: data.ListOptions,
+                    OptionsNumber: data.OptionsNumber,
                 }
             );
             const message = await response.data.message;
@@ -95,6 +97,8 @@ const usePutData = () => {
                     Name: data.Title,
                     Description: data.Description,
                     UpdateId: data.IdUpdate,
+                    ListOptions: data.ListOptions,
+                    OptionsNumber: data.OptionsNumber,
                 }
             );
             const message = await response.data.message;

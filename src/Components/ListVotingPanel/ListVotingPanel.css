@@ -1,0 +1,46 @@
+.vote-container {
+    background-color: #000000;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0);
+    border-radius: 10px;
+    border: 3px solid #444;
+    width: 100%;
+    padding-bottom: 3vh;
+    margin-top: 2vh;
+}
+
+.vote-header {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    width: 90%;
+    margin: 0 auto;
+    margin-top: 3vh;
+}
+
+.vote-description {
+    text-align: center;
+    font-size: 1.5rem;
+    margin-left: 3em;
+}
+
+.vote-buttons-div {
+    text-align: right;
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-right: 5vw;
+}
+.candidate-container {
+    cursor: pointer;
+}
+
+.candidate-label {
+    padding: 5;
+    color: white;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.green-border {
+    border: 3px solid green;
+    cursor: pointer;
+}

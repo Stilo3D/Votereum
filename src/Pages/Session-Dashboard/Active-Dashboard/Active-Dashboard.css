@@ -6,21 +6,18 @@
 .session-schedule-tile,
 .session-votings-tile {
     background-color: #000000;
-    width: 30%;
+    width: 25%;
     display: flex;
     flex-direction: column;
     position: relative;
     font-size: 1.5rem;
-    min-width: 30vw;
 }
 
 .session-schedule-tile {
     margin-left: 5vw;
-    margin-right: auto;
 }
 
 .session-votings-tile {
-    margin-left: auto;
     margin-right: 5vw;
 }
 
@@ -35,30 +32,31 @@
     margin-top: 2vh !important;
 }
 
-.voting-button{
+.voting-button {
     font-size: 1rem;
     max-width: 10vw;
     min-width: 10vw;
 }
 
-.envoys-number-header{
+.envoys-number-header {
     text-align: center;
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-.center-tile{
+.center-tile {
     margin: 1vw;
+    width: 30%;
 }
 
-.after-vote{
+.after-vote {
     text-align: center;
     margin-top: 30%;
     color: green;
 }
 
-.votes-number-header{
+.votes-number-header {
     text-align: center;
     margin: 1vw;
 }

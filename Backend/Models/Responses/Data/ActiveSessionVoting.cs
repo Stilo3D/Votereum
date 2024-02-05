@@ -13,6 +13,18 @@
         public bool IsNext { get; set; }
         public int Order { get; set; }
         public bool Voted { get; set; }
-        public int VotesNumber {  get; set; }
+        public int VotesNumber { get; set; }
+        public int ForVotesNumber { get; set; }
+        public int AbstainVotesNumber { get; set; }
+        public int AgainstVotesNumber { get; set; }
+        public int OptionsNumberToChoose { get; set; }
+        public List<string> ListOptions { get; set; }
+        public List<listVotingResults> ListVotingResults { get; set; }
+    }
+
+    public class listVotingResults
+    {
+        public int OptionNr { get; set; }
+        public int Votes { get; set; }
     }
 }

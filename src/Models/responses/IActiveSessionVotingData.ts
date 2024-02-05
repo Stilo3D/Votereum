@@ -1,5 +1,3 @@
-import { IVoteResult } from './IVoteResult';
-
 export interface IActiveSessionVotingData {
     id: number;
     name: string;
@@ -13,5 +11,15 @@ export interface IActiveSessionVotingData {
     order: number;
     voted: boolean;
     votesNumber: number;
-    results: IVoteResult[];
+    forVotesNumber?: number;
+    againstVotesNumber?: number;
+    abstainVotesNumber?: number;
+    listVotingResults?: listVotingResults[];
+    listOptions?: string[];
+    optionsNumberToChoose?: number;
+}
+
+interface listVotingResults {
+    optionNr: number;
+    votes: number;
 }
