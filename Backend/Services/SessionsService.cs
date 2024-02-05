@@ -596,7 +596,7 @@ namespace Votereum.Services
             else return _errorService.GetErrorResponse<BasicResponse>("Nie można edytować zamkniętych głosowań", 400);
         }
 
-        public async Task<BasicResponse> ChangeStatusAsync(int UserId, int SessionId, int? StatusId)
+        public async Task<BasicResponse> ChangeStatus(int UserId, int SessionId, int? StatusId)
         {
             BasicResponse response = new BasicResponse();
             SessionStatuses status = null;

@@ -21,7 +21,7 @@ namespace Votereum.Services.Interfaces
         Task<SessionVotingResponse> GetSessionVoting(int UserId, int VotingId);
         Task<BasicResponse> InsertSessionVoting(int UserId, int SessionId, int TypeId, int Order, string Name, string Description, string?[] ListOptions, int? OptionsNumber);
         Task<BasicResponse> UpdateSessionVoting(int UserId, int UpdateVotingId, int SessionId, int TypeId, int Order, string Name, string Description, string?[] ListOptions, int? OptionsNumber);
-        Task<BasicResponse> ChangeStatusAsync(int UserId, int SessionId, int? StatusId);
+        Task<BasicResponse> ChangeStatus(int UserId, int SessionId, int? StatusId);
         Task<BasicResponse> ChangeVotingStatus(int UserId, int VotingId, int? StatusId);
         ScheduleResponse GetSchedulePoints(int UserId, int SessionId);
         BasicResponse AddSchedulePoint(int SessionId, int Order, string Content, int UserId);

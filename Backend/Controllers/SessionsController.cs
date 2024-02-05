@@ -243,7 +243,7 @@ namespace Votereum.Controllers
 
         [HttpPost(EndpointsNames.UpdateSessionVoting)]
         [Authorize(Roles = RoleAccessRights.Manager)]
-        public async Task<ActionResult<BasicResponse>> UpdateSessionVotingAsync([FromBody] SessionVotingInsertReq req)
+        public async Task<ActionResult<BasicResponse>> UpdateSessionVoting([FromBody] SessionVotingInsertReq req)
         {
             BasicResponse response;
             try
@@ -270,7 +270,7 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = await _sessionService.ChangeStatusAsync(userId, req.SessionId, req.StatusId);
+                response = await _sessionService.ChangeStatus(userId, req.SessionId, req.StatusId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
