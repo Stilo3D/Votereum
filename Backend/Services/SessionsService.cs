@@ -71,7 +71,7 @@ namespace Votereum.Services
             return response;
         }
 
-        public SessionResponse GetCurrentSession()
+        public SessionResponse GetCurrentSession(int UserId)
         {
             SessionResponse response = new();
             var session = _context.Sessions.Include(s => s.Status).FirstOrDefault(s => (s.StatusId > 0 && s.StatusId < 5));
@@ -79,6 +79,8 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<SessionResponse>("Brak aktualnego posiedzenia", 404);
             }
+            var dates = _context.SessionDates.Where(sd => sd.SessionId == session.Id).Select(s => s.Date.ToString("dd MMMM yyyy")).ToList();
+            var present = _context.EnvoysAttendance.Include(ea => ea.SessionDate).FirstOrDefault(ea => ea.EnvoyId == UserId && ea.SessionDate.Date.Equals(DateTime.Now.Date));
             response = new SessionResponse
             {
                 Id = session.Id,
@@ -87,6 +89,8 @@ namespace Votereum.Services
                 StatusId = session.StatusId,
                 StatusName = session.Status.Name,
                 EndDate = session.DateTime,
+                Dates = dates,
+                UserIsPresent = present != null
             };
             return response;
         }

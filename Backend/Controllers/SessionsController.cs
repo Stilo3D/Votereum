@@ -81,7 +81,8 @@ namespace Votereum.Controllers
             SessionResponse response;
             try
             {
-                response = _sessionService.GetCurrentSession();
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.GetCurrentSession(userId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

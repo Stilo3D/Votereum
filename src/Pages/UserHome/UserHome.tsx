@@ -13,16 +13,25 @@ import EmptyList from '../../Assets/EmptyList.png';
 import textOnPages from '../../utils/textOnPages';
 import { useQuery } from 'react-query';
 import { useEffect, useState } from 'react';
+import useSessions from '../../Hooks/useSessions';
+import { ISessionData } from '../../Models/responses/ISessionData';
+import SessionActive from '../../Components/SessionActive/SessionActive';
 
 const UserHome = () => {
     const { getActiveVoting } = useVotings();
+    const { getCurrentSession } = useSessions();
+    const { setVote, user } = useStore();
     const { data: votingData, isLoading } = useQuery(
         KEYS.ActiveVoting,
         async () => await getActiveVoting()
     );
+    const { data: sessionData } = useQuery(
+        KEYS.ActiveSession,
+        async () => await getCurrentSession()
+    );
     const navigate = useNavigate();
-    const { setVote, user } = useStore();
     const [voting, setVoting] = useState<IVotingData>();
+    const [session, setSession] = useState<ISessionData>();
     const [activeVotingExists, setActiveVotingExists] =
         useState<boolean>(false);
 
@@ -40,7 +49,14 @@ const UserHome = () => {
             setVoting(vData);
             setActiveVotingExists(true);
         } else setActiveVotingExists(false);
-    }, [votingData]);
+
+        if (sessionData?.succeed && sessionData !== undefined) {
+            const data = JSON.stringify(sessionData?.data);
+            const sessionsData = JSON.parse(data);
+            const session: ISessionData = sessionsData;
+            setSession(session);
+        }
+    }, [votingData, sessionData]);
 
     return (
         <div className="container-wrapper">
@@ -74,7 +90,9 @@ const UserHome = () => {
                                     key={result.candidateNr}
                                     nameValue={result.name}
                                     value={result.percentageOfVotes}
-                                    withResults={false}
+                                    withResults={
+                                        voting.statusId < 3 ? false : true
+                                    }
                                 />
                             ))}
                         </div>
@@ -117,6 +135,8 @@ const UserHome = () => {
                             )}
                         </div>
                     </div>
+                ) : session != null ? (
+                    <SessionActive {...session} />
                 ) : (
                     <>
                         <div className="vote-title">
