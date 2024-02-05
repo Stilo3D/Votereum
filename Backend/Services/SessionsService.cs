@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NBitcoin.Secp256k1;
 using Nethereum.Hex.HexTypes;
+using Org.BouncyCastle.Crypto.Tls;
 using Org.BouncyCastle.Asn1.X509;
 using System.Globalization;
 using System.Linq;
@@ -65,7 +66,6 @@ namespace Votereum.Services
                 Description = session.Description,
                 StatusId = session.StatusId,
                 StatusName = session.Status.Name,
-                EndDate = session.DateTime,
             };
             return response;
         }
@@ -85,41 +85,36 @@ namespace Votereum.Services
                 Description = session.Description,
                 StatusId = session.StatusId,
                 StatusName = session.Status.Name,
-                EndDate = session.DateTime,
             };
             return response;
         }
 
-        public async Task<SessionsResponse> GetSessions()
+        public async Task<SessionsResponse> GetSessions(int UserId)
         {
             SessionsResponse response = new SessionsResponse();
             response.sessions = new List<SessionData>();
-            var Sessions = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).ToList();
-            if (Sessions.Count() == 0)
-            {
-                return _errorService.GetErrorResponse<SessionsResponse>("Nie znaleziono żadnych posiedzeń", 404);
-            }
-            if (Sessions == null)
-            {
-                return _errorService.GetErrorResponse<SessionsResponse>("Nie znaleziono żadnych posiedzeń", 404);
-            }
+            var user = _context.Users.FirstOrDefault(v => v.Id == UserId);
+            List<SessionsParliament> Sessions = new List<SessionsParliament>();
+
+            if (user.RoleId == 2) //user is manager            
+                Sessions = _context.Sessions.Where(s => s.ManagerId == UserId).ToList();
+            else //user is admin            
+                Sessions = _context.Sessions.ToList();
+
+            if (Sessions == null || Sessions.Count() == 0)
+                return _errorService.GetErrorResponse<SessionsResponse>("Nie znaleziono posiedzeń", 404);
+
             foreach (var session in Sessions)
             {
-                if (session.Status == null)
-                {
-                    return _errorService.GetErrorResponse<SessionsResponse>("Status jest nieprawidłowy", 404);
-                }
-                if (session.Manager == null)
-                {
-                    return _errorService.GetErrorResponse<SessionsResponse>("Manager o danym ID nie istnieje", 404);
-                }
+                var dates = _context.SessionDates.Where(sd => sd.SessionId == session.Id).OrderByDescending(session => session.Date).ToList();
                 response.sessions.Add(new SessionData
                 {
                     Id = session.Id,
                     Name = session.Name,
                     Description = session.Description,
                     StatusId = session.StatusId,
-                    DateTime = session.DateTime,
+                    StatusName = (_context.SessionStatuses.FirstOrDefault(s => s.Id == session.StatusId)).Name.ToString(),
+                    NewestDate = (dates.Count > 0 ? dates[0].Date : new DateTime(0)),
                 });
             }
             return response;

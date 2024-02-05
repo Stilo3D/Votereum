@@ -34,13 +34,14 @@ namespace Votereum.Controllers
         }
 
         [HttpGet(EndpointsNames.GetSessions)]
-        [Authorize(Roles = RoleAccessRights.Admin)]
+        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
         public async Task<ActionResult<SessionsResponse>> GetSessions()
         {
             SessionsResponse response;
             try
             {
-                response = await _sessionService.GetSessions();
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = await _sessionService.GetSessions(userId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -227,7 +228,7 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = await _sessionService.InsertSessionVoting(userId, req.SessionId, req.TypeId, req.Order, req.Name, req.Description);
+                response = await _sessionService.InsertSessionVoting(userId, req.SessionId, req.TypeId, req.Order, req.Name, req.Description, req.ListOptions, req.OptionsNumber);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -402,7 +403,7 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = await _sessionService.Vote(userId,req.VotingId, req.OptionNumber);
+                response = await _sessionService.Vote(userId, req.VotingId, req.OptionNumber);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

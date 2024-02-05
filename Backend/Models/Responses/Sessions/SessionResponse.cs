@@ -9,6 +9,6 @@ namespace Votereum.Models.Responses
         public string Description { get; set; }
         public int StatusId { get; set; }
         public string StatusName { get; set; }
-        public DateTime? EndDate { get; set; }
+        public DateTime? NewestDate { get; set; }
     }
 }

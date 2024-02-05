@@ -12,12 +12,32 @@ import { KEYS, PATHS } from '../../utils/consts';
 import { useNavigate } from 'react-router-dom';
 import IVotingsList_Presidential from '../../Models/responses/IVotingsList_Presidential';
 import { useQuery } from 'react-query';
+import { ISessionData } from '../../Models/responses/ISessionData';
+import useSessions from '../../Hooks/useSessions';
+import { useEffect, useState } from 'react';
+
+interface aggregatedVotingProcedure {
+    id: number;
+    name: string;
+    description: string;
+    date: Date;
+    statusName: string;
+    type: number;
+}
 
 const VotingsList_Manager = () => {
     const { getManagerVotings } = useData();
     const { data: managerVotings } = useQuery<IVotingsList_Presidential[]>(
         KEYS.ManagerVotings,
         () => getManagerVotings()
+    );
+    const { getSessions } = useSessions();
+    const { data: parliamentSessions = [] } = useQuery<ISessionData[]>(
+        KEYS.ManagerParliamentVotings,
+        () => getSessions()
+    );
+    const [votingsData, setVotingsData] = useState<aggregatedVotingProcedure[]>(
+        []
     );
     const darkTheme = createTheme({ palette: { mode: 'dark' } });
     const navigate = useNavigate();
@@ -30,6 +50,40 @@ const VotingsList_Manager = () => {
             ? navigate(PATHS.AddCandidates + votingId)
             : navigate(PATHS.FillPresidentialVotingData + votingId);
     };
+
+    useEffect(() => {
+        setVotingsData([]);
+        const aggregatedData: aggregatedVotingProcedure[] = [];
+
+        parliamentSessions.forEach((session) => {
+            aggregatedData.push({
+                id: session.id,
+                description: session.description,
+                name: session.name,
+                date: session.newestDate || new Date(0),
+                statusName: session.statusName,
+                type: 1,
+            });
+        });
+
+        managerVotings?.forEach((voting) => {
+            aggregatedData.push({
+                id: voting.id,
+                description: voting.description,
+                name: voting.name,
+                date: voting.endDate,
+                statusName: voting.statusName,
+                type: 0,
+            });
+        });
+        aggregatedData.sort((a, b) => {
+            if (a.statusId !== b.statusId) {
+                //here add a correction
+                return b.type - a.type;
+            } else return +new Date(b.date) - +new Date(a.date);
+        });
+        setVotingsData(aggregatedData);
+    }, [parliamentSessions, managerVotings]);
 
     return (
         <div className="form-container table">
@@ -50,12 +104,12 @@ const VotingsList_Manager = () => {
                                     Status
                                 </TableCell>
                                 <TableCell className="titleHeader fourthHeader">
-                                    Czas zakończenia
+                                    Data
                                 </TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {managerVotings?.map((voting) => (
+                            {votingsData?.map((voting) => (
                                 <TableRow
                                     key={voting.id}
                                     className="singleRow"
@@ -92,9 +146,12 @@ const VotingsList_Manager = () => {
                                             width: '15vw',
                                         }}
                                     >
-                                        {voting.endDate
-                                            ?.toString()
-                                            .replace('T', ' ')}
+                                        {new Date(voting.date).getFullYear() >
+                                        2000
+                                            ? voting.date
+                                                  ?.toString()
+                                                  .replace('T', ' ')
+                                            : 'Brak danych'}
                                     </TableCell>
                                 </TableRow>
                             ))}
