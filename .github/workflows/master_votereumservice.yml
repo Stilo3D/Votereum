@@ -32,6 +32,7 @@ jobs:
       - name: Build with dotnet
         run: |
           cd Backend
+          ls
           dotnet build --configuration Release
 
       - name: dotnet publish
