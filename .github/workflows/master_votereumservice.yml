@@ -23,7 +23,7 @@ jobs:
           include-prerelease: true
 
       - name: Set up Secrets
-        run: echo "${{ secrets.APP_SETTINGS }}" > appsettings.json    
+        run: echo "$APP_SETTINGS" | jq '.' > appsettings.json
 
       - name: Build with dotnet
         run: dotnet build --configuration Release
