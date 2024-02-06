@@ -43,13 +43,15 @@ const VotingsList_Manager = () => {
     const darkTheme = createTheme({ palette: { mode: 'dark' } });
     const navigate = useNavigate();
 
-    const openVoting = (votingId: number) => {
-        const selectedVoting = managerVotings?.find(
-            (item) => item.id == votingId
-        );
-        selectedVoting?.statusId == 0
-            ? navigate(PATHS.AddCandidates + votingId)
-            : navigate(PATHS.FillPresidentialVotingData + votingId);
+    const openVoting = (selectedVoting: aggregatedVotingProcedure) => {
+        if (selectedVoting.type == 1)
+            navigate(PATHS.UpdateSession + selectedVoting.id);
+        else
+            selectedVoting?.statusId == 0
+                ? navigate(PATHS.AddCandidates + selectedVoting.id)
+                : navigate(
+                      PATHS.FillPresidentialVotingData + selectedVoting.id
+                  );
     };
 
     useEffect(() => {
@@ -113,9 +115,9 @@ const VotingsList_Manager = () => {
                         <TableBody>
                             {votingsData?.map((voting) => (
                                 <TableRow
-                                    key={voting.id}
+                                    key={`${voting.type}${voting.id}`}
                                     className="singleRow"
-                                    onClick={() => openVoting(voting.id)}
+                                    onClick={() => openVoting(voting)}
                                     style={{}}
                                 >
                                     <TableCell

@@ -12,6 +12,7 @@
     margin-top: 5vh;
     margin-right: 5vw;
     margin-bottom: 5vh;
+    width: 100%;
 }
 .create-schedule-point-container {
     margin-left: 5vw;
@@ -62,4 +63,9 @@
 .css-zwacza,
 .css-1yb8abb {
     border-radius: 15px !important;
+}
+.goback-dashboard {
+    justify-content: flex-start !important;
+    margin-left: 5vw;
+    margin-right: auto;
 }

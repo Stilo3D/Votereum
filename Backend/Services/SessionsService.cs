@@ -148,6 +148,7 @@ namespace Votereum.Services
                 Description = session.Description,
                 TypeId = 2,
                 ManagerId = session.ManagerId,
+                StatusId = session.StatusId
             };
             return response;
         }
@@ -511,7 +512,7 @@ namespace Votereum.Services
             _context.SessionVotings.Add(newVoting);
             _context.SaveChanges();
 
-            var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, newVoting.Name, newVoting.TypeId == 4 ? ContractVotingTypes.list : ContractVotingTypes.sequential });
+            var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, newVoting.Name, newVoting.TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
             Nethereum.RPC.Eth.DTOs.TransactionReceipt addOptionsTx = new Nethereum.RPC.Eth.DTOs.TransactionReceipt();
 
             if (TypeId == 4 && ListOptions.Length > 0)  //options have to exist
@@ -577,7 +578,7 @@ namespace Votereum.Services
                     addOptionsTx = await addOptions.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, ListOptions, OptionsNumber });
 
                 _context.SaveChanges();
-                var changeVotingTx = await changeVotingName.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, Name, TypeId == 4 ? ContractVotingTypes.list : ContractVotingTypes.sequential });
+                var changeVotingTx = await changeVotingName.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, Name, TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
 
                 if (changeVotingTx.Status.Value == new HexBigInteger(1) && (addOptionsTx.Status == null || addOptionsTx.Status.Value == new HexBigInteger(1)))
                     dbTransaction.Commit();

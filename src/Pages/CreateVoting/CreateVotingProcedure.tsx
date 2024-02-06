@@ -34,10 +34,15 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
 }: CreateVotingProps) => {
     const Navigate = useNavigate();
     const showSnackbar = useSnackbar();
-    const { createVotingProcedure, updateVotingProcedure } = usePutData();
+    const {
+        createVotingProcedure,
+        updateVotingProcedure,
+        updateSessionAsManager,
+    } = usePutData();
     const { getManagementPeople } = useData();
     const { getVoting } = useVotings();
-    const { isLoading, setIsLoading, setVote } = useStore();
+    const { user, isLoading, setIsLoading, setVote } = useStore();
+    const [voting, setVoting] = useState<IVotingData>();
     const [managePeople, setManagePeople] = useState<IUsersData[]>([]);
     const [errorMessage, setErrorMessage] = useState('');
     const [disabledFields, setDisabledFields] = useState<boolean>(false);
@@ -71,8 +76,12 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
                             Description: voting?.description,
                             MgmtPerson: voting?.managerId,
                         });
-                    voting.statusId == 3 ? setDisabledFields(true) : null;
+                    if (voting.statusId == 3 && voting.typeId == 1)
+                        setDisabledFields(true);
+                    else if (voting.statusId == 5 && voting.typeId == 2)
+                        setDisabledFields(true);
                     setVote(voting);
+                    setVoting(voting);
                 }
             }
         };
@@ -88,14 +97,23 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
     const handleSubmit = async (values: CreateVotingProcedureState) => {
         setIsLoading(true);
         let response;
-        if (idUpdate == 0) {
+        if (user?.role == 'Manager')
+            response = await updateSessionAsManager({
+                updateId: idUpdate || -1,
+                description: values.Description,
+                managerId: user.id,
+                name: values.Title,
+            });
+        else if (idUpdate == 0) {
             response = await createVotingProcedure(values);
         } else {
             values.IdUpdate = idUpdate;
             response = await updateVotingProcedure(values);
         }
         if (response.succeed) {
-            Navigate(PATHS.Votes);
+            user?.role == 'Manager'
+                ? Navigate(PATHS.DisplayManagerVotingsList)
+                : Navigate(PATHS.Votes);
             showSnackbar(response.message || '', 'success');
         } else {
             showSnackbar(
@@ -108,6 +126,11 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
         }
         setIsLoading(false);
     };
+
+    const openDashboard = () => {
+        Navigate(PATHS.SessionDashboard + voting?.id);
+    };
+
     useEffect(() => {
         const getManagePeople = async () => {
             const response = await getManagementPeople();
@@ -148,7 +171,9 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
                                         {idUpdate == 0
                                             ? 'Stwórz procedurę głosowania'
                                             : disabledFields
-                                            ? 'Historyczne głosowanie'
+                                            ? voting?.typeId == 2
+                                                ? 'Historyczne posiedzenie'
+                                                : 'Historyczne głosowanie'
                                             : 'Edytuj procedurę głosowania'}
                                     </h1>
                                     <div className="input-div">
@@ -215,51 +240,59 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
                                                 className="error-message"
                                             />
                                         </div>
-                                        <div className="VotingProcedureMgmtPerson">
-                                            <label htmlFor="VotingProcedureMgmtPerson">
-                                                Osoba zarządzająca:
-                                            </label>
-                                            <Field
-                                                type="text"
-                                                name="MgmtPerson"
-                                                className="input-text"
-                                                as="select"
-                                                disabled={disabledFields}
-                                            >
-                                                <option
-                                                    value="0"
-                                                    disabled
-                                                    hidden
+                                        {user?.role != 'Manager' && (
+                                            <div className="VotingProcedureMgmtPerson">
+                                                <label htmlFor="VotingProcedureMgmtPerson">
+                                                    Osoba zarządzająca:
+                                                </label>
+                                                <Field
+                                                    type="text"
+                                                    name="MgmtPerson"
+                                                    className="input-text"
+                                                    as="select"
+                                                    disabled={disabledFields}
                                                 >
-                                                    Wybierz opcję
-                                                </option>
-                                                {managePeople &&
-                                                managePeople.length > 0
-                                                    ? managePeople?.map(
-                                                          (user) => (
-                                                              <option
-                                                                  value={
-                                                                      user.id
-                                                                  }
-                                                                  key={user.id}
-                                                              >
-                                                                  {user.name}{' '}
-                                                                  {user.surname}
-                                                                  {' - '}{' '}
-                                                                  {
-                                                                      user.position
-                                                                  }
-                                                              </option>
+                                                    <option
+                                                        value="0"
+                                                        disabled
+                                                        hidden
+                                                    >
+                                                        Wybierz opcję
+                                                    </option>
+                                                    {managePeople &&
+                                                    managePeople.length > 0
+                                                        ? managePeople?.map(
+                                                              (user) => (
+                                                                  <option
+                                                                      value={
+                                                                          user.id
+                                                                      }
+                                                                      key={
+                                                                          user.id
+                                                                      }
+                                                                  >
+                                                                      {
+                                                                          user.name
+                                                                      }{' '}
+                                                                      {
+                                                                          user.surname
+                                                                      }
+                                                                      {' - '}{' '}
+                                                                      {
+                                                                          user.position
+                                                                      }
+                                                                  </option>
+                                                              )
                                                           )
-                                                      )
-                                                    : null}
-                                            </Field>
-                                            <ErrorMessage
-                                                name="MgmtPerson"
-                                                component="div"
-                                                className="error-message"
-                                            />
-                                        </div>
+                                                        : null}
+                                                </Field>
+                                                <ErrorMessage
+                                                    name="MgmtPerson"
+                                                    component="div"
+                                                    className="error-message"
+                                                />
+                                            </div>
+                                        )}
 
                                         {errorMessage && (
                                             <div className="error-message">
@@ -285,6 +318,19 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
                                                     fontWeight={100}
                                                 />
                                             )}
+
+                                            {voting &&
+                                                voting.statusId < 5 &&
+                                                user?.role == 'Manager' && (
+                                                    <Button
+                                                        text="Zarządzaj"
+                                                        onClick={() =>
+                                                            openDashboard()
+                                                        }
+                                                        className="btn1 submitButton"
+                                                        fontWeight={100}
+                                                    />
+                                                )}
                                         </div>
                                     </div>
                                 </Form>

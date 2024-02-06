@@ -405,7 +405,7 @@ namespace Votereum.Controllers
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = await _sessionService.Vote(userId,req.VotingId, req.OptionNumber);
+                response = await _sessionService.Vote(userId, req.VotingId, req.OptionNumber);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
@@ -492,6 +492,27 @@ namespace Votereum.Controllers
                 return _httpService.HttpResult(500, ex.Message);
             }
             return Ok();
+        }
+
+        [HttpPost(EndpointsNames.UpdateSessionAsManager)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<BasicResponse> UpdateSession([FromBody] VotingProcedureInsertReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.UpdateSession(userId, req.UpdateId, req.Name, req.Description, req.ManagerId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
         }
     }
 }
