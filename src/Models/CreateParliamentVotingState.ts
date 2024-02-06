@@ -5,4 +5,6 @@ export interface ICreateParliamentVotingState {
     Title: string;
     Description: string;
     IdUpdate?: number;
+    ListOptions?: string[] | null;
+    OptionsNumber?: number;
 }

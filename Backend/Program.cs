@@ -133,7 +133,8 @@ using (var scope = app.Services.CreateScope())
             {
                 new VotingTypes { Name = "Prezydenckie" },
                 new VotingTypes { Name = "Większość zwykła" },
-                new VotingTypes { Name = "Większość absolutna" }
+                new VotingTypes { Name = "Większość absolutna" },
+                new VotingTypes { Name = "Głosowanie na listę" }
             };
             List<VotingStatuses> votingStatuses = new List<VotingStatuses>
             {
@@ -147,7 +148,7 @@ using (var scope = app.Services.CreateScope())
                 new SessionVotingStatuses {Id=0, Name= "Nierozpoczęte"},
                 new SessionVotingStatuses {Id=1, Name= "Aktywne"},
                 new SessionVotingStatuses {Id=2, Name= "Zakończone"},
-            };
+             };
             List<SessionStatuses> sesssionsStatuses = new List<SessionStatuses>
             {
                 new SessionStatuses {Id=0, Name= "Nierozpoczęte"},

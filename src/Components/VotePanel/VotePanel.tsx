@@ -12,25 +12,23 @@ import { IActiveSessionVotingData } from '../../Models/responses/IActiveSessionV
 import { ISendVoteForSessionVoting } from '../../Models/requests/ISendVoteForSessionVoting';
 
 const validationSchema = Yup.object().shape({
-    OptionNr: Yup.number().required().moreThan(-1),
+    OptionNr: Yup.number().required().moreThan(-2),
     VotingId: Yup.string().required(),
     UserId: Yup.number().required(),
 });
+
 const VotePanel = (voting: IActiveSessionVotingData) => {
     const [errorMessage] = useState('');
     const { sendVoteForSessionVoting } = useData();
     const { user, isLoading, setIsLoading } = useStore();
-
     const showSnackbar = useSnackbar();
 
     const handleSubmit = async (values: ISendVoteForSessionVoting) => {
         setIsLoading(true);
         const res = await sendVoteForSessionVoting(values);
-        if (res.succeed) {
-            showSnackbar('Zagłosowano pomyślnie', 'success');
-        } else {
-            showSnackbar('Wystąpił nieoczekiwany błąd', 'error');
-        }
+        if (res.succeed) showSnackbar('Zagłosowano pomyślnie', 'success');
+        else showSnackbar('Wystąpił nieoczekiwany błąd', 'error');
+
         setIsLoading(false);
     };
     return (
@@ -42,14 +40,14 @@ const VotePanel = (voting: IActiveSessionVotingData) => {
                     initialValues={{
                         VotingId: voting.id,
                         UserId: user?.id as number,
-                        OptionNr: -1,
+                        OptionNr: 100,
                     }}
                     validationSchema={validationSchema}
                     onSubmit={(values: ISendVoteForSessionVoting) =>
                         handleSubmit(values)
                     }
                 >
-                    {({ values, isValid, dirty, setFieldValue }) =>
+                    {({ values, dirty, setFieldValue }) =>
                         !voting?.voted ? (
                             <div className="vote-container">
                                 <Form>
@@ -59,6 +57,7 @@ const VotePanel = (voting: IActiveSessionVotingData) => {
                                     <a className="vote-description">
                                         {voting?.description}
                                     </a>
+
                                     <div className="candidates-container">
                                         <div
                                             key={1}
@@ -72,14 +71,10 @@ const VotePanel = (voting: IActiveSessionVotingData) => {
                                             }
                                         >
                                             <Radio
-                                                value={1}
                                                 name="OptionNr"
                                                 checked={values.OptionNr === 1}
                                                 color="success"
                                                 id={String(1)}
-                                                onChange={() =>
-                                                    setFieldValue('OptionNr', 1)
-                                                }
                                             />
                                             <label
                                                 className="candidate-label"
@@ -96,23 +91,19 @@ const VotePanel = (voting: IActiveSessionVotingData) => {
                                         <div
                                             key={2}
                                             className={
-                                                values.OptionNr === 2
+                                                values.OptionNr === -1
                                                     ? 'candidate-container green-border'
                                                     : 'candidate-container'
                                             }
                                             onClick={() =>
-                                                setFieldValue('OptionNr', 2)
+                                                setFieldValue('OptionNr', -1)
                                             }
                                         >
                                             <Radio
-                                                value={2}
                                                 name="OptionNr"
-                                                checked={values.OptionNr === 2}
+                                                checked={values.OptionNr === -1}
                                                 color="success"
                                                 id={String(2)}
-                                                onChange={() =>
-                                                    setFieldValue('OptionNr', 2)
-                                                }
                                             />
                                             <label
                                                 className="candidate-label"
@@ -129,29 +120,25 @@ const VotePanel = (voting: IActiveSessionVotingData) => {
                                         <div
                                             key={3}
                                             className={
-                                                values.OptionNr === 3
+                                                values.OptionNr === 0
                                                     ? 'candidate-container green-border'
                                                     : 'candidate-container'
                                             }
                                             onClick={() =>
-                                                setFieldValue('OptionNr', 3)
+                                                setFieldValue('OptionNr', 0)
                                             }
                                         >
                                             <Radio
-                                                value={3}
                                                 name="OptionNr"
-                                                checked={values.OptionNr === 3}
+                                                checked={values.OptionNr === 0}
                                                 color="success"
                                                 id={String(1)}
-                                                onChange={() =>
-                                                    setFieldValue('OptionNr', 3)
-                                                }
                                             />
                                             <label
                                                 className="candidate-label"
                                                 htmlFor={String(3)}
                                             >
-                                                WSZTRZYMUJĘ SIĘ
+                                                WSTRZYMUJĘ SIĘ
                                             </label>
                                             <ErrorMessage
                                                 name="Erorr"
@@ -165,12 +152,13 @@ const VotePanel = (voting: IActiveSessionVotingData) => {
                                             </div>
                                         )}
                                     </div>
+
                                     <div className="vote-buttons-div">
                                         <Button
                                             type="submit"
                                             text="Oddaj Głos"
                                             className="btn1 submitButton"
-                                            disabled={!isValid || !dirty}
+                                            disabled={!dirty}
                                             fontWeight={100}
                                         />
                                     </div>
