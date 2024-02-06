@@ -25,7 +25,9 @@ jobs:
       - name: Set up Secrets
         env:
            APP_SETTINGS: ${{ secrets.APP_SETTINGS }}
-        run: echo "$APP_SETTINGS" | jq '.' > appsettings.json
+        run: |
+          echo "$APP_SETTINGS" | jq '.' > appsettings.json
+          echo "$APP_SETTINGS" | jq '.' > appsettings.Development.json
 
       - name: Build with dotnet
         run: |
