@@ -26,6 +26,7 @@ jobs:
         env:
            APP_SETTINGS: ${{ secrets.APP_SETTINGS }}
         run: |
+          echo "$APP_SETTINGS"
           echo "$APP_SETTINGS" | jq '.' > Backend/appsettings.json
           echo "$APP_SETTINGS" | jq '.' > Backend/appsettings.Development.json
 
