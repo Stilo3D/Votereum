@@ -28,12 +28,12 @@ jobs:
         run: echo "$APP_SETTINGS" | jq '.' > appsettings.json
 
       - name: Build with dotnet
-        run: 
+        run: |
           cd Backend  
           dotnet build --configuration Release
 
       - name: dotnet publish
-        run: 
+        run: |
           cd Backend  
           dotnet publish -c Release -o ${{env.DOTNET_ROOT}}/myapp
 
