@@ -18,6 +18,7 @@ import { useEffect, useState } from 'react';
 
 interface aggregatedVotingProcedure {
     id: number;
+    statusId: number;
     name: string;
     description: string;
     date: Date;
@@ -58,6 +59,7 @@ const VotingsList_Manager = () => {
         parliamentSessions.forEach((session) => {
             aggregatedData.push({
                 id: session.id,
+                statusId: session.statusId,
                 description: session.description,
                 name: session.name,
                 date: session.newestDate || new Date(0),
@@ -70,6 +72,7 @@ const VotingsList_Manager = () => {
             aggregatedData.push({
                 id: voting.id,
                 description: voting.description,
+                statusId: voting.statusId,
                 name: voting.name,
                 date: voting.endDate,
                 statusName: voting.statusName,
@@ -78,8 +81,7 @@ const VotingsList_Manager = () => {
         });
         aggregatedData.sort((a, b) => {
             if (a.statusId !== b.statusId) {
-                //here add a correction
-                return b.type - a.type;
+                return a.statusId - b.statusId;
             } else return +new Date(b.date) - +new Date(a.date);
         });
         setVotingsData(aggregatedData);

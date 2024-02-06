@@ -109,8 +109,8 @@ namespace Votereum.Services
                 {
                     Id = session.Id,
                     Name = session.Name,
-                    Description = session.Description,
                     StatusId = session.StatusId,
+                    Description = session.Description,
                     StatusName = (_context.SessionStatuses.FirstOrDefault(s => s.Id == session.StatusId)).Name.ToString(),
                     NewestDate = (dates.Count > 0 ? dates[0].Date : new DateTime(0)),
                 });
