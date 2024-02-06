@@ -58,7 +58,7 @@ namespace VotereumTest
                     //var res = await _votingService.Vote(1, i + 1, nr);
                     if (res != null)
                     {
-                        if (res.errorCode == 0)
+                        if (res.ErrorCode == 0)
                             totalVotes += 1;
                     }
                 userNr++;
