@@ -5,7 +5,7 @@
 //         : `${url.origin}/api`;
 export const API_URL =
     process.env.NODE_ENV === 'production'
-        ? 'votereumservice.azurewebsites.net/api'
+        ? 'https://votereumservice.azurewebsites.net/api'
         : 'https://localhost:44300/api';
 // eslint-disable-next-line no-debugger
 debugger;
