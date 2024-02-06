@@ -26,14 +26,13 @@ jobs:
         env:
            APP_SETTINGS: ${{ secrets.APP_SETTINGS }}
         run: |
-          echo "%APP_SETTINGS%"
-          echo "%APP_SETTINGS%" > Backend/appsettings.json
+          echo "$env:APP_SETTINGS"
+          echo "$env:APP_SETTINGS" > Backend/appsettings.json
           echo "%APP_SETTINGS%" > Backend/appsettings.Development.json
 
       - name: Build with dotnet
         run: |
           cd Backend
-          ls
           dotnet build --configuration Release
 
       - name: dotnet publish
