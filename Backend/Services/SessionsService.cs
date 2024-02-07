@@ -5,6 +5,7 @@ using Nethereum.ABI.FunctionEncoding.Attributes;
 using Nethereum.Hex.HexTypes;
 using Org.BouncyCastle.Crypto.Tls;
 using Org.BouncyCastle.Asn1.X509;
+using Org.BouncyCastle.Ocsp;
 using System.Globalization;
 using Votereum.Data;
 using Votereum.Models;
@@ -68,7 +69,7 @@ namespace Votereum.Services
             return response;
         }
 
-        public SessionResponse GetCurrentSession()
+        public SessionResponse GetCurrentSession(int UserId)
         {
             SessionResponse response = new();
             var session = _context.Sessions.Include(s => s.Status).FirstOrDefault(s => (s.StatusId > 0 && s.StatusId < 5));
@@ -76,6 +77,8 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<SessionResponse>("Brak aktualnego posiedzenia", 404);
             }
+            var dates = _context.SessionDates.Where(sd => sd.SessionId == session.Id).Select(s => s.Date.ToString("dd MMMM yyyy")).ToList();
+            var present = _context.EnvoysAttendance.Include(ea => ea.SessionDate).FirstOrDefault(ea => ea.EnvoyId == UserId && ea.SessionDate.Date.Equals(DateTime.Now.Date));
             response = new SessionResponse
             {
                 Id = session.Id,
@@ -83,6 +86,8 @@ namespace Votereum.Services
                 Description = session.Description,
                 StatusId = session.StatusId,
                 StatusName = session.Status.Name,
+                Dates = dates,
+                UserIsPresent = present != null
             };
             return response;
         }
@@ -680,17 +685,53 @@ namespace Votereum.Services
             return response;
         }
 
-        public ScheduleResponse GetSchedulePoints(int UserId, int SessionDateId)
+        public ScheduleResponse GetSchedulePoints(int UserId, int SessionId)
         {
             ScheduleResponse response = new ScheduleResponse();
             try
             {
-                var schedule = _context.SchedulePoints.Include(s => s.SessionDate).Where(s => s.SessionDateId == SessionDateId).OrderBy(s => s.Order).ToList();
+                var schedule = new List<SchedulePoint>();
+                if (SessionId == 0)
+                {
+                    var query = _context.SchedulePoints
+                        .Include(s => s.SessionDate)
+                        .ThenInclude(sd=> sd.Session)
+                        .Where(s => SessionId == 0 || s.SessionDate.SessionId == SessionId)
+                        .OrderBy(s => s.SessionDate.Date)
+                        .ThenBy(s => s.SessionDateId)
+                        .ThenBy(s => s.Order)
+                        .ToList();
+
+                    int currentSessionDateId = -1;
+
+                    foreach (var point in query)
+                    {
+                        if (point.SessionDateId != currentSessionDateId)
+                        {
+                            schedule.Add(new SchedulePoint
+                            {
+                                Content = point.SessionDate.Date.ToString("dd MMMM yyyy"),
+                                Order = 0,
+                                SessionDateId = 0,
+                            });
+
+                            currentSessionDateId = point.SessionDateId;
+                        }
+                        schedule.Add(point);
+                    }
+                }
+                else
+                {
+                    schedule = _context.SchedulePoints.Include(s => s.SessionDate).ThenInclude(sd => sd.Session).Where(s => s.SessionDate.SessionId == SessionId && s.SessionDate.Date.Equals(DateTime.Now.Date)).OrderBy(s => s.Order).ToList();
+                }
+
+
                 if (!schedule.Any())
                 {
                     return _errorService.GetErrorResponse<ScheduleResponse>("Nie znaleziono punktów harmonogramu dla dnia i posiedzenia", 404);
                 }
                 response.SchedulePoints = schedule;
+
                 return response;
             }
             catch (Exception ex)
@@ -743,7 +784,7 @@ namespace Votereum.Services
             }
         }
 
-        public BasicResponse EditSchedulePoint(int Id, int Order, string Content, int UserId)
+        public BasicResponse EditSchedulePoint(int Id, int SessionDateId, int Order, string Content, int UserId)
         {
             BasicResponse response = new BasicResponse();
             try
@@ -753,7 +794,7 @@ namespace Votereum.Services
                 {
                     if (point.SessionDate.Session.ManagerId == UserId)
                     {
-                        var conflictingPoint = _context.SchedulePoints.FirstOrDefault(pv => pv.SessionDateId == point.SessionDateId && pv.Order == Order && pv.Id != Id);
+                        var conflictingPoint = _context.SchedulePoints.FirstOrDefault(pv => (pv.SessionDateId == point.SessionDateId || (pv.SessionDateId == SessionDateId && SessionDateId != point.SessionDateId)) && pv.Order == Order && pv.Id != Id);
 
                         if (conflictingPoint != null)
                         {
@@ -773,9 +814,18 @@ namespace Votereum.Services
                                     p.Order++;
                                 }
                             }
+                            else
+                            {
+                                var pointsToMove = _context.SchedulePoints.Where(pv => pv.SessionDateId == SessionDateId && pv.Order >= Order).ToList();
+                                foreach (var p in pointsToMove)
+                                {
+                                    p.Order++;
+                                }
+                            }
                         }
                         point.Content = Content;
                         point.Order = Order;
+                        point.SessionDateId = SessionDateId;
                         _context.SaveChanges();
 
                         response.Message = "Punkt harmonogramu został zaktualizowany";
@@ -1004,10 +1054,7 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<PDFResponse>("Nie znaleziono głosowania", 404);
             }
-            if (user == null)
-            {
-                return _errorService.GetErrorResponse<PDFResponse>("Nie znaleziono użytkownika", 404);
-            }
+
             bool IsManager = user.Id == voting.Session.Manager.Id ? true : false;
 
             var dto = new PDFGenerateDto

@@ -10,5 +10,7 @@ namespace Votereum.Models.Responses
         public int StatusId { get; set; }
         public string StatusName { get; set; }
         public DateTime? NewestDate { get; set; }
+        public List<string> Dates { get; set; }
+        public bool UserIsPresent {  get; set; }
     }
 }

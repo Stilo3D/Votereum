@@ -142,7 +142,7 @@ const useSessions = () => {
     const getSchedule = async (id: number) => {
         try {
             const response = await axiosAuth.get(
-                ENDPOINTS.GetSchedule + '?SessionDateId=' + id
+                ENDPOINTS.GetSchedule + '?SessionId=' + id
             );
             return response.data.schedulePoints;
         } catch (error) {

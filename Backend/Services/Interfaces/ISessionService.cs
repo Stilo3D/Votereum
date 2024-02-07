@@ -8,7 +8,7 @@ namespace Votereum.Services.Interfaces
     public interface ISessionService
     {
         SessionResponse GetSession(int UserId, int SessionId);
-        SessionResponse GetCurrentSession();
+        SessionResponse GetCurrentSession(int UserId);
         Task<SessionsResponse> GetSessions(int UserId);
         VotingProcedureResponse GetSessionForEdit(int UserId,int SessionId);
         SessionVotingsResponse GetSessionVotings(int UserId, int SessionId);
@@ -25,7 +25,7 @@ namespace Votereum.Services.Interfaces
         Task<BasicResponse> ChangeVotingStatus(int UserId, int VotingId, int? StatusId);
         ScheduleResponse GetSchedulePoints(int UserId, int SessionId);
         BasicResponse AddSchedulePoint(int SessionId, int Order, string Content, int UserId);
-        BasicResponse EditSchedulePoint(int Id, int Order, string Content, int UserId);
+        BasicResponse EditSchedulePoint(int Id, int SessionDateId, int Order, string Content, int UserId);
         BasicResponse DeleteSchedulePoint(int PointId, int UserId);
         BasicResponse DeleteSessionDate(int SessionDateId, int UserId);
         Task<BasicResponse> Vote(int UserId, int VotingId, int OptionNumber);

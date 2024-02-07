@@ -40,6 +40,7 @@ namespace VotereumTest
         private readonly UsersController _usersController;
         private readonly VotingController _votingController;
         private readonly SessionsController _sessionController;
+        private readonly Mock<CheckVotingStatusService> _checkVotingStatusService;
         private readonly DefaultHttpContext _httpContext;
 
         private readonly VotereumContext _context;
@@ -57,8 +58,11 @@ namespace VotereumTest
             _context.Database.EnsureDeleted();
             _context.Database.EnsureCreated();
             CreateDB();
+            var serviceProvider = new Mock<IServiceProvider>();
+            var logger = new Mock<ILogger<CheckVotingStatusService>>();
+            _checkVotingStatusService = new Mock<CheckVotingStatusService>(MockBehavior.Strict,serviceProvider.Object,logger.Object);
             _userService = new UserService(_context, configuration, _errorService);
-            _votingService = new VotingService(_context, configuration, _errorService);
+            _votingService = new VotingService(_context, configuration, _errorService, _checkVotingStatusService.Object);
             _sessionService = new SessionService(_context, configuration, _errorService);
             _usersController = new UsersController(_context, _configurationMock.Object, _userService, _httpService);
             _votingController = new VotingController(_context, _configurationMock.Object, _votingService, _sessionService, null, _httpService);
@@ -96,8 +100,10 @@ namespace VotereumTest
 
             var result = await _usersController.Register(newUser);
 
-            var objectResult = Assert.IsType<OkObjectResult>(result.Result);
-            Assert.Equal(StatusCodes.Status200OK, objectResult.StatusCode);
+            var okObjectResult = Assert.IsType<OkObjectResult>(result.Result);
+            Assert.IsType<BasicResponse>(okObjectResult.Value);
+
+            Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
         }
 
         [Fact]
@@ -117,7 +123,7 @@ namespace VotereumTest
             var result = _usersController.ChangePassword(changePasswordRequest);
             
             var okObjectResult = Assert.IsType<OkObjectResult>(result.Result);
-            var changePasswordResponse = Assert.IsType<BasicResponse>(okObjectResult.Value);
+            Assert.IsType<BasicResponse>(okObjectResult.Value);
 
             Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
         }
@@ -136,7 +142,7 @@ namespace VotereumTest
             var result = _votingController.GetVotingProcedure(req.Type, req.VotingId);
             
             var okObjectResult = Assert.IsType<OkObjectResult>(result.Result);
-            var response = Assert.IsType<VotingProcedureResponse>(okObjectResult.Value);
+            Assert.IsType<VotingProcedureResponse>(okObjectResult.Value);
 
             Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
         }
@@ -154,7 +160,7 @@ namespace VotereumTest
             var result = _sessionController.AddEditSchedulePoint(req);
 
             var okObjectResult = Assert.IsType<OkObjectResult>(result.Result);
-            var response = Assert.IsType<BasicResponse>(okObjectResult.Value);
+            Assert.IsType<BasicResponse>(okObjectResult.Value);
 
             Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
         }
@@ -167,7 +173,7 @@ namespace VotereumTest
             var result = await _sessionController.Vote(req);
 
             var okObjectResult = Assert.IsType<OkObjectResult>(result.Result);
-            var response = Assert.IsType<BasicResponse>(okObjectResult.Value);
+            Assert.IsType<BasicResponse>(okObjectResult.Value);
 
             Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
         }
