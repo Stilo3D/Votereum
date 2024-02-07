@@ -609,17 +609,18 @@ namespace Votereum.Services
             return response;
         }
 
-        public ScheduleResponse GetSchedulePoints(int UserId, int SessionDateId)
+        public ScheduleResponse GetSchedulePoints(int UserId, int SessionId)
         {
             ScheduleResponse response = new ScheduleResponse();
             try
             {
                 var schedule = new List<SchedulePoint>();
-                if (SessionDateId == 0)
+                if (SessionId == 0)
                 {
                     var query = _context.SchedulePoints
                         .Include(s => s.SessionDate)
-                        .Where(s => SessionDateId == 0 || s.SessionDateId == SessionDateId)
+                        .ThenInclude(sd=> sd.Session)
+                        .Where(s => SessionId == 0 || s.SessionDate.SessionId == SessionId)
                         .OrderBy(s => s.SessionDate.Date)
                         .ThenBy(s => s.SessionDateId)
                         .ThenBy(s => s.Order)
@@ -645,7 +646,7 @@ namespace Votereum.Services
                 }
                 else
                 {
-                    schedule = _context.SchedulePoints.Include(s => s.SessionDate).Where(s => s.SessionDateId == SessionDateId).OrderBy(s => s.Order).ToList();
+                    schedule = _context.SchedulePoints.Include(s => s.SessionDate).ThenInclude(sd => sd.Session).Where(s => s.SessionDate.SessionId == SessionId && s.SessionDate.Date.Equals(DateTime.Now.Date)).OrderBy(s => s.Order).ToList();
                 }
 
 

@@ -306,13 +306,13 @@ namespace Votereum.Controllers
 
         [HttpGet(EndpointsNames.GetSchedulePoints)]
         [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
-        public ActionResult<ScheduleResponse> GetSchedulePoints(int SessionDateId)
+        public ActionResult<ScheduleResponse> GetSchedulePoints(int SessionId)
         {
             ScheduleResponse response;
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = _sessionService.GetSchedulePoints(userId, SessionDateId);
+                response = _sessionService.GetSchedulePoints(userId, SessionId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
