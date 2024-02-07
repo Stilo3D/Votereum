@@ -3,7 +3,14 @@
 //     url.port !== ''
 //         ? `${url.protocol}//${url.hostname}:44300/api`
 //         : `${url.origin}/api`;
-export const API_URL = 'https://localhost:44300/api';
+export const API_URL =
+    process.env.NODE_ENV === 'production'
+        ? 'https://votereumservice.azurewebsites.net/api'
+        : 'https://localhost:44300/api';
+// eslint-disable-next-line no-debugger
+debugger;
+// eslint-disable-next-line no-console
+console.log(process.env.NODE_ENV);
 // export const API_URL = 'https://192.168.1.5:44300/api';
 
 export const TITLE = 'Votereum';
