@@ -124,6 +124,25 @@ const useData = () => {
         }
     };
 
+    const sendVoteForSessionListVoting = async (
+        data: number[],
+        votingId: number
+    ): Promise<IServerResponse> => {
+        try {
+            const response = await axiosAuth.post(
+                ENDPOINTS.SendVoteOnSessionListVoting,
+                {
+                    VotingId: votingId,
+                    OptionIds: data,
+                }
+            );
+            const rawData = await response.data.message;
+            return { succeed: true, data: rawData };
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
+
     const getManagementPeople = async (): Promise<IServerResponse> => {
         try {
             const response = await axiosAuth.get(ENDPOINTS.GetManagers);
@@ -152,6 +171,7 @@ const useData = () => {
         getManagementPeople,
         getManagerVotings,
         sendVote,
+        sendVoteForSessionListVoting,
         sendVoteForSessionVoting,
     };
 };

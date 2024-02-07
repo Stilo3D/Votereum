@@ -125,9 +125,6 @@ const AddSessionDates = () => {
                             ))}
                             {dates.map((date, index) => (
                                 <div key={index} className="VotingType">
-                                    <label htmlFor={`Dates[${index}]`}>
-                                        Nowa Data {index + 1}:
-                                    </label>
                                     <Field
                                         type="text"
                                         value={date}

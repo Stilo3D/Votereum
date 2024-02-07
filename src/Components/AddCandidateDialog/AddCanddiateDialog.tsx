@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './AddCandidateDialog.css';
 import {
     Button,
@@ -13,10 +13,16 @@ const AddCandidateDialog: React.FC<AddCandidateDialogProps> = ({
     open,
     onClose,
     onAddCandidate,
+    exceptionalUsage = false,
 }) => {
     const [candidateName, setCandidateName] = useState('');
     const [mainColor, setMainColor] = useState('white');
     const [helper, setHelper] = useState(false);
+    const [fieldLabel, setFieldLabel] = useState('Podaj imię i nazwisko');
+    const [dialogTitle, setDialogTitle] = useState('Dodaj kandydata');
+    const [errorMessage, setErrorMessage] = useState(
+        'Podaj pełne imię i nazwisko kandydata'
+    );
 
     const handleClose = () => {
         setCandidateName('');
@@ -38,6 +44,14 @@ const AddCandidateDialog: React.FC<AddCandidateDialogProps> = ({
         }
     };
 
+    useEffect(() => {
+        if (exceptionalUsage) {
+            setDialogTitle('Dodaj opcję');
+            setErrorMessage('Wprowadź prawidłową opcję');
+            setFieldLabel('Wprowadź opcję');
+        }
+    }, [exceptionalUsage]);
+
     return (
         <Dialog
             open={open}
@@ -52,10 +66,10 @@ const AddCandidateDialog: React.FC<AddCandidateDialogProps> = ({
                 },
             }}
         >
-            <DialogTitle>Dodaj kandydata</DialogTitle>
+            <DialogTitle>{dialogTitle}</DialogTitle>
             <DialogContent className="custom-dialog_content">
                 <TextField
-                    label="Podaj imię i nazwisko"
+                    label={fieldLabel}
                     value={candidateName}
                     onChange={(e: {
                         target: { value: React.SetStateAction<string> };
@@ -86,7 +100,7 @@ const AddCandidateDialog: React.FC<AddCandidateDialogProps> = ({
                     helperText={
                         helper && (
                             <FormHelperText style={{ color: 'red' }}>
-                                Podaj pełne imię i nazwisko kandydata
+                                {errorMessage}
                             </FormHelperText>
                         )
                     }
@@ -109,6 +123,7 @@ interface AddCandidateDialogProps {
     onClose: () => void;
     // eslint-disable-next-line no-unused-vars
     onAddCandidate: (candidateName: string) => void;
+    exceptionalUsage?: boolean;
 }
 
 export default AddCandidateDialog;

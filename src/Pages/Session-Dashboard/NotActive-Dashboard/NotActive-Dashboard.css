@@ -12,6 +12,7 @@
     margin-top: 5vh;
     margin-right: 5vw;
     margin-bottom: 5vh;
+    width: 100%;
 }
 .create-schedule-point-container {
     margin-left: 5vw;
@@ -25,10 +26,10 @@
     justify-content: space-between;
 }
 
-.session-schedule-tile,
-.session-votings-tile {
+.session-schedule-tile-notactive,
+.session-votings-tile-notactive {
     background-color: #000000;
-    width: 40%;
+    width: 35%;
     /* min-height: 70vh; */
     display: flex;
     flex-direction: column;
@@ -38,12 +39,12 @@
     margin-right: 5vw; */
 }
 
-.session-schedule-tile {
+.session-schedule-tile-notactive {
     margin-left: 5vw;
     margin-right: auto;
 }
 
-.session-votings-tile {
+.session-votings-tile-notactive {
     margin-left: auto;
     margin-right: 5vw;
 }
@@ -57,4 +58,14 @@
     justify-content: center;
     align-items: center;
     margin-top: 1vh !important;
+}
+
+.css-zwacza,
+.css-1yb8abb {
+    border-radius: 15px !important;
+}
+.goback-dashboard {
+    justify-content: flex-start !important;
+    margin-left: 5vw;
+    margin-right: auto;
 }

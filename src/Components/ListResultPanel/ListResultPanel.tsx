@@ -1,0 +1,43 @@
+import { useEffect, useState } from 'react';
+import { IActiveSessionVotingData } from '../../Models/responses/IActiveSessionVotingData';
+import Progress from '../Progress/Progress';
+
+const ListResultPanel = (voting: IActiveSessionVotingData) => {
+    const [optionVotes, setOptionVotes] = useState<number[]>([]);
+    const [votesNumber, setVotesNumber] = useState<number>(0);
+
+    useEffect(() => {
+        if (voting.listVotingResults != undefined) {
+            const results = voting?.listVotingResults?.map((val) => val.votes);
+            setOptionVotes(results);
+            for (const num of results) setVotesNumber(votesNumber + num);
+        }
+    }, []);
+
+    return (
+        <div>
+            <div className="vote-container">
+                <h1 className="vote-header">{voting?.name}</h1>
+                <h2 className="vote-description">{voting?.description}</h2>
+                <div className="candidates-container">
+                    <div className="option-result">
+                        {voting?.listOptions?.map((option, index) => (
+                            <div key={index}>
+                                <Progress
+                                    nameValue={option}
+                                    value={
+                                        (optionVotes[index] / votesNumber) * 100
+                                    }
+                                    asPercents={false}
+                                    realValue={optionVotes[index]}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default ListResultPanel;

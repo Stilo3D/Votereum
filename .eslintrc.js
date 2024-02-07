@@ -43,5 +43,6 @@ module.exports = {
             },
         ],
         'react-hooks/rules-of-hooks': 'error', // Checks rules of Hooks
+        'react/prop-types': 'off',
     },
 };

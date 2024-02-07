@@ -23,6 +23,7 @@
         public const string Vote = "Vote";
         public const string InsertVotingProcedure = "InsertVotingProcedure";
         public const string UpdateVotingProcedure = "UpdateVotingProcedure"; 
+        public const string UpdateSessionAsManager = "UpdateSessionAsManager"; 
         public const string UpdateVotingProcedureAsManager = "UpdateVotingProcedureAsManager"; 
         public const string GetVotingsByType = "GetVotingsByType";
         public const string AddCandidates = "AddCandidates";
@@ -51,6 +52,7 @@
         public const string DeleteSchedulePoint = "DeleteSchedulePoint";
         public const string DeleteSessionDate = "DeleteSessionDate";
         public const string VoteOnSessionVoting = "VoteOnSessionVoting";
+        public const string VoteOnSessionListVoting = "VoteOnSessionListVoting";
         public const string AddSessionDates = "AddSessionDates";
 
         //Other

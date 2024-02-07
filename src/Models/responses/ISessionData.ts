@@ -6,4 +6,5 @@ export interface ISessionData {
     statusName: string;
     dates: string[];
     userIsPresent: boolean;
+    newestDate: Date;
 }

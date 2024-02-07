@@ -175,20 +175,28 @@ const NotActiveDashboard = (session: ISessionData) => {
                             />
                         </div>
                         <div className="create-session-voting-container">
-                            <Button
-                                text="Dodaj Głosowanie"
-                                link={PATHS.AddParliamentVoting + session.id}
-                                className="btn"
-                            />
+                            <div className="goback-dashboard">
+                                <Button
+                                    text="Wstecz"
+                                    className="registerButton"
+                                    onClick={() => navigate(-1)}
+                                    fontWeight={100}
+                                />
+                            </div>
                             <Button
                                 text="Dodaj daty posiedzenia"
                                 link={PATHS.AddSessionDates + session.id}
                                 className="btn"
                             />
+                            <Button
+                                text="Dodaj Głosowanie"
+                                link={PATHS.AddParliamentVoting + session.id}
+                                className="btn"
+                            />
                         </div>
                     </div>
                     <div className="full-notstarted-dashboard">
-                        <div className="session-schedule-tile">
+                        <div className="session-schedule-tile-notactive">
                             <div className="votings-content">
                                 <h2>Harmonogram obrad:</h2>
                                 <div className="session-votings-data-container">
@@ -317,7 +325,7 @@ const NotActiveDashboard = (session: ISessionData) => {
                                 </div>
                             </div>
                         </div>
-                        <div className="session-votings-tile">
+                        <div className="session-votings-tile-notactive">
                             <div className="votings-content">
                                 <h2>Lista głosowań na posiedzeniu:</h2>
                                 <div className="session-votings-data-container">
