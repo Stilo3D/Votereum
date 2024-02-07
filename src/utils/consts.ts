@@ -76,6 +76,7 @@ export const ENDPOINTS = {
     GetPresentEnvoys: '/Sessions/GetPresentEnvoys',
     ConfirmPresence: '/Sessions/ConfirmPresence',
     CreateSessionVoting: '/Sessions/InsertSessionVoting',
+    UpdateSessionAsManager: '/Sessions/UpdateSessionAsManager',
     UpdateSessionVoting: '/Sessions/UpdateSessionVoting',
     SetSessionStatus: '/Sessions/SetSessionStatus',
     SetSessionVotingStatus: '/Sessions/SetSessionVotingStatus',
@@ -90,6 +91,7 @@ export const ENDPOINTS = {
 
 export const KEYS = {
     ManagerVotings: 'ManagerVotings',
+    ManagerParliamentVotings: 'ManagerParliamentVotings',
     ActiveVoting: 'ActiveVoting',
     SessionSchedule: 'SessionSchedule',
     SessionVotings: 'SessionVotings',

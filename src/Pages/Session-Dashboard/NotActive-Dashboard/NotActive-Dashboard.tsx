@@ -174,14 +174,22 @@ const NotActiveDashboard = (session: ISessionData) => {
                             />
                         </div>
                         <div className="create-session-voting-container">
-                            <Button
-                                text="Dodaj Głosowanie"
-                                link={PATHS.AddParliamentVoting + session.id}
-                                className="btn"
-                            />
+                            <div className="goback-dashboard">
+                                <Button
+                                    text="Wstecz"
+                                    className="registerButton"
+                                    onClick={() => navigate(-1)}
+                                    fontWeight={100}
+                                />
+                            </div>
                             <Button
                                 text="Dodaj daty posiedzenia"
                                 link={PATHS.AddSessionDates + session.id}
+                                className="btn"
+                            />
+                            <Button
+                                text="Dodaj Głosowanie"
+                                link={PATHS.AddParliamentVoting + session.id}
                                 className="btn"
                             />
                         </div>

@@ -1,8 +1,10 @@
-using Azure;
+﻿using Azure;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.EntityFrameworkCore;
 using Nethereum.ABI.FunctionEncoding.Attributes;
 using Nethereum.Hex.HexTypes;
+using Org.BouncyCastle.Crypto.Tls;
+using Org.BouncyCastle.Asn1.X509;
 using System.Globalization;
 using Votereum.Data;
 using Votereum.Models;
@@ -62,7 +64,6 @@ namespace Votereum.Services
                 Description = session.Description,
                 StatusId = session.StatusId,
                 StatusName = session.Status.Name,
-                EndDate = session.DateTime,
             };
             return response;
         }
@@ -82,41 +83,36 @@ namespace Votereum.Services
                 Description = session.Description,
                 StatusId = session.StatusId,
                 StatusName = session.Status.Name,
-                EndDate = session.DateTime,
             };
             return response;
         }
 
-        public async Task<SessionsResponse> GetSessions()
+        public async Task<SessionsResponse> GetSessions(int UserId)
         {
             SessionsResponse response = new SessionsResponse();
             response.sessions = new List<SessionData>();
-            var Sessions = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).ToList();
-            if (Sessions.Count() == 0)
-            {
-                return _errorService.GetErrorResponse<SessionsResponse>("Nie znaleziono żadnych posiedzeń", 404);
-            }
-            if (Sessions == null)
-            {
-                return _errorService.GetErrorResponse<SessionsResponse>("Nie znaleziono żadnych posiedzeń", 404);
-            }
+            var user = _context.Users.FirstOrDefault(v => v.Id == UserId);
+            List<SessionsParliament> Sessions = new List<SessionsParliament>();
+
+            if (user.RoleId == 2) //user is manager            
+                Sessions = _context.Sessions.Where(s => s.ManagerId == UserId).ToList();
+            else //user is admin            
+                Sessions = _context.Sessions.ToList();
+
+            if (Sessions == null || Sessions.Count() == 0)
+                return _errorService.GetErrorResponse<SessionsResponse>("Nie znaleziono posiedzeń", 404);
+
             foreach (var session in Sessions)
             {
-                if (session.Status == null)
-                {
-                    return _errorService.GetErrorResponse<SessionsResponse>("Status jest nieprawidłowy", 404);
-                }
-                if (session.Manager == null)
-                {
-                    return _errorService.GetErrorResponse<SessionsResponse>("Manager o danym ID nie istnieje", 404);
-                }
+                var dates = _context.SessionDates.Where(sd => sd.SessionId == session.Id).OrderByDescending(session => session.Date).ToList();
                 response.sessions.Add(new SessionData
                 {
                     Id = session.Id,
                     Name = session.Name,
-                    Description = session.Description,
                     StatusId = session.StatusId,
-                    DateTime = session.DateTime,
+                    Description = session.Description,
+                    StatusName = (_context.SessionStatuses.FirstOrDefault(s => s.Id == session.StatusId)).Name.ToString(),
+                    NewestDate = (dates.Count > 0 ? dates[0].Date : new DateTime(0)),
                 });
             }
             return response;
@@ -152,6 +148,7 @@ namespace Votereum.Services
                 Description = session.Description,
                 TypeId = 2,
                 ManagerId = session.ManagerId,
+                StatusId = session.StatusId
             };
             return response;
         }
@@ -515,7 +512,7 @@ namespace Votereum.Services
             _context.SessionVotings.Add(newVoting);
             _context.SaveChanges();
 
-            var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, newVoting.Name, newVoting.TypeId == 4 ? ContractVotingTypes.list : ContractVotingTypes.sequential });
+            var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, newVoting.Name, newVoting.TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
             Nethereum.RPC.Eth.DTOs.TransactionReceipt addOptionsTx = new Nethereum.RPC.Eth.DTOs.TransactionReceipt();
 
             if (TypeId == 4 && ListOptions.Length > 0)  //options have to exist
@@ -581,7 +578,7 @@ namespace Votereum.Services
                     addOptionsTx = await addOptions.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, ListOptions, OptionsNumber });
 
                 _context.SaveChanges();
-                var changeVotingTx = await changeVotingName.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, Name, TypeId == 4 ? ContractVotingTypes.list : ContractVotingTypes.sequential });
+                var changeVotingTx = await changeVotingName.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, Name, TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
 
                 if (changeVotingTx.Status.Value == new HexBigInteger(1) && (addOptionsTx.Status == null || addOptionsTx.Status.Value == new HexBigInteger(1)))
                     dbTransaction.Commit();

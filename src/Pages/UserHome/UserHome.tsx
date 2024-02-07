@@ -143,7 +143,7 @@ const UserHome = () => {
                                     src={EmptyList}
                                 ></img>
                             </div>
-                            <div className="voting-button">
+                            <div className="voting-button-userhome">
                                 <>
                                     {!isLoading && (
                                         <>

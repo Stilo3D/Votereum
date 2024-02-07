@@ -56,10 +56,11 @@ const Votes = () => {
                                 <Box
                                     sx={{
                                         width: '100%',
-                                        height: 400,
+                                        height: 500,
                                         display: 'flex',
                                         justifyContent: 'center',
                                         bgcolor: 'background.paper',
+                                        borderRadius: 4,
                                     }}
                                 >
                                     <FixedSizeList
@@ -123,13 +124,6 @@ const Votes = () => {
                             </div>
                         )}
                     </div>
-                    <div className="lists-buttons-container">
-                        <Button
-                            text="Przejdź do pełnej listy"
-                            // link={PATHS.UserHome}
-                            className="btn list-button"
-                        />
-                    </div>
                 </div>
                 <div className="parliamentary-votings-tile">
                     <div className="votings-content">
@@ -138,10 +132,11 @@ const Votes = () => {
                             <Box
                                 sx={{
                                     width: '100%',
-                                    height: 400,
+                                    height: 500,
                                     display: 'flex',
                                     justifyContent: 'center',
                                     bgcolor: 'background.paper',
+                                    borderRadius: 4,
                                 }}
                             >
                                 <FixedSizeList
@@ -176,7 +171,6 @@ const Votes = () => {
                                                 {parliamentSessions[index]
                                                     ?.statusId == 1 ? (
                                                     <Tile
-                                                        // className="activeTile"
                                                         text="Aktywne"
                                                         color="Green"
                                                         fontSize="0.7em"
@@ -188,13 +182,6 @@ const Votes = () => {
                                 </FixedSizeList>
                             </Box>
                         </div>
-                    </div>
-                    <div className="lists-buttons-container">
-                        <Button
-                            text="Przejdź do pełnej listy"
-                            // link={PATHS.UsersList}
-                            className="btn list-button"
-                        />
                     </div>
                 </div>
             </div>

@@ -46,11 +46,7 @@ const NavBar = () => {
                         </Link>
                     )
                 )}
-                {user?.role == 'Manager' && (
-                    <Link className="OneLink" to={PATHS.SessionDashboard + '1'}>
-                        Aktualne posiedzenie sejmu
-                    </Link>
-                )}
+
                 {isLogged == false ? (
                     <div className="Button">
                         <Button text="Zaloguj się" link={PATHS.Login} />
