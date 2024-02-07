@@ -24,7 +24,6 @@ export const PATHS = {
     Login: '/Login',
     Register: '/Register',
     Logout: '/Logout',
-    RecoveryPassword: '/RecoveryPassword',
     CreateVotingProcedure: '/CreateVotingProcedure',
     FillPresidentialVotingData: '/FillPresidentialVoting/',
     AddCandidates: '/AddCandidates/',
@@ -42,12 +41,16 @@ export const PATHS = {
     AddParliamentVoting: '/AddParliamentVoting/',
     EditParliamentVoting: '/EditParliamentVoting/',
     EnvoysDashboard: '/EnvoysDashboard',
+    AddSessionDates: '/AddSessionDates/',
+    ResetPassword: '/ResetPassword/',
 };
 
 export const ENDPOINTS = {
     //User
     Login: '/Users/Login',
     Register: '/Users/Register',
+    ValidPasswordReset: '/Users/ValidPasswordReset',
+    ChangePassword: '/Users/ChangePassword',
     GetUser: '/Users/GetUser',
     GetUsers: '/Users/GetUsers',
     GetSearchedPaginatedUsers: '/Users/GetSearchedPaginatedUsers',
@@ -75,25 +78,36 @@ export const ENDPOINTS = {
     GetCurrentSession: '/Sessions/GetCurrentSession',
     GetSessionVoting: '/Sessions/GetSessionVoting',
     GetSessionVotings: '/Sessions/GetSessionVotings',
+    GetSessionDates: '/Sessions/GetSessionDates',
+    GetActiveSessionVotings: '/Sessions/GetActiveSessionVotings',
     GetPresentEnvoys: '/Sessions/GetPresentEnvoys',
     ConfirmPresence: '/Sessions/ConfirmPresence',
     CreateSessionVoting: '/Sessions/InsertSessionVoting',
+    UpdateSessionAsManager: '/Sessions/UpdateSessionAsManager',
     UpdateSessionVoting: '/Sessions/UpdateSessionVoting',
     SetSessionStatus: '/Sessions/SetSessionStatus',
+    SetSessionVotingStatus: '/Sessions/SetSessionVotingStatus',
     GetSchedule: '/Sessions/GetSchedulePoints',
     AddEditSchedulePoint: '/Sessions/AddEditSchedulePoint',
     DeleteSchedulePoint: '/Sessions/DeleteSchedulePoint',
+    DeleteSessionDate: '/Sessions/DeleteSessionDate',
+    SendVoteOnSessionVoting: 'Sessions/VoteOnSessionVoting',
+    SendVoteOnSessionListVoting: 'Sessions/VoteOnSessionListVoting',
+    AddSessionDates: '/Sessions/AddSessionDates',
 };
 
 export const KEYS = {
     ManagerVotings: 'ManagerVotings',
+    ManagerParliamentVotings: 'ManagerParliamentVotings',
     ActiveVoting: 'ActiveVoting',
     SessionSchedule: 'SessionSchedule',
     SessionVotings: 'SessionVotings',
+    SessionDates: 'SessionDates',
     PreparedSession: 'PreparedSession',
     PresidentialVotings: 'PresidentialVotings',
     EnvoysDashboard: 'EnvoysDashboard',
     PresenceDashboard: 'PresenceDashboard',
+    ActiveSession: 'ActiveSession',
 };
 
 export const LOCALSTORAGE = {

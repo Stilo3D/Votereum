@@ -14,6 +14,7 @@ contract PresidentialVoting {
         uint256 id;
         string status;
         Candidate[] candidates;
+        uint256[] voterIds;
     }
 
     address private owner;
@@ -30,7 +31,7 @@ contract PresidentialVoting {
         require(msg.sender == owner, "Not permitted to call a method");
         _;
     }   
-
+     
     modifier requireVotingWithStatus(string memory status){
             if(votings.length == 0)     //if there is no votings created
                 _;
@@ -68,12 +69,19 @@ contract PresidentialVoting {
 
     }
 
-    function vote(uint256 idOfCandidate) requireOwner requireVotingWithStatus("active") external {
+    function vote(uint256 idOfCandidate, uint256 voterId) requireOwner requireVotingWithStatus("active") external {
         require(idOfCandidate < votings[indexOfActiveVoting].candidates.length,"Candidate with provided ID does not exist");
-        
+        //check if voter doesnt exist in array
+        bool userVoted = false;
+        for (uint256 i = 0; i < votings[indexOfActiveVoting].voterIds.length; i++) 
+                    if (votings[indexOfActiveVoting].voterIds[i] == voterId)
+                        userVoted = true;
+        require (!userVoted, "User already voted in the voting");                  
+
         for (uint256 i = 0; i < votings[indexOfActiveVoting].candidates.length; i++) 
                     if (votings[indexOfActiveVoting].candidates[i].id == idOfCandidate){
-                        votings[indexOfActiveVoting].candidates[i].votes +=1;         
+                        votings[indexOfActiveVoting].candidates[i].votes +=1;
+                        votings[indexOfActiveVoting].voterIds.push(voterId);
                         break;
                     }           
     }
@@ -113,6 +121,11 @@ contract PresidentialVoting {
     function getLatestVotingId() view requireOwner  external returns(uint256) {
         return votings[indexOfActiveVoting].id;
     }
+    
+    function anyVotingActive() view requireOwner external returns (bool){
+        return votingActive;
+    }
+
     function clearState() external requireOwner {
         indexOfActiveVoting = 0;
         votingActive = false;
@@ -120,4 +133,7 @@ contract PresidentialVoting {
         
         delete votings;
 }
+
  }
+
+ //Address of newest contract - 0x9aE114efDaBFD2793AeEfb9a60AC2a12eBc69ECB

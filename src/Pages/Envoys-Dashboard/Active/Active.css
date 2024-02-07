@@ -1,0 +1,12 @@
+.center-tile-envoy {
+    margin: 1vw;
+    width: 35%;
+}
+.session-schedule-tile-envoy {
+    margin-left: 5vw;
+    width: 25%;
+}
+.session-votings-tile-envoy {
+    width: 25%;
+    margin-right: 5vw;
+}

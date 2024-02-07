@@ -1,0 +1,62 @@
+.full-active-dashboard {
+    display: flex;
+    justify-content: space-between;
+}
+
+.session-schedule-tile,
+.session-votings-tile {
+    background-color: #000000;
+    width: 25%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    font-size: 1.5rem;
+}
+
+.session-schedule-tile {
+    margin-left: 5vw;
+}
+
+.session-votings-tile {
+    margin-right: 5vw;
+}
+
+.content {
+    flex: 1;
+}
+
+.button-session-submit {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 2vh !important;
+}
+
+.voting-button {
+    font-size: 1rem;
+    max-width: 10vw;
+    min-width: 10vw;
+}
+
+.envoys-number-header {
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.center-tile {
+    margin: 1vw;
+    width: 30%;
+}
+
+.after-vote {
+    text-align: center;
+    margin-top: 30%;
+    color: green;
+}
+
+.votes-number-header {
+    text-align: center;
+    margin: 1vw;
+}

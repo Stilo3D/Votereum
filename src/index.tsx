@@ -5,6 +5,8 @@ import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from 'react-query';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
 const root = ReactDOM.createRoot(
     document.getElementById('root') as HTMLElement
@@ -17,7 +19,9 @@ root.render(
         {' '}
         <QueryClientProvider client={queryClient}>
             <Router>
-                <App />
+                <LocalizationProvider dateAdapter={AdapterDateFns}>
+                    <App />
+                </LocalizationProvider>
             </Router>
         </QueryClientProvider>
     </React.StrictMode>

@@ -6,6 +6,8 @@ import useSessions from '../../Hooks/useSessions';
 import { useNavigate } from 'react-router-dom';
 import { KEYS } from '../../utils/consts';
 import { useQuery } from 'react-query';
+import Active from './Active/Active';
+import './Envoys-Dashboard.css';
 
 const EnvoysDashboard = () => {
     const [session, setSession] = useState<ISessionData>();
@@ -41,13 +43,20 @@ const EnvoysDashboard = () => {
                 <h1>{session?.name}</h1>
                 <p>{session?.description}</p>
             </div>
-            {session?.statusId == 1 || session?.statusId == 2 ? (
-                <div className="session-container">
+            <div className="session-container">
+                {session?.statusId == 1 || session?.statusId == 2 ? (
                     <NotStarted {...session} />
-                </div>
-            ) : (
-                session?.statusId == 3 && 'tu logika dla aktywnego posiedzenia'
-            )}
+                ) : (
+                    session?.statusId == 3 &&
+                    (session.userIsPresent ? (
+                        <Active {...session} />
+                    ) : (
+                        <div className="access-denied-text">
+                            Nie bierzesz udziału w posiedzeniu!
+                        </div>
+                    ))
+                )}
+            </div>
         </div>
     );
 };

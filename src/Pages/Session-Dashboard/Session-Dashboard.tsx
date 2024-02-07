@@ -1,12 +1,13 @@
 import useSessions from '../../Hooks/useSessions';
 import { ISessionData } from '../../Models/responses/ISessionData';
 import './Session-Dashboard.css';
-import NotStartedDashboard from './NotStarted-Dashboard/NotStarted-Dashboard';
+import NotActiveDashboard from './NotActive-Dashboard/NotActive-Dashboard';
 import { useParams } from 'react-router-dom';
 import PreparedDashboard from './Prepared-Dashboard/Prepared-Dashboard';
 import PresenceDashboard from './Presence-Dashboard/Presence-Dashboard';
 import { useQuery } from 'react-query';
 import { KEYS } from '../../utils/consts';
+import ActiveDashboard from './Active-Dashboard/Active-Dashboard';
 
 const SessionDashboard = () => {
     const { getSession } = useSessions();
@@ -25,17 +26,19 @@ const SessionDashboard = () => {
                 <h1>{sessionData?.name}</h1>
                 <p>{sessionData?.description}</p>
             </div>
-            {sessionData?.statusId == 0 ? (
-                <div className="session-container">
-                    <NotStartedDashboard {...sessionData} />
-                </div>
-            ) : sessionData?.statusId == 1 ? (
-                <PreparedDashboard {...sessionData} />
-            ) : (
-                sessionData?.statusId == 2 && (
+            <div className="session-container">
+                {sessionData?.statusId == 0 || sessionData?.statusId == 4 ? (
+                    <NotActiveDashboard {...sessionData} />
+                ) : sessionData?.statusId == 1 ? (
+                    <PreparedDashboard {...sessionData} />
+                ) : sessionData?.statusId == 2 ? (
                     <PresenceDashboard {...sessionData} />
-                )
-            )}
+                ) : (
+                    sessionData?.statusId == 3 && (
+                        <ActiveDashboard {...sessionData} />
+                    )
+                )}
+            </div>
         </div>
     );
 };

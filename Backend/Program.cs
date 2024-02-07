@@ -132,16 +132,23 @@ using (var scope = app.Services.CreateScope())
             List<VotingTypes> types = new List<VotingTypes>
             {
                 new VotingTypes { Name = "Prezydenckie" },
-                new VotingTypes { Name = "Sejmowe - większość zwykła" },
-                new VotingTypes { Name = "Sejmowe - większość absolutna" }
+                new VotingTypes { Name = "Większość zwykła" },
+                new VotingTypes { Name = "Większość absolutna" },
+                new VotingTypes { Name = "Głosowanie na listę" }
             };
             List<VotingStatuses> votingStatuses = new List<VotingStatuses>
             {
                 new VotingStatuses {Id=0, Name= "Nierozpoczęte"},
-                new VotingStatuses {Id=1, Name= "Kandydaci dodani"},        //front do poprawki
+                new VotingStatuses {Id=1, Name= "Kandydaci dodani"},
                 new VotingStatuses {Id=2, Name= "Aktywne"},
                 new VotingStatuses {Id=3, Name= "Zakończone"},
             };
+            List<SessionVotingStatuses> sessionVotingStatuses = new List<SessionVotingStatuses>
+            {
+                new SessionVotingStatuses {Id=0, Name= "Nierozpoczęte"},
+                new SessionVotingStatuses {Id=1, Name= "Aktywne"},
+                new SessionVotingStatuses {Id=2, Name= "Zakończone"},
+             };
             List<SessionStatuses> sesssionsStatuses = new List<SessionStatuses>
             {
                 new SessionStatuses {Id=0, Name= "Nierozpoczęte"},
@@ -151,10 +158,11 @@ using (var scope = app.Services.CreateScope())
                 new SessionStatuses {Id=4, Name= "Zawieszone"},
                 new SessionStatuses {Id=5, Name= "Zamknięte"},
             };
-            dbContext.AppStates.Add(new AppState { Name="Sprawdzanie statusu wyborów", ModuleId=1, IsActive=false });
+            dbContext.AppStates.Add(new AppState { Name = "Sprawdzanie statusu wyborów", ModuleId = 1, IsActive = false });
             dbContext.Roles.AddRange(roles);
             dbContext.VotingTypes.AddRange(types);
             dbContext.VotingStatuses.AddRange(votingStatuses);
+            dbContext.SessionVotingStatuses.AddRange(sessionVotingStatuses);
             dbContext.SessionStatuses.AddRange(sesssionsStatuses);
             dbContext.SaveChanges();
         }
@@ -162,7 +170,7 @@ using (var scope = app.Services.CreateScope())
         {
             List<User> users = new List<User>
             {
-                new User("01234567890", "Przemysław", "Kuczynski", "Admin123#", "ADM 123456", 1,null, true),
+                new User("01234567890", "Przemysław", "Kuczyński", "Admin123#", "ADM 123456", 1,null, true),
                 new User("01234567891", "Rafał", "Kurzyna", "Admin123#", "ADM 123456", 1,null, true),
                 new User("12345678901", "Przemysław", "Kuczyński", "Manage123#", "MAN 123123", 2,"Marszałek Sejmu RP", true, true),
                 new User("12345678902", "Rafał", "Kurzyna", "Manage123#", "MAN 123123", 2,"Przewodniczący Państwowej Komisji Wyborczej", true),
@@ -186,37 +194,46 @@ using (var scope = app.Services.CreateScope())
             dbContext.Users.AddRange(users);
             dbContext.SaveChanges();
             DateTime data = DateTime.Now.Date;
-            List<Voting> votes = new List<Voting>
+            //List<Voting> votes = new List<Voting>
+            //{
+            //    new Voting{Id=2 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2020 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeId=1, ManagerId=4,StatusId = 3, StartDate=new DateTime(2020,10,10,7,0,0), EndDate=new DateTime(2020,10,10,21,00,00)},
+            //    new Voting{Id=3 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2015 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeId=1, ManagerId=2, StartDate=new DateTime(2015,10,10,7,0,0), EndDate=new DateTime(2015,10,10,21,00,00)},
+            //    new Voting{Id=4 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2010 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeId=1, ManagerId=2, StartDate=new DateTime(2010,10,20,7,0,0), EndDate=new DateTime(2010,10,20,21,00,00)},
+            //};
+            List<SessionVoting> ParVotings = new List<SessionVoting>
             {
-                new Voting{Id=2 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2020 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeId=1, ManagerId=4,StatusId = 3, StartDate=new DateTime(2020,10,10,7,0,0), EndDate=new DateTime(2020,10,10,21,00,00)},
-                new Voting{Id=3 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2015 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeId=1, ManagerId=2, StartDate=new DateTime(2015,10,10,7,0,0), EndDate=new DateTime(2015,10,10,21,00,00)},
-                new Voting{Id=4 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2010 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeId=1, ManagerId=2, StartDate=new DateTime(2010,10,20,7,0,0), EndDate=new DateTime(2010,10,20,21,00,00)},
-            };
-            List<ParliamentVoting> ParVotings = new List<ParliamentVoting>
-            {
-                new ParliamentVoting{Name="Wybór Marszałka Sejmu RP", Description="Głosowanie za wyborem Marszałka Sejmu RP", TypeId=2, SessionId=1, Order=1},
-                new ParliamentVoting{Name="Wybór Marcina Kowalskiego na Wicemarszałka Sejmu RP", Description="Głosowanie za wyborem Marcina Kowalskiego na Wicemarszałka Sejmu RP", TypeId=3, SessionId=1, Order=3},
-                new ParliamentVoting{Name="Wybór Kamili Nowak na Wicemarszałka Sejmu RP", Description="Głosowanie za wyborem Kamili Nowak na Wicemarszałka Sejmu RP", TypeId=3, SessionId=1, Order=2}
+                new SessionVoting{Name="Wybór Marszałka Sejmu RP", Description="Głosowanie za wyborem Marszałka Sejmu RP", TypeId=2, SessionId=1, Order=1},
+                new SessionVoting{Name="Wybór Marcina Kowalskiego na Wicemarszałka Sejmu RP", Description="Głosowanie za wyborem Marcina Kowalskiego na Wicemarszałka Sejmu RP", TypeId=3, SessionId=1, Order=3},
+                new SessionVoting{Name="Wybór Kamili Nowak na Wicemarszałka Sejmu RP", Description="Głosowanie za wyborem Kamili Nowak na Wicemarszałka Sejmu RP", TypeId=3, SessionId=1, Order=2}
             };
             List<SessionsParliament> sessions = new List<SessionsParliament>
             {
-                new SessionsParliament{ Name="1. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,13,15,0,0), StatusId=1, ManagerId=3},
-                new SessionsParliament{ Name="2. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,27,15,0,0), StatusId=0, ManagerId=3},
-                new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", DateTime=new DateTime(2023,12,11,15,0,0), StatusId=0, ManagerId=3},
-                new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", DateTime=new DateTime(2024,1,15,15,0,0), StatusId=0, ManagerId=3},
+                new SessionsParliament{ Name="1. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", StatusId=0, ManagerId=3},
+                new SessionsParliament{ Name="2. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", StatusId=0, ManagerId=3},
+                new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", StatusId=0, ManagerId=3},
+                new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", StatusId=0, ManagerId=3},
             };
+            dbContext.Sessions.AddRange(sessions);
+            dbContext.SaveChanges();
             List<SessionDates> dates = new List<SessionDates>
             {
                 new SessionDates{ Date=DateTime.Now.Date, SessionId=1, IsActive=true},
                 new SessionDates{ Date=DateTime.Now.Date.AddDays(1), SessionId=1, IsActive=false},
             };
+            dbContext.SessionDates.AddRange(dates);
+            dbContext.SaveChanges();
+            List<SchedulePoint> schedulePoints = new List<SchedulePoint>
+            {
+                new SchedulePoint {Content = "12:00 - 12:15 Głosowania", Order=1, SessionDateId=1},
+                new SchedulePoint {Content = "12:15 - 14:00 Wypowiedzi", Order=2, SessionDateId=1},
+                new SchedulePoint {Content = "14:00 - 16:00 Przerwa", Order=3, SessionDateId=1},
+                new SchedulePoint {Content = "16:00 - 16:10 Głosowania", Order=4, SessionDateId=1},
+            };
             int count = dbContext.Users.Where(e => e.IsEnvoy == true & (e.RoleId == 2 || e.RoleId == 3)).Count();
             dbContext.Users.AddRange(Generator.GenerateEnvoys(460 - count));
-            dbContext.Sessions.AddRange(sessions);
-            dbContext.SaveChanges();
-            dbContext.Votings.AddRange(votes);
-            dbContext.ParlamentVotings.AddRange(ParVotings);
-            dbContext.SessionDates.AddRange(dates);
+            //dbContext.Votings.AddRange(votes);
+            dbContext.SessionVotings.AddRange(ParVotings);
+            dbContext.SchedulePoints.AddRange(schedulePoints);
             dbContext.SaveChanges();
         }
     }

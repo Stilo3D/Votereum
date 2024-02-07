@@ -1,16 +1,19 @@
-﻿
-using Nethereum.Contracts;
+﻿using Nethereum.Contracts;
 using Nethereum.Web3;
-using Nethereum.Web3.Accounts;
-using Votereum.Data;
+using Account = Nethereum.Web3.Accounts.Account;
+using Function = Nethereum.Contracts.Function;
 
 namespace Votereum.Models
 {
-    public class VoteContract
+    public class PresidentialContract
     {
-        public static Contract GetContract(IConfiguration _configuration)
+        private readonly IConfiguration _configuration;
+        public PresidentialContract(IConfiguration iConfig)
         {
-            //var abi = _configuration["Contract:abi"];
+            _configuration = iConfig;
+        }
+        public Contract GetContract()
+        {
             var abi = @"[
 	{
 		""inputs"": [
@@ -82,6 +85,11 @@ namespace Votereum.Models
 				""internalType"": ""uint256"",
 				""name"": ""idOfCandidate"",
 				""type"": ""uint256""
+			},
+			{
+				""internalType"": ""uint256"",
+				""name"": ""voterId"",
+				""type"": ""uint256""
 			}
 		],
 		""name"": ""vote"",
@@ -149,8 +157,18 @@ namespace Votereum.Models
             string net = _configuration["Contract:apiAddress"] + _configuration["Contract:apiKey"];
             var account = new Account(privatek);
             var web3 = new Web3(account, net);
-            var contract = web3.Eth.GetContract(abi, _configuration["Contract:contractAddress"]);
+            var contract = web3.Eth.GetContract(abi, _configuration["Contract:presidentialContractAddress"]);
             return contract;
+        }
+        public Function GetPresidentialContractFunction(string functionName)
+        {
+            return GetContract().GetFunction(functionName);
+        }
+
+        public Account GetAccount()
+        {
+            var account = new Account(_configuration["Contract:privateKey"]);
+            return account;
         }
     }
 }

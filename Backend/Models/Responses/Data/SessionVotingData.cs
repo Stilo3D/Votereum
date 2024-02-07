@@ -2,9 +2,9 @@
 
 namespace Votereum.Models.Responses.Data
 {
-    public class ParliamentVotingData
+    public class SessionVotingData
     {
-        public int Id { get; set; } 
+        public int Id { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
         public int TypeId { get; set; }
@@ -13,6 +13,8 @@ namespace Votereum.Models.Responses.Data
         //public int StatusId { get; set; }
         public DateTime? EndDate { get; set; }
         public int SessionId { get; set; }
+        public int OptionsNumberToChoose { get; set; }
+        public List<string> ListOptions { get; set; }
         //public List<VoteResultsData> Results { get; set; }
 
         //public SessionVotingData()

@@ -1,6 +1,6 @@
 export interface ICreateSchedulePointState {
     Id: number;
-    Session: string | number;
+    SessionDateId: string | number;
     Order: number;
     Content: string;
     //IdUpdate?: number;
