@@ -46,7 +46,6 @@ const usePutData = () => {
         data: ISessionUpdateData
     ): Promise<IServerResponse> => {
         try {
-            console.log(data);
             const response = await axiosAuth.post(
                 ENDPOINTS.UpdateSessionAsManager,
                 {

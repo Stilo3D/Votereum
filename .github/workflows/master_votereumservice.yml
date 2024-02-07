@@ -4,66 +4,68 @@
 name: Build and deploy ASP.Net Core app to Azure Web App - VotereumService
 
 on:
-  push:
-    branches:
-      - master
-  workflow_dispatch:
+    push:
+        branches:
+            - master
+    workflow_dispatch:
 
 jobs:
-  build:
-    runs-on: windows-latest
+    build:
+        runs-on: windows-latest
 
-    steps:
-      - uses: actions/checkout@v4
+        steps:
+            - uses: actions/checkout@v4
 
-      - name: Set up .NET Core
-        uses: actions/setup-dotnet@v1
-        with:
-          dotnet-version: '7.x'
-          include-prerelease: true
+            - name: Set up .NET Core
+              uses: actions/setup-dotnet@v1
+              with:
+                  dotnet-version: '7.x'
+                  include-prerelease: true
 
-      - name: Set up Secrets
-        env:
-           APP_SETTINGS: ${{ secrets.APP_SETTINGS }}
-        run: |
-          echo "$env:APP_SETTINGS"
-          echo "$env:APP_SETTINGS" > Backend/appsettings.json
-          echo "$env:APP_SETTINGS" > Backend/appsettings.Development.json
+            - name: Set up Secrets
+              env: 
+                  APP_SETTINGS: ${{ secrets.APP_SETTINGS }}
+                  APP_SETTINGS_TEST: ${{ secrets.APP_SETTINGS.TEST }}
+              run: |
+                  echo "$env:APP_SETTINGS"
+                  echo "$env:APP_SETTINGS" > Backend/appsettings.json
+                  echo "$env:APP_SETTINGS" > Backend/appsettings.Development.json
+                  echo "$env:APP_SETTINGS_TEST" > VotereumTest/appsettings.Test.json
 
-      - name: Build with dotnet
-        run: |
-          cd Backend
-          dotnet build --configuration Release
+            - name: Build with dotnet
+              run: |
+                  cd Backend
+                  dotnet build --configuration Release
 
-      - name: dotnet publish
-        run: |
-          cd Backend
-          dotnet publish -c Release -o ${{env.DOTNET_ROOT}}/myapp
+            - name: dotnet publish
+              run: |
+                  cd Backend
+                  dotnet publish -c Release -o ${{env.DOTNET_ROOT}}/myapp
 
-      - name: Upload artifact for deployment job
-        uses: actions/upload-artifact@v3
-        with:
-          name: .net-app
-          path: ${{env.DOTNET_ROOT}}/myapp
+            - name: Upload artifact for deployment job
+              uses: actions/upload-artifact@v3
+              with:
+                  name: .net-app
+                  path: ${{env.DOTNET_ROOT}}/myapp
 
-  deploy:
-    runs-on: windows-latest
-    needs: build
-    environment:
-      name: 'Production'
-      url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
+    deploy:
+        runs-on: windows-latest
+        needs: build
+        environment:
+            name: 'Production'
+            url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
 
-    steps:
-      - name: Download artifact from build job
-        uses: actions/download-artifact@v3
-        with:
-          name: .net-app
+        steps:
+            - name: Download artifact from build job
+              uses: actions/download-artifact@v3
+              with:
+                  name: .net-app
 
-      - name: Deploy to Azure Web App
-        id: deploy-to-webapp
-        uses: azure/webapps-deploy@v2
-        with:
-          app-name: 'VotereumService'
-          slot-name: 'Production'
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_747C6A3637DA43A68C2DDE6E2D08F3A3 }}
-          package: .
+            - name: Deploy to Azure Web App
+              id: deploy-to-webapp
+              uses: azure/webapps-deploy@v2
+              with:
+                  app-name: 'VotereumService'
+                  slot-name: 'Production'
+                  publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_747C6A3637DA43A68C2DDE6E2D08F3A3 }}
+                  package: .
