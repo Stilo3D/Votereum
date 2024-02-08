@@ -273,18 +273,19 @@ namespace Votereum.Services
             var createVoting = _presidentialContract.GetPresidentialContractFunction("addVoting");
             var getVotingId = _presidentialContract.GetPresidentialContractFunction("getLatestVotingId");
             var account = _presidentialContract.GetAccount();
-            var CLEARSMARTCONTRACTSTATE = await _presidentialContract.GetPresidentialContractFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
+            //var CLEARSMARTCONTRACTSTATE = await _presidentialContract.GetPresidentialContractFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
             var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
             var dbTransaction = _context.Database.BeginTransaction();
-            
-            _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [VoteUsers]");
+
+
+            // _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [VoteUsers]");
             //_context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
             if (createVotingTx.Status.Value == new HexBigInteger(1))
             {
                 object[] _input = new object[0];
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
                 // _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
-                _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [VoteUsers]");
+                //_context.Database.ExecuteSqlRaw("TRUNCATE TABLE [VoteUsers]");
                 _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerId });
                 _context.SaveChanges();
                 response.Message = "Głosowanie utworzone pomyślnie!";
@@ -355,8 +356,8 @@ namespace Votereum.Services
             BasicResponse response = new BasicResponse();
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             var voting = _context.Votings.FirstOrDefault(v => v.Id == VotingId);
-            var voteMethod = presidentialContract.GetPresidentialContractFunction("vote");
-            var account = presidentialContract.GetAccount();
+            var voteMethod = _presidentialContract.GetPresidentialContractFunction("vote");
+            var account = _presidentialContract.GetAccount();
             var dbTransaction = _context.Database.BeginTransaction();
 
             if (user == null || voting == null)
@@ -373,7 +374,7 @@ namespace Votereum.Services
             {
                 response.Message = "Zagłosowano pomyślnie";
                 _context.UserVotes.Add(new VoteUser { UserId = UserId, VotingId = VotingId });
-                _context.SaveChangesAsync();
+                _context.SaveChanges();
                 dbTransaction.Commit();
             }
             else
