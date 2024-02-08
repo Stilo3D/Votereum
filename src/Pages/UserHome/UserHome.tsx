@@ -174,10 +174,12 @@ const UserHome = () => {
             <div className="config-container">
                 <div className="center-content">
                     <h2>Twoje Dane</h2>
-                    <UserAvatar
-                        name={user?.name + ' ' + user?.surname}
-                        size="150"
-                    ></UserAvatar>
+                    <div className="avatar-container">
+                        <UserAvatar
+                            name={user?.name + ' ' + user?.surname}
+                            size="200"
+                        ></UserAvatar>
+                    </div>
                     <div className="info">
                         <p>
                             <span className="label">Imię:</span>
@@ -186,10 +188,6 @@ const UserHome = () => {
                         <p>
                             <span className="label">Nazwisko:</span>
                             <span className="userValue">{user?.surname}</span>
-                        </p>
-                        <p>
-                            <span className="label">Typ:</span>
-                            <span className="userValue">{user?.roleName}</span>
                         </p>
                     </div>
                 </div>

@@ -273,9 +273,12 @@ namespace Votereum.Services
             var createVoting = presidentialContract.GetPresidentialContractFunction("addVoting");
             var getVotingId = presidentialContract.GetPresidentialContractFunction("getLatestVotingId");
             var account = presidentialContract.GetAccount();
-            var CLEARSMARTCONTRACTSTATE = await presidentialContract.GetPresidentialContractFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
+            //var CLEARSMARTCONTRACTSTATE = await presidentialContract.GetPresidentialContractFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
             var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
-
+            var dbTransaction = _context.Database.BeginTransaction();
+            
+            _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [VoteUsers]");
+            //_context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
             if (createVotingTx.Status.Value == new HexBigInteger(1))
             {
                 object[] _input = new object[0];
@@ -283,6 +286,7 @@ namespace Votereum.Services
                 _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerId });
                 _context.SaveChanges();
                 response.Message = "Głosowanie utworzone pomyślnie!";
+                dbTransaction.Commit();
             }
             else
             {
@@ -351,6 +355,8 @@ namespace Votereum.Services
             var voting = _context.Votings.FirstOrDefault(v => v.Id == VotingId);
             var voteMethod = presidentialContract.GetPresidentialContractFunction("vote");
             var account = presidentialContract.GetAccount();
+            var dbTransaction = _context.Database.BeginTransaction();
+
             if (user == null || voting == null)
                 return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas głosowania", 404);
 
@@ -366,6 +372,7 @@ namespace Votereum.Services
                 response.Message = "Zagłosowano pomyślnie";
                 _context.VoteUsers.Add(new VoteUser { UserId = UserId, VotingId = VotingId });
                 _context.SaveChangesAsync();
+                dbTransaction.Commit();
             }
             else
                 return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas głosowania", 400);

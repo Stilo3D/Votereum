@@ -91,15 +91,17 @@ namespace Votereum.Services
         {
             SessionsResponse response = new SessionsResponse();
             response.sessions = new List<SessionData>();
-            var Sessions = _context.Sessions.Include(s => s.Status).Include(s => s.Manager).ToList();
-            if (Sessions.Count() == 0)
-            {
-                return _errorService.GetErrorResponse<SessionsResponse>("Nie znaleziono żadnych posiedzeń", 404);
-            }
-            if (Sessions == null)
-            {
-                return _errorService.GetErrorResponse<SessionsResponse>("Nie znaleziono żadnych posiedzeń", 404);
-            }
+            var user = _context.Users.FirstOrDefault(v => v.Id == UserId);
+            List<SessionsParliament> Sessions = new List<SessionsParliament>();
+
+            if (user.RoleId == 2) //user is manager            
+                Sessions = _context.Sessions.Where(s => s.ManagerId == UserId).ToList();
+            else //user is admin            
+                Sessions = _context.Sessions.ToList();
+
+            if (Sessions == null || Sessions.Count() == 0)            
+                return response;            
+
             foreach (var session in Sessions)
             {
                 if (session.Status == null)

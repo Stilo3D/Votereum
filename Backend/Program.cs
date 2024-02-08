@@ -193,7 +193,7 @@ using (var scope = app.Services.CreateScope())
             }
             dbContext.Users.AddRange(users);
             dbContext.SaveChanges();
-            DateTime data = DateTime.Now.Date;
+            /*DateTime data = DateTime.Now.Date;
             List<Voting> votes = new List<Voting>
             {
                 new Voting{Id=2 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2020 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeId=1, ManagerId=4,StatusId = 3, StartDate=new DateTime(2020,10,10,7,0,0), EndDate=new DateTime(2020,10,10,21,00,00)},
@@ -228,12 +228,12 @@ using (var scope = app.Services.CreateScope())
                 new SchedulePoint {Content = "12:15 - 14:00 Wypowiedzi", Order=2, SessionDateId=1},
                 new SchedulePoint {Content = "14:00 - 16:00 Przerwa", Order=3, SessionDateId=1},
                 new SchedulePoint {Content = "16:00 - 16:10 Głosowania", Order=4, SessionDateId=1},
-            };
+            };*/
             int count = dbContext.Users.Where(e => e.IsEnvoy == true & (e.RoleId == 2 || e.RoleId == 3)).Count();
             dbContext.Users.AddRange(Generator.GenerateEnvoys(460 - count));
-            dbContext.Votings.AddRange(votes);
+           /* dbContext.Votings.AddRange(votes);
             dbContext.SessionVotings.AddRange(ParVotings);
-            dbContext.SchedulePoints.AddRange(schedulePoints);
+            dbContext.SchedulePoints.AddRange(schedulePoints);*/
             dbContext.SaveChanges();
         }
     }

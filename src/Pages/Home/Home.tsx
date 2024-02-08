@@ -31,54 +31,47 @@ const Home = () => {
                 </div>
                 <div className="titles">
                     <div className="title1">
-                        <h3>Kafelek 1</h3>
+                        <h3>Bezpieczeństwo</h3>
                         <p className="title-p">
-                            Lorem ipsum dolor sit amet, consectetur adipiscing
-                            elit. Praesent consequat est vitae mauris placerat,
-                            eu tempor nisi luctus. Sed lacus lorem, varius quis
-                            fringilla ut, tempor et ex. Integer vel augue non
-                            magna pulvinar sodales ut sit amet mi. Suspendisse
-                            ac justo non lectus facilisis malesuada ac nec
-                            justo. Phasellus sit amet porta nisi. Fusce dui
-                            arcu, luctus sit amet tellus non, dictum semper est.
-                            Nulla et tempor sapien, quis condimentum mauris.
-                            Proin vel diam in magna sollicitudin ornare eu a
-                            nisi. Etiam pharetra arcu eget dictum viverra. Cras
-                            fringilla massa nunc.
+                            Aplikacja, która zasąpiłaby tradycyjne wybory
+                            powinna być przede wszystkim bezpieczna z racji
+                            tego, że głosy użytkowników to bardzo wrażliwe dane,
+                            które są podatne na manipulacje. Nasza aplikacja
+                            jest rozwiązaniem, które zabezpiecza wszelkie luki,
+                            które są widoczne w systemach tradycyjnych.
+                            Bezpieczeństwo w aplikacji zapewnia nam jedyna
+                            technologia, która jest odporna na ataki i
+                            jakiekolwiek manipulacje głosami - Blockchain.
                         </p>
                     </div>
                     <div className="title2">
-                        <h3>Kafelek 2</h3>
+                        <h3>Szybkość</h3>
                         <p className="title-p">
-                            Lorem ipsum dolor sit amet, consectetur adipiscing
-                            elit. Praesent consequat est vitae mauris placerat,
-                            eu tempor nisi luctus. Sed lacus lorem, varius quis
-                            fringilla ut, tempor et ex. Integer vel augue non
-                            magna pulvinar sodales ut sit amet mi. Suspendisse
-                            ac justo non lectus facilisis malesuada ac nec
-                            justo. Phasellus sit amet porta nisi. Fusce dui
-                            arcu, luctus sit amet tellus non, dictum semper est.
-                            Nulla et tempor sapien, quis condimentum mauris.
-                            Proin vel diam in magna sollicitudin ornare eu a
-                            nisi. Etiam pharetra arcu eget dictum viverra. Cras
-                            fringilla massa nunc.
+                            W trakcie głosowania fizycznego, oddawanie głosów
+                            przez osoby odbywa się zazwyczaj jedno po drugim
+                            (powód - ograniczona ilość osób w komisjach). Aby
+                            przyspieszyć proces i umożliwić głosowanie dla
+                            tysięcy ludzi jednocześnie, wykorzystujemy
+                            najszybsze sieci łańcuchów bloków. Do
+                            przeprowadzania głosowań, Votereum wykorzystuje sieć
+                            Polygon, która jest powszechnie znana z
+                            nadzwyczajnej prędkości przetwarzania transakcji -
+                            ponad 7 tysięcy transakcji na sekundę.
                         </p>
                     </div>
                     <div className="title3">
-                        <h3>Kafelek 3</h3>
+                        <h3>Komfort</h3>
                         <p className="title-p">
-                            Lorem ipsum dolor sit amet, consectetur adipiscing
-                            elit. Praesent consequat est vitae mauris placerat,
-                            eu tempor nisi luctus. Sed lacus lorem, varius quis
-                            fringilla ut, tempor et ex. Integer vel augue non
-                            magna pulvinar sodales ut sit amet mi. Suspendisse
-                            ac justo non lectus facilisis malesuada ac nec
-                            justo. Phasellus sit amet porta nisi. Fusce dui
-                            arcu, luctus sit amet tellus non, dictum semper est.
-                            Nulla et tempor sapien, quis condimentum mauris.
-                            Proin vel diam in magna sollicitudin ornare eu a
-                            nisi. Etiam pharetra arcu eget dictum viverra. Cras
-                            fringilla massa nunc.
+                            System Votereum został zaprojektowany z myślą
+                            utrzymania jak najwyższych doświadczeń użytkownika i
+                            pokonania przeszkód, jakie pojawiają się w
+                            głosowaniach przeprowadzanych w fizycznych
+                            placówkach. Dzięki przemyślanie zaprojektowanej
+                            aplikacji, cały proces rejestracji, logowania oraz
+                            oddania głosu w aplikacji nie zajmie dla żadnego
+                            obywatela więcej niż 5 minut! Czy to nie oznacza, że
+                            już czas najwyższy zapomnieć o podróżach do
+                            najbliższej komisji wyborczej?
                         </p>
                     </div>
                 </div>
@@ -92,33 +85,29 @@ const Home = () => {
                 <div className="functional1">
                     <h2>Wybory prezydenckie</h2>
                     <p>
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                        Praesent consequat est vitae mauris placerat, eu tempor
-                        nisi luctus. Sed lacus lorem, varius quis fringilla ut,
-                        tempor et ex. Integer vel augue non magna pulvinar
-                        sodales ut sit amet mi. Suspendisse ac justo non lectus
-                        facilisis malesuada ac nec justo. Phasellus sit amet
-                        porta nisi. Fusce dui arcu, luctus sit amet tellus non,
-                        dictum semper est. Nulla et tempor sapien, quis
-                        condimentum mauris. Proin vel diam in magna sollicitudin
-                        ornare eu a nisi. Etiam pharetra arcu eget dictum
-                        viverra. Cras fringilla massa nunc.
+                        Jedną z głównych funkcjonalności systemu Votereum jest
+                        możliwość przeprowadzania wyborów prezydenckich online
+                        omijając wszelkie fizyczne przeszkody takie jak kolejki,
+                        brak czasu czy nawet warunki atmosferyczne. System
+                        skupia się na maksymalnym ułatwieniu procesu głosowania
+                        dla obywateli poprzez intuicyjność zaprojektowanego
+                        interfejsu. Dzięki temu wystarczy jedynie cztery razy
+                        kliknąć w odpowiedni przycisk, aby oddać głos na
+                        preferowanego kandydata.
                     </p>
                 </div>
                 <div className="functional2">
                     <h2>Głosowania sejmowe</h2>
                     <p>
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                        Praesent consequat est vitae mauris placerat, eu tempor
-                        nisi luctus. Sed lacus lorem, varius quis fringilla ut,
-                        tempor et ex. Integer vel augue non magna pulvinar
-                        sodales ut sit amet mi. Suspendisse ac justo non lectus
-                        facilisis malesuada ac nec justo. Phasellus sit amet
-                        porta nisi. Fusce dui arcu, luctus sit amet tellus non,
-                        dictum semper est. Nulla et tempor sapien, quis
-                        condimentum mauris. Proin vel diam in magna sollicitudin
-                        ornare eu a nisi. Etiam pharetra arcu eget dictum
-                        viverra. Cras fringilla massa nunc.
+                        Druga część aplikacji skupia się na ułatwieniu
+                        przeprowadzania posiedzeń w Sejmie RP. Dzięki
+                        wykorzystaniu technologii blockchain, system zapewnia
+                        pełną transparentność i bezpieczeństwo głosowania.
+                        Głosowania posłów są dla kraju bardzo ważną kwestią gdyż
+                        to oni odpowiedzialni są za tworzenie obowiązującego nas
+                        prawa. Dlatego stworzyliśmy system, który znacznie
+                        ułatwii ich pracę sprawiając, że stanie się ona jeszcze
+                        bardziej przyjemna.
                     </p>
                 </div>
             </div>
@@ -126,14 +115,12 @@ const Home = () => {
                 <div className="center-left-bottom">
                     <div className="bottom-header">
                         <h4>
-                            Przetestuj technologię blockchain która podbiła
-                            świat
+                            Sprawdź technologię blockchain, która podbiła świat
                         </h4>
                     </div>
                     <div className="title">
                         <div className="blockchain-text">
-                            Dowiedz się więcej o aplikacji przechodząc do sekcji
-                            <a className="about-text"> O nas </a> lub klikając
+                            Nie czekaj i załóż konto w aplikacji klikając
                             poniższy przycisk
                         </div>
                     </div>
