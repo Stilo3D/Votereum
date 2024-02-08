@@ -281,7 +281,7 @@ namespace Votereum.Services
                 object[] _input = new object[0];
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
                 // _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
-                _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [VoteUsers]");
+                _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [UserVotes]");
                 _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerId });
                 _context.SaveChanges();
                 response.Message = "Głosowanie utworzone pomyślnie!";
