@@ -100,7 +100,7 @@ namespace Votereum.Services
                     Name = voting.Name,
                     Description = voting.Description,
                     TypeId = voting.TypeId,
-                    IsVoted = _context.VoteUsers.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id),
+                    IsVoted = _context.UserVotes.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id),
                     StartDate = voting.StartDate,
                     EndDate = voting.EndDate,
                     StatusId = voting.StatusId
@@ -162,7 +162,7 @@ namespace Votereum.Services
                     Name = voting.Name,
                     Description = voting.Description,
                     TypeId = voting.TypeId,
-                    IsVoted = _context.VoteUsers.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id),
+                    IsVoted = _context.UserVotes.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id),
                     StatusId = voting.StatusId
                 };
 
@@ -359,14 +359,14 @@ namespace Votereum.Services
             if (user.RoleId != 3 && (voting.TypeId == 2 || voting.TypeId == 3))
                 return _errorService.GetErrorResponse<BasicResponse>("Nie masz uprawnień do oddania głosu w tym głosowaniu", 400);
 
-            if (_context.VoteUsers.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id))
+            if (_context.UserVotes.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id))
                 return _errorService.GetErrorResponse<BasicResponse>("Głos został już oddany", 400);
 
             var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { CandidateNumber, UserId });
             if (transaction.Status.Value == new HexBigInteger(1))
             {
                 response.Message = "Zagłosowano pomyślnie";
-                _context.VoteUsers.Add(new VoteUser { UserId = UserId, VotingId = VotingId });
+                _context.UserVotes.Add(new VoteUser { UserId = UserId, VotingId = VotingId });
                 _context.SaveChangesAsync();
             }
             else
