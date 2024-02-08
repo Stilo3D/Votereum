@@ -29,8 +29,7 @@ const UnauthorizedLogoutInterceptor = ({ children }: any) => {
         };
 
         const errInterceptor = (error: any) => {
-            if (error.response.status == 401 || error.response.status == 403)
-                Logout(true);
+            if (error.response.status == 401) Logout(true);
             // else {
             //     console.error('Błąd HTTP:', error.response.status);
             //     console.error('Odpowiedź:', error.response.data);

@@ -23,7 +23,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("MyCorsPolicy", builder =>
     {
-        builder.WithOrigins("https://localhost:3000")
+        builder.AllowAnyOrigin()
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -158,7 +158,7 @@ using (var scope = app.Services.CreateScope())
                 new SessionStatuses {Id=4, Name= "Zawieszone"},
                 new SessionStatuses {Id=5, Name= "Zamknięte"},
             };
-            dbContext.AppStates.Add(new AppState { Name="Sprawdzanie statusu wyborów", ModuleId=1, IsActive=false });
+            dbContext.AppStates.Add(new AppState { Name = "Sprawdzanie statusu wyborów", ModuleId = 1, IsActive = false });
             dbContext.Roles.AddRange(roles);
             dbContext.VotingTypes.AddRange(types);
             dbContext.VotingStatuses.AddRange(votingStatuses);
@@ -208,10 +208,10 @@ using (var scope = app.Services.CreateScope())
             };
             List<SessionsParliament> sessions = new List<SessionsParliament>
             {
-                new SessionsParliament{ Name="1. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,13,15,0,0), StatusId=0, ManagerId=3},
-                new SessionsParliament{ Name="2. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", DateTime=new DateTime(2023,11,27,15,0,0), StatusId=0, ManagerId=3},
-                new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", DateTime=new DateTime(2023,12,11,15,0,0), StatusId=0, ManagerId=3},
-                new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", DateTime=new DateTime(2024,1,15,15,0,0), StatusId=0, ManagerId=3},
+                new SessionsParliament{ Name="1. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", StatusId=0, ManagerId=3},
+                new SessionsParliament{ Name="2. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", StatusId=0, ManagerId=3},
+                new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", StatusId=0, ManagerId=3},
+                new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", StatusId=0, ManagerId=3},
             };
             dbContext.Sessions.AddRange(sessions);
             dbContext.SaveChanges();
@@ -269,7 +269,7 @@ Log.Logger = new LoggerConfiguration()
 //    .CreateLogger();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 {
     app.UseSwagger();
     app.UseSwaggerUI(c =>

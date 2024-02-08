@@ -3,7 +3,14 @@
 //     url.port !== ''
 //         ? `${url.protocol}//${url.hostname}:44300/api`
 //         : `${url.origin}/api`;
-export const API_URL = 'https://localhost:44300/api';
+export const API_URL =
+    process.env.NODE_ENV === 'production'
+        ? 'https://votereumservice.azurewebsites.net/api'
+        : 'https://localhost:44300/api';
+// eslint-disable-next-line no-debugger
+debugger;
+// eslint-disable-next-line no-console
+console.log(process.env.NODE_ENV);
 // export const API_URL = 'https://192.168.1.5:44300/api';
 
 export const TITLE = 'Votereum';
@@ -76,6 +83,7 @@ export const ENDPOINTS = {
     GetPresentEnvoys: '/Sessions/GetPresentEnvoys',
     ConfirmPresence: '/Sessions/ConfirmPresence',
     CreateSessionVoting: '/Sessions/InsertSessionVoting',
+    UpdateSessionAsManager: '/Sessions/UpdateSessionAsManager',
     UpdateSessionVoting: '/Sessions/UpdateSessionVoting',
     SetSessionStatus: '/Sessions/SetSessionStatus',
     SetSessionVotingStatus: '/Sessions/SetSessionVotingStatus',
@@ -90,6 +98,7 @@ export const ENDPOINTS = {
 
 export const KEYS = {
     ManagerVotings: 'ManagerVotings',
+    ManagerParliamentVotings: 'ManagerParliamentVotings',
     ActiveVoting: 'ActiveVoting',
     SessionSchedule: 'SessionSchedule',
     SessionVotings: 'SessionVotings',
@@ -98,6 +107,7 @@ export const KEYS = {
     PresidentialVotings: 'PresidentialVotings',
     EnvoysDashboard: 'EnvoysDashboard',
     PresenceDashboard: 'PresenceDashboard',
+    ActiveSession: 'ActiveSession',
 };
 
 export const LOCALSTORAGE = {

@@ -3,9 +3,10 @@
     public class SessionData
     {
         public int Id { get; set; }
-        public string Name { get; set; }
+         public string Name { get; set; }
         public string Description { get; set; }
+        public string StatusName { get; set; }
         public int StatusId { get; set; }
-        public DateTime DateTime { get; set; }
+        public DateTime? NewestDate { get; set; }
     }
 }

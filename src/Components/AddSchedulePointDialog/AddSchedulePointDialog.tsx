@@ -29,7 +29,7 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
     options,
 }) => {
     const [content, setContent] = useState('');
-    const [order, setOrder] = useState(0);
+    const [order, setOrder] = useState(1);
     const [id, setId] = useState(0);
     const [mainColor, setMainColor] = useState('white');
     const [helper, setHelper] = useState(false);
@@ -67,7 +67,7 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
             onEditPoint(content, order, sessionDateId, id);
             setHelper(false);
             setMainColor('white');
-            setContent('');
+            //setContent('');
             onClose();
         }
     };

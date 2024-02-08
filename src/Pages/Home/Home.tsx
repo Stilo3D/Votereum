@@ -3,8 +3,10 @@ import Logo from '../../Assets/Votereum.png';
 import Img from '../../Assets/img.png';
 import Button from '../../Components/Button/Button';
 import { PATHS, TITLE } from '../../utils/consts';
+import { useNavigate } from 'react-router-dom';
 
 const Home = () => {
+    const navigate = useNavigate();
     return (
         <div className="Home">
             <div className="container">
@@ -14,7 +16,7 @@ const Home = () => {
                     </div>
                     <div className="title">
                         <div className="title-text">
-                            Najnowszy System e-wyborów oparty o technologię
+                            Najnowszy system e-wyborów oparty o technologię
                             Blockchain
                         </div>
                     </div>
@@ -76,12 +78,10 @@ const Home = () => {
                     </div>
                 </div>
                 <div className="linear-text">
-                    Aplikacja, która jako pierwsza oferuje głosowanie online na
+                    Aplikacja, która jako pierwsza oferuje głosowania online na
                     publicznej sieci blockchain
                 </div>
-                <div className="functional-title">
-                    Oferowane funkcjonalności
-                </div>
+                <div className="functional-title">Funkcjonalności</div>
                 <div className="functional1">
                     <h2>Wybory prezydenckie</h2>
                     <p>
@@ -126,8 +126,8 @@ const Home = () => {
                     </div>
                     <div className="button-container">
                         <Button
-                            text="Czytaj"
-                            link="https://kriptomat.io/pl/blockchain/co-to-blockchain-technologia/"
+                            text="Rejestracja"
+                            onClick={() => navigate(PATHS.Register)}
                             className="btn secondButton"
                         />
                     </div>

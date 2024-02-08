@@ -4,7 +4,7 @@ interface IVotingsList_Presidential {
     description: string;
     typeId: number;
     typeName: string;
-    endDate: string;
+    endDate: Date;
     statusId: number;
     statusName: string;
 }

@@ -1,12 +1,9 @@
-/* eslint-disable no-unused-vars */
 import './ListVotingPanel.css';
 import useData from '../../Hooks/useData';
 import Button from '../Button/Button';
-import { Form } from 'formik';
 import { Radio } from '@mui/material';
 import useStore from '../../Zustand/useStore';
 import { useEffect, useState } from 'react';
-import { useSnackbar } from '../../Hooks/useSnackbar';
 import Loader from '../../Hooks/Loader';
 import { IActiveSessionVotingData } from '../../Models/responses/IActiveSessionVotingData';
 

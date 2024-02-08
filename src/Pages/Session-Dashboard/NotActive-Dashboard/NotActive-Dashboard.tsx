@@ -38,12 +38,13 @@ const NotActiveDashboard = (session: ISessionData) => {
         deleteSchedulePoint,
         setSessionStatus,
     } = useSessions();
+    const [nextOrder, setNextOrder] = useState(1);
     const { addEditSchedulePoint } = usePutData();
     const [openDialog, setOpenDialog] = useState(false);
     const showSnackbar = useSnackbar();
     const { data: schedules, refetch } = useQuery<IScheduleData[]>(
         KEYS.SessionSchedule,
-        () => getSchedule(session.id)
+        () => getSchedule(0)
     );
     const { data: sessionVotings } = useQuery<ISessionVotingsData[]>({
         queryKey: KEYS.SessionVotings,
@@ -130,7 +131,7 @@ const NotActiveDashboard = (session: ISessionData) => {
         setToEditingMode(false);
         setIdUpdate(0);
         setEditContent('');
-        setEditOrder(0);
+        setEditOrder(nextOrder);
         setEditDate(0);
         handleOpenDialog();
     };
@@ -174,14 +175,22 @@ const NotActiveDashboard = (session: ISessionData) => {
                             />
                         </div>
                         <div className="create-session-voting-container">
-                            <Button
-                                text="Dodaj Głosowanie"
-                                link={PATHS.AddParliamentVoting + session.id}
-                                className="btn"
-                            />
+                            <div className="goback-dashboard">
+                                <Button
+                                    text="Wstecz"
+                                    className="registerButton"
+                                    onClick={() => navigate(-1)}
+                                    fontWeight={100}
+                                />
+                            </div>
                             <Button
                                 text="Dodaj daty posiedzenia"
                                 link={PATHS.AddSessionDates + session.id}
+                                className="btn"
+                            />
+                            <Button
+                                text="Dodaj Głosowanie"
+                                link={PATHS.AddParliamentVoting + session.id}
                                 className="btn"
                             />
                         </div>
@@ -199,7 +208,9 @@ const NotActiveDashboard = (session: ISessionData) => {
                                             justifyContent: 'center',
                                             bgcolor: 'background.paper',
                                         }}
-                                        onClick={() => AddClick()}
+                                        onClick={() => {
+                                            AddClick();
+                                        }}
                                     >
                                         <FixedSizeList
                                             height={400}
@@ -214,72 +225,99 @@ const NotActiveDashboard = (session: ISessionData) => {
                                                     key={index}
                                                     component="div"
                                                     disablePadding
+                                                    onClick={() => {
+                                                        setNextOrder(
+                                                            schedules[index]
+                                                                ?.order + 1
+                                                        );
+                                                    }}
                                                 >
                                                     <ListItem>
                                                         <ListItemText
                                                             primary={
                                                                 schedules[index]
-                                                                    ?.order +
-                                                                '. ' +
-                                                                schedules[index]
-                                                                    ?.content
+                                                                    ?.order != 0
+                                                                    ? schedules[
+                                                                          index
+                                                                      ]?.order +
+                                                                      '. ' +
+                                                                      schedules[
+                                                                          index
+                                                                      ]?.content
+                                                                    : schedules[
+                                                                          index
+                                                                      ]?.content
                                                             }
                                                         />
                                                     </ListItem>
-                                                    <IconButton
-                                                        edge="end"
-                                                        aria-label="delete"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            setToEditingMode(
-                                                                true
-                                                            );
-                                                            setIdUpdate(
-                                                                schedules[index]
-                                                                    ?.id
-                                                            );
-                                                            setEditContent(
-                                                                schedules[index]
-                                                                    ?.content
-                                                            );
-                                                            setEditOrder(
-                                                                schedules[index]
-                                                                    ?.order
-                                                            );
-                                                            setEditDate(
-                                                                schedules[index]
-                                                                    ?.sessionDateId
-                                                            );
-                                                            handleOpenDialog();
-                                                        }}
-                                                        sx={{
-                                                            marginRight: '1vw',
-                                                            backgroundColor:
-                                                                'green',
-                                                            color: 'black',
-                                                        }}
-                                                    >
-                                                        <EditIcon />
-                                                    </IconButton>
-                                                    <IconButton
-                                                        edge="end"
-                                                        aria-label="delete"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            handleDeleteSchedulePoint(
-                                                                schedules[index]
-                                                                    ?.id
-                                                            );
-                                                        }}
-                                                        sx={{
-                                                            marginRight: '2vw',
-                                                            backgroundColor:
-                                                                'red',
-                                                            color: 'black',
-                                                        }}
-                                                    >
-                                                        <DeleteIcon />
-                                                    </IconButton>
+                                                    {schedules[index]?.order !=
+                                                        0 && (
+                                                        <IconButton
+                                                            edge="end"
+                                                            aria-label="delete"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setToEditingMode(
+                                                                    true
+                                                                );
+                                                                setIdUpdate(
+                                                                    schedules[
+                                                                        index
+                                                                    ]?.id
+                                                                );
+                                                                setEditContent(
+                                                                    schedules[
+                                                                        index
+                                                                    ]?.content
+                                                                );
+                                                                setEditOrder(
+                                                                    schedules[
+                                                                        index
+                                                                    ]?.order
+                                                                );
+                                                                setEditDate(
+                                                                    schedules[
+                                                                        index
+                                                                    ]
+                                                                        ?.sessionDateId
+                                                                );
+                                                                handleOpenDialog();
+                                                            }}
+                                                            sx={{
+                                                                marginRight:
+                                                                    '1vw',
+                                                                backgroundColor:
+                                                                    'green',
+                                                                color: 'black',
+                                                            }}
+                                                        >
+                                                            <EditIcon />
+                                                        </IconButton>
+                                                    )}
+                                                    {schedules[index]?.order !=
+                                                        0 && (
+                                                        <IconButton
+                                                            edge="end"
+                                                            aria-label="delete"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleDeleteSchedulePoint(
+                                                                    schedules[
+                                                                        index
+                                                                    ]?.id
+                                                                );
+                                                            }}
+                                                            sx={{
+                                                                marginRight:
+                                                                    '2vw',
+                                                                backgroundColor:
+                                                                    'red',
+                                                                color: 'black',
+                                                            }}
+                                                        >
+                                                            <DeleteIcon />
+                                                        </IconButton>
+                                                    )}
                                                 </ListItem>
                                             )}
                                         </FixedSizeList>

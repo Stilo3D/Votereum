@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { KEYS } from '../../utils/consts';
 import { useQuery } from 'react-query';
 import Active from './Active/Active';
+import './Envoys-Dashboard.css';
 
 const EnvoysDashboard = () => {
     const [session, setSession] = useState<ISessionData>();
@@ -46,7 +47,14 @@ const EnvoysDashboard = () => {
                 {session?.statusId == 1 || session?.statusId == 2 ? (
                     <NotStarted {...session} />
                 ) : (
-                    session?.statusId == 3 && <Active {...session} />
+                    session?.statusId == 3 &&
+                    (session.userIsPresent ? (
+                        <Active {...session} />
+                    ) : (
+                        <div className="access-denied-text">
+                            Nie bierzesz udziału w posiedzeniu!
+                        </div>
+                    ))
                 )}
             </div>
         </div>
