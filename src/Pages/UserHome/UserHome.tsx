@@ -93,6 +93,7 @@ const UserHome = () => {
                                     withResults={
                                         voting.statusId < 3 ? false : true
                                     }
+                                    fullValue={1234554}
                                 />
                             ))}
                         </div>
@@ -215,6 +216,14 @@ const UserHome = () => {
                             <span className="label">Typ:</span>
                             <span className="userValue">{user?.roleName}</span>
                         </p>
+                        {user?.position != null && (
+                            <p>
+                                <span className="label">Stanowisko:</span>
+                                <span className="userValue">
+                                    {user?.position}
+                                </span>
+                            </p>
+                        )}
                     </div>
                 </div>
             </div>

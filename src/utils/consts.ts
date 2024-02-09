@@ -92,6 +92,7 @@ export const ENDPOINTS = {
     SendVoteOnSessionVoting: 'Sessions/VoteOnSessionVoting',
     SendVoteOnSessionListVoting: 'Sessions/VoteOnSessionListVoting',
     AddSessionDates: '/Sessions/AddSessionDates',
+    GetPdfResults: '/Sessions/GetPdfResults',
 };
 
 export const KEYS = {

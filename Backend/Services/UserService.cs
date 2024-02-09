@@ -83,6 +83,7 @@ namespace Votereum.Services
                 Pesel = user.HidePesel(),
                 RoleId = user.RoleId,
                 RoleName = user.Role.RoleName,
+                PolishRoleName = user.Role.PolishName,
                 Position = user.Position,
                 IsEnvoy = user.IsEnvoy,
             };
@@ -250,11 +251,6 @@ namespace Votereum.Services
             {
                 new Claim(JwtRegisteredClaimNames.Sub,userDB.Id.ToString()),
                 new Claim(ClaimTypes.Role,userDB.Role.RoleName),
-                new Claim("name",userDB.Name),
-                new Claim("surName",userDB.Surname),
-                new Claim("roleName",userDB.Role.RoleName),
-                new Claim("rolePolishName",userDB.Role.PolishName),
-                new Claim("isEnvoy",userDB.IsEnvoy.ToString(), ClaimValueTypes.Boolean)
             };
 
             var token = new JwtSecurityToken(

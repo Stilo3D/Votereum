@@ -8,6 +8,7 @@ import PresenceDashboard from './Presence-Dashboard/Presence-Dashboard';
 import { useQuery } from 'react-query';
 import { KEYS } from '../../utils/consts';
 import ActiveDashboard from './Active-Dashboard/Active-Dashboard';
+import ClosedDashboard from './Closed-Dashboard/Closed-Dashboard';
 
 const SessionDashboard = () => {
     const { getSession } = useSessions();
@@ -33,9 +34,11 @@ const SessionDashboard = () => {
                     <PreparedDashboard {...sessionData} />
                 ) : sessionData?.statusId == 2 ? (
                     <PresenceDashboard {...sessionData} />
+                ) : sessionData?.statusId == 3 ? (
+                    <ActiveDashboard {...sessionData} />
                 ) : (
-                    sessionData?.statusId == 3 && (
-                        <ActiveDashboard {...sessionData} />
+                    sessionData?.statusId == 5 && (
+                        <ClosedDashboard {...sessionData} />
                     )
                 )}
             </div>

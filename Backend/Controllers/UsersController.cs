@@ -41,82 +41,6 @@ namespace Votereum.Controllers
             _httpService = httpservice;
         }
 
-        [HttpPost(EndpointsNames.Login)]
-        public async Task<ActionResult<AuthResponse>> Login([FromForm] UserLogin user)
-        {
-            AuthResponse response;
-            try
-            {
-                response = await _userService.Login(user);
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
-
-        [HttpPost(EndpointsNames.Register)]
-        public async Task<ActionResult<UserData>> Register([FromForm] RegisterReq user)
-        {
-            UserResponse response;
-            try
-            {
-                response = await _userService.Register(user);
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response.user);
-        }
-
-        [HttpPost(EndpointsNames.ValidPasswordReset)]
-        public ActionResult<BasicResponse> ValidPasswordReset(ValidResetPasswordReq req)
-        {
-            BasicResponse response;
-            try
-            {
-                response = _userService.ValidPasswordReset(req.Pesel, req.IdCardNumber);
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
-
-        [HttpPost(EndpointsNames.ChangePassword)]
-        public ActionResult<BasicResponse> ChangePassword(ResetPasswordReq req)
-        {
-            BasicResponse response;
-            try
-            {
-                response = _userService.ChangePassword(req.Password, req.RePassword, req.UserId);
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
-
         [HttpGet(EndpointsNames.GetUsers)]
         [Authorize(Roles = RoleAccessRights.Admin)]
         public async Task<ActionResult<UsersResponse>> GetUsers()
@@ -197,7 +121,6 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        // GET: api/GetRoles
         [HttpGet(EndpointsNames.GetRoles)]
         [Authorize(Roles = RoleAccessRights.Admin)]
         public async Task<ActionResult<RolesResponse>> GetRoles()
@@ -226,6 +149,82 @@ namespace Votereum.Controllers
             try
             {
                 response = await _userService.GetSearchedPaginatedUsers(search, pageNumber, pageSize);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.Login)]
+        public async Task<ActionResult<AuthResponse>> Login([FromForm] UserLogin user)
+        {
+            AuthResponse response;
+            try
+            {
+                response = await _userService.Login(user);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.Register)]
+        public async Task<ActionResult<UserData>> Register([FromForm] RegisterReq user)
+        {
+            UserResponse response;
+            try
+            {
+                response = await _userService.Register(user);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response.user);
+        }
+
+        [HttpPost(EndpointsNames.ValidPasswordReset)]
+        public ActionResult<BasicResponse> ValidPasswordReset(ValidResetPasswordReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                response = _userService.ValidPasswordReset(req.Pesel, req.IdCardNumber);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpPost(EndpointsNames.ChangePassword)]
+        public ActionResult<BasicResponse> ChangePassword(ResetPasswordReq req)
+        {
+            BasicResponse response;
+            try
+            {
+                response = _userService.ChangePassword(req.Password, req.RePassword, req.UserId);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

@@ -29,6 +29,21 @@ import { UnauthorizedLogoutInterceptor } from './Setup/axios/AuthInstance';
 import EnvoysDashboard from './Pages/Envoys-Dashboard/Envoys-Dashboard';
 import AddSessionDates from './Pages/AddSessionDates/AddSessionDates';
 import ResetPassword from './Pages/Reset-Password/Reset-Password';
+import useData from './Hooks/useData';
+import { IUsersData } from './Models/responses/IUsersData';
+// eslint-disable-next-line react-hooks/rules-of-hooks
+const { getUserData } = useData();
+
+const getUser = async (id: number) => {
+    const response = await getUserData(id);
+
+    if (response.succeed) {
+        const data = JSON.stringify(response.data);
+        const usersData = JSON.parse(data);
+        const user: IUsersData = usersData.user;
+        return user;
+    }
+};
 
 function App() {
     const { login, isLogged } = useUserStore();
@@ -39,22 +54,27 @@ function App() {
         if (token) {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const decodedToken: any = jwtDecode(token);
-            login({
-                id: decodedToken.sub,
-                name: decodedToken.name,
-                surname: decodedToken.surName,
-                role: decodedToken.roleName,
-                roleName: decodedToken.rolePolishName,
-                isEnvoy: decodedToken.isEnvoy,
+            getUser(decodedToken.sub).then((user) => {
+                if (user === undefined)
+                    return {
+                        succeed: false,
+                        message: 'Nie udało się pobrać danych użytkownika',
+                    };
+                login({
+                    id: user.id,
+                    name: user.name,
+                    surname: user.surname,
+                    role: user.roleName,
+                    roleName: user.polishRoleName,
+                    isEnvoy: user.isEnvoy,
+                    position: user.position,
+                });
             });
         }
     }, []);
 
     useEffect(() => {
-        // Wywołaj startTokenValidityCheck z klasy TokenService
         const stopTokenCheck = startTokenValidityCheck();
-
-        // Wyłącz interwał po zakończeniu komponentu
         return () => {
             stopTokenCheck();
         };
