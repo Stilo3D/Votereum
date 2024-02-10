@@ -31,6 +31,7 @@ const VotePanel = (voting: IActiveSessionVotingData) => {
 
         setIsLoading(false);
     };
+
     return (
         <div>
             {isLoading ? (
