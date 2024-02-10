@@ -9,14 +9,10 @@ const PreparedDashboard = (session: ISessionData) => {
     const navigate = useNavigate();
     const { setSessionStatus } = useSessions();
     const changeStatusClick = async () => {
-        const result = window.confirm(
-            'Czy na pewno chcesz chcesz rozpocząć sprawdzanie obecności?'
-        );
-        if (result) {
-            const response = await setSessionStatus(session.id, null);
-            if (response.succeed) navigate(0);
-        }
+        const response = await setSessionStatus(session.id, null);
+        if (response.succeed) navigate(0);
     };
+
     return (
         <div className="button-check-presence">
             <Button

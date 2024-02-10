@@ -15,6 +15,8 @@ import Button from '../../../Components/Button/Button';
 import ListVotingPanel from '../../../Components/ListVotingPanel/ListVotingPanel';
 import ListResultPanel from '../../../Components/ListResultPanel/ListResultPanel';
 import { useNavigate } from 'react-router-dom';
+import useStore from '../../../Zustand/useStore';
+import Loader from '../../../Hooks/Loader';
 
 const ActiveDashboard = (session: ISessionData) => {
     const {
@@ -24,6 +26,7 @@ const ActiveDashboard = (session: ISessionData) => {
         setSessionVotingStatus,
     } = useSessions();
     const navigate = useNavigate();
+    const { isLoading, setIsLoading } = useStore();
     const [envoysNumber, setEnvoysNumber] = useState(0);
     const [envoysNumberVotes, setEnvoysNumberVotes] = useState(0);
     const [sessionVotings, setSessionVotings] =
@@ -63,25 +66,25 @@ const ActiveDashboard = (session: ISessionData) => {
 
     const changeStatusClick = async (statusId: number) => {
         const result = window.confirm(
-            'Czy na pewno chcesz chcesz zawiesić posiedzenie sejmu?'
+            'Czy na pewno chcesz zawiesić/zakończyć posiedzenie sejmu?'
         );
         if (result) {
+            setIsLoading(true);
             const response = await setSessionStatus(session.id, statusId);
             if (response.succeed) navigate(0);
         }
+        setIsLoading(false);
     };
 
     const changeVotingStatusClick = async (
         votingId: number,
         statusId: number
     ) => {
-        const result = window.confirm(
-            'Czy na pewno chcesz chcesz rozpocząć głosowanie?'
-        );
-        if (result) {
-            const response = await setSessionVotingStatus(votingId, statusId);
-            if (response.succeed) fetchData();
-        }
+        setIsLoading(true);
+        const response = await setSessionVotingStatus(votingId, statusId);
+        if (response.succeed) fetchData();
+
+        setIsLoading(false);
     };
 
     return (
@@ -138,28 +141,43 @@ const ActiveDashboard = (session: ISessionData) => {
                             <h2 className="envoys-number-header">
                                 Ilość obecnych posłów {envoysNumber}/460
                             </h2>
-                            {activeVoting != null && (
-                                <div className="voting-panel">
-                                    {activeVoting.typeId != 4 ? (
-                                        <VotePanel {...activeVoting} />
-                                    ) : (
-                                        <ListVotingPanel {...activeVoting} />
+                            {isLoading ? (
+                                <Loader message="Proszę czekać, trwa zmiana statusu głosowania" />
+                            ) : (
+                                <div>
+                                    {activeVoting != null && (
+                                        <div className="voting-panel">
+                                            {activeVoting.typeId != 4 ? (
+                                                <VotePanel {...activeVoting} />
+                                            ) : (
+                                                <ListVotingPanel
+                                                    {...activeVoting}
+                                                />
+                                            )}
+                                            {activeVoting !== undefined && (
+                                                <h2 className="votes-number-header">
+                                                    Liczba posłów którzy oddali
+                                                    głos: {envoysNumberVotes}/
+                                                    {envoysNumber}
+                                                </h2>
+                                            )}
+                                        </div>
                                     )}
-                                    {activeVoting !== undefined && (
-                                        <h2 className="votes-number-header">
-                                            Liczba posłów którzy oddali głos:{' '}
-                                            {envoysNumberVotes}/{envoysNumber}
-                                        </h2>
-                                    )}
-                                </div>
-                            )}
-                            {lastVoting != null && activeVoting == null && (
-                                <div className="result-panel">
-                                    {lastVoting.typeId != 4 ? (
-                                        <ResultPanel {...lastVoting} />
-                                    ) : (
-                                        <ListResultPanel {...lastVoting} />
-                                    )}
+
+                                    {lastVoting != null &&
+                                        activeVoting == null && (
+                                            <div className="result-panel">
+                                                {lastVoting.typeId != 4 ? (
+                                                    <ResultPanel
+                                                        {...lastVoting}
+                                                    />
+                                                ) : (
+                                                    <ListResultPanel
+                                                        {...lastVoting}
+                                                    />
+                                                )}
+                                            </div>
+                                        )}
                                 </div>
                             )}
                         </div>
@@ -178,7 +196,7 @@ const ActiveDashboard = (session: ISessionData) => {
                                     >
                                         {sessionVotings !== undefined && (
                                             <FixedSizeList
-                                                height={400}
+                                                height={600}
                                                 width={'100%'}
                                                 itemSize={70}
                                                 itemCount={
@@ -209,9 +227,9 @@ const ActiveDashboard = (session: ISessionData) => {
                                                                 index
                                                             ]?.isActive ? (
                                                                 <Button
-                                                                    text="Zakończ głosowanie"
+                                                                    text="Zakończ"
                                                                     color="red"
-                                                                    className="btn1"
+                                                                    className="btn voting-button"
                                                                     onClick={() =>
                                                                         changeVotingStatusClick(
                                                                             sessionVotings[
@@ -221,9 +239,6 @@ const ActiveDashboard = (session: ISessionData) => {
                                                                             2
                                                                         )
                                                                     }
-                                                                    fontWeight={
-                                                                        100
-                                                                    }
                                                                 />
                                                             ) : (
                                                                 sessionVotings[
@@ -232,7 +247,7 @@ const ActiveDashboard = (session: ISessionData) => {
                                                                     true && (
                                                                     <Button
                                                                         type="button"
-                                                                        text="Rozpocznij głosowanie"
+                                                                        text="Rozpocznij"
                                                                         onClick={() =>
                                                                             changeVotingStatusClick(
                                                                                 sessionVotings[
@@ -256,21 +271,23 @@ const ActiveDashboard = (session: ISessionData) => {
                             </div>
                         </div>
                     </div>
-                    <div className="button-session-submit">
-                        <Button
-                            type="button"
-                            text="Zawieś posiedzenie"
-                            onClick={() => changeStatusClick(4)}
-                            className="btn"
-                        ></Button>
-                        <Button
-                            type="button"
-                            text="Zakończ posiedzenie"
-                            onClick={() => changeStatusClick(5)}
-                            className="btn"
-                            color="red"
-                        ></Button>
-                    </div>
+                    {!isLoading && (
+                        <div className="button-session-submit">
+                            <Button
+                                type="button"
+                                text="Zawieś posiedzenie"
+                                onClick={() => changeStatusClick(4)}
+                                className="btn"
+                            ></Button>
+                            <Button
+                                type="button"
+                                text="Zakończ posiedzenie"
+                                onClick={() => changeStatusClick(5)}
+                                className="btn"
+                                color="red"
+                            ></Button>
+                        </div>
+                    )}
                 </>
             )}
         </div>

@@ -6,6 +6,7 @@ import useStore from '../../Zustand/useStore';
 import { useEffect, useState } from 'react';
 import Loader from '../../Hooks/Loader';
 import { IActiveSessionVotingData } from '../../Models/responses/IActiveSessionVotingData';
+import { useSnackbar } from '../../Hooks/useSnackbar';
 
 interface optionVotes {
     option: string;
@@ -25,6 +26,7 @@ const ListVotingPanel = (voting: IActiveSessionVotingData) => {
     const [votesOnOptions, setVotesOnOptions] = useState<
         optionVotes[] | undefined
     >(initialVotesOnOptions);
+    const showSnackbar = useSnackbar();
 
     useEffect(() => {
         const votedOptions = votesOnOptions?.filter((option) => option.voted);
@@ -51,7 +53,9 @@ const ListVotingPanel = (voting: IActiveSessionVotingData) => {
                 if (single.voted)
                     idArray.push(votedOptions.indexOf(single.option));
 
-        await sendVoteForSessionListVoting(idArray, voting.id);
+        const res = await sendVoteForSessionListVoting(idArray, voting.id);
+        if (res.succeed) showSnackbar('Zagłosowano pomyślnie', 'success');
+        else showSnackbar('Wystąpił nieoczekiwany błąd', 'error');
         setIsLoading(false);
     };
     return (

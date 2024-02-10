@@ -104,8 +104,8 @@ namespace Votereum.Services
             else //user is admin            
                 Sessions = _context.Sessions.ToList();
 
-            if (Sessions == null || Sessions.Count() == 0)
-                return _errorService.GetErrorResponse<SessionsResponse>("Nie znaleziono posiedzeń", 404);
+            if (Sessions == null || Sessions.Count() == 0)            
+                return response;            
 
             foreach (var session in Sessions)
             {
@@ -557,7 +557,7 @@ namespace Votereum.Services
             var addOptions = sessionContract.GetSessionContractFunction("addOptionsToListVoting");
             var account = sessionContract.GetAccount();
             var dbTransaction = _context.Database.BeginTransaction();
-            var getOptionsTx = await getOptionsFunc.CallDeserializingToObjectAsync<SessionListVotingOptions>(account.Address, null, null, new object[] { voting.SessionId, voting.Id });
+            var getOptionsTx = TypeId == 4 ? await getOptionsFunc.CallDeserializingToObjectAsync<SessionListVotingOptions>(account.Address, null, null, new object[] { voting.SessionId, voting.Id }): null;
 
             if (session == null || voting == null)
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia lub głosowania", 404);
@@ -612,7 +612,7 @@ namespace Votereum.Services
 
             if (session == null)
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
-            if (session.ManagerId == UserId)
+            if (session.ManagerId != UserId)
                 return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 404);
             if (StatusId != null)
             {
@@ -672,7 +672,7 @@ namespace Votereum.Services
             voting.StatusId = newStatusId;
             _context.SaveChanges();
 
-            var changeStatusTx = await changeVotingStatusFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { voting.Session.Id, VotingId, sessionContract.StatusesParser(newStatusId, false), voting.TypeId == 4 ? ContractVotingTypes.list : ContractVotingTypes.sequential });
+            var changeStatusTx = await changeVotingStatusFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { voting.Session.Id, VotingId, sessionContract.StatusesParser(newStatusId, false), voting.TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
 
             if (changeStatusTx.Status.Value == new HexBigInteger(1))
                 dbTransaction.Commit();
