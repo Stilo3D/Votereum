@@ -273,7 +273,7 @@ namespace Votereum.Services
             var createVoting = _presidentialContract.GetPresidentialContractFunction("addVoting");
             var getVotingId = _presidentialContract.GetPresidentialContractFunction("getLatestVotingId");
             var account = _presidentialContract.GetAccount();
-            //var CLEARSMARTCONTRACTSTATE = await _presidentialContract.GetPresidentialContractFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
+            var CLEARSMARTCONTRACTSTATE = await _presidentialContract.GetPresidentialContractFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
             var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
             var dbTransaction = _context.Database.BeginTransaction();
 
@@ -286,7 +286,7 @@ namespace Votereum.Services
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
                 // _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
                 //_context.Database.ExecuteSqlRaw("TRUNCATE TABLE [VoteUsers]");
-                _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerId });
+                _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerId, StatusId = 0 });
                 _context.SaveChanges();
                 response.Message = "Głosowanie utworzone pomyślnie!";
                 dbTransaction.Commit();
