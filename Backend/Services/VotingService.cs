@@ -10,6 +10,7 @@ using Votereum.Services.Interfaces;
 using Account = Nethereum.Web3.Accounts.Account;
 using Function = Nethereum.Contracts.Function;
 using Votereum.Models.Responses.Votings;
+using Votereum.Utils;
 
 namespace Votereum.Services
 {
@@ -369,7 +370,8 @@ namespace Votereum.Services
             if (_context.UserVotes.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id))
                 return _errorService.GetErrorResponse<BasicResponse>("Głos został już oddany", 400);
 
-            var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { CandidateNumber, UserId });
+            string dataTohash = user.Name + user.Surname + user.Pesel + user.Id;
+            var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { CandidateNumber, Hasher.HashValue(dataTohash) });
             if (transaction.Status.Value == new HexBigInteger(1))
             {
                 response.Message = "Zagłosowano pomyślnie";
