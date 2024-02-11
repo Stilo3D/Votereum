@@ -19,8 +19,8 @@ namespace Votereum.Services
         private readonly IConfiguration _configuration;
         private readonly CheckVotingStatusService _statusCheckService;
         private readonly PresidentialContract _presidentialContract;
-
         private readonly IErrorService _errorService;
+        private readonly HexBigInteger maxGas = new HexBigInteger(6000000);
 
         public VotingService(VotereumContext context, IConfiguration configuration, IErrorService errorService, CheckVotingStatusService statusCheckService)
         {
@@ -369,7 +369,7 @@ namespace Votereum.Services
             if (_context.UserVotes.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id))
                 return _errorService.GetErrorResponse<BasicResponse>("Głos został już oddany", 400);
 
-            var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { CandidateNumber, UserId });
+            var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { CandidateNumber, UserId });
             if (transaction.Status.Value == new HexBigInteger(1))
             {
                 response.Message = "Zagłosowano pomyślnie";
@@ -397,7 +397,7 @@ namespace Votereum.Services
                 return _errorService.GetErrorResponse<BasicResponse>("Brak uprawnień do dodawania kandydatów", 401);
             if (foundVoting.StatusId != 0) throw new Exception();
 
-            var addCandidatesToState = await addCandidatesFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { Candidates });
+            var addCandidatesToState = await addCandidatesFun.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { Candidates });
 
             if (IncrementVotingStatus(foundVoting.Id) && addCandidatesToState.Status.Value == new HexBigInteger(1))
                 response.Message = "Kandydaci dodani pomyślnie";
@@ -419,7 +419,7 @@ namespace Votereum.Services
 
             var openVoting = _presidentialContract.GetPresidentialContractFunction("openVoting");
             var account = _presidentialContract.GetAccount();
-            var transaction = await openVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[0]);
+            var transaction = await openVoting.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[0]);
 
             if (transaction.Status.Value == new HexBigInteger(1))
             {
@@ -444,7 +444,7 @@ namespace Votereum.Services
 
             var openVoting = _presidentialContract.GetPresidentialContractFunction("closeVoting");
             var account = _presidentialContract.GetAccount();
-            var transaction = await openVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[0]);
+            var transaction = await openVoting.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[0]);
 
             if (transaction.Status.Value == new HexBigInteger(1))
             {

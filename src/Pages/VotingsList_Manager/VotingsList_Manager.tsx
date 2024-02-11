@@ -15,6 +15,7 @@ import { useQuery } from 'react-query';
 import { ISessionData } from '../../Models/responses/ISessionData';
 import useSessions from '../../Hooks/useSessions';
 import { useEffect, useState } from 'react';
+import useStore from '../../Zustand/useStore';
 
 interface aggregatedVotingProcedure {
     id: number;
@@ -42,6 +43,7 @@ const VotingsList_Manager = () => {
     );
     const darkTheme = createTheme({ palette: { mode: 'dark' } });
     const navigate = useNavigate();
+    const { user } = useStore();
 
     const openVoting = (selectedVoting: aggregatedVotingProcedure) => {
         if (selectedVoting.type == 1)
@@ -92,7 +94,9 @@ const VotingsList_Manager = () => {
     return (
         <div className="form-container table">
             <ThemeProvider theme={darkTheme}>
-                <h1 className="header">Lista Twoich głosowań</h1>
+                <h1 className="header">
+                    {user?.isEnvoy ? 'Lista posiedzeń' : 'Lista głosowań'}
+                </h1>
                 <TableContainer component={Paper} elevation={0}>
                     <Table sx={{ minHeight: 50 }} aria-label="simple table">
                         <TableHead>

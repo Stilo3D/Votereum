@@ -26,6 +26,7 @@ namespace Votereum.Services
         private readonly IConfiguration _configuration;
         private readonly IErrorService _errorService;
         private readonly SessionContract sessionContract;
+        private readonly HexBigInteger maxGas = new HexBigInteger(6000000);
 
         public SessionService(VotereumContext context, IConfiguration configuration, IErrorService errorService)
         {
@@ -116,7 +117,7 @@ namespace Votereum.Services
                     Name = session.Name,
                     StatusId = session.StatusId,
                     Description = session.Description,
-                    StatusName = (_context.SessionStatuses.FirstOrDefault(s => s.Id == session.StatusId)).Name.ToString(),
+                    StatusName = _context.SessionStatuses.FirstOrDefault(s => s.Id == session.StatusId).Name.ToString(),
                     NewestDate = (dates.Count > 0 ? dates[0].Date : new DateTime(0)),
                 });
             }
@@ -389,7 +390,7 @@ namespace Votereum.Services
                 _context.Sessions.Add(newSession);
                 _context.SaveChanges();
 
-                var createSessionTx = await createSession.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { newSession.Id });
+                var createSessionTx = await createSession.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { newSession.Id }); //its 0.004 MATIC
                 if (createSessionTx.Status.Value == new HexBigInteger(1))
                     dbTransaction.Commit();
                 else
@@ -517,11 +518,11 @@ namespace Votereum.Services
             _context.SessionVotings.Add(newVoting);
             _context.SaveChanges();
 
-            var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, newVoting.Name, newVoting.TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
+            var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, newVoting.Name, newVoting.TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
             Nethereum.RPC.Eth.DTOs.TransactionReceipt addOptionsTx = new Nethereum.RPC.Eth.DTOs.TransactionReceipt();
 
             if (TypeId == 4 && ListOptions.Length > 0)  //options have to exist
-                addOptionsTx = await addOptions.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, ListOptions, OptionsNumber });
+                addOptionsTx = await addOptions.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, ListOptions, OptionsNumber });
 
             if (createVotingTx.Status.Value == new HexBigInteger(1) && TypeId == 4 && addOptionsTx.Status.Value == new HexBigInteger(1))
             {
@@ -580,10 +581,10 @@ namespace Votereum.Services
                 voting.TypeId = TypeId;
 
                 if (TypeId == 4 && ListOptions.Length > 0 && getOptionsTx.optionIds.Count() == 0) //if voting has no option added
-                    addOptionsTx = await addOptions.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, ListOptions, OptionsNumber });
+                    addOptionsTx = await addOptions.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, ListOptions, OptionsNumber });
 
                 _context.SaveChanges();
-                var changeVotingTx = await changeVotingName.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, Name, TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
+                var changeVotingTx = await changeVotingName.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, Name, TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
 
                 if (changeVotingTx.Status.Value == new HexBigInteger(1) && (addOptionsTx.Status == null || addOptionsTx.Status.Value == new HexBigInteger(1)))
                     dbTransaction.Commit();
@@ -627,7 +628,7 @@ namespace Votereum.Services
 
             session.StatusId = newStatusId;
             _context.SaveChanges();
-            var changeStatusTx = impactfulStatuses.Any(value => value == newStatusId) ? await changeSessionStatus.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, sessionContract.StatusesParser(newStatusId, true) }) : null; //check if status should be change in contract
+            var changeStatusTx = impactfulStatuses.Any(value => value == newStatusId) ? await changeSessionStatus.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { SessionId, sessionContract.StatusesParser(newStatusId, true) }) : null; //check if status should be change in contract
 
             if (changeStatusTx == null || changeStatusTx.Status.Value == new HexBigInteger(1))
                 dbTransaction.Commit();
@@ -672,7 +673,7 @@ namespace Votereum.Services
             voting.StatusId = newStatusId;
             _context.SaveChanges();
 
-            var changeStatusTx = await changeVotingStatusFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { voting.Session.Id, VotingId, sessionContract.StatusesParser(newStatusId, false), voting.TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
+            var changeStatusTx = await changeVotingStatusFun.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { voting.Session.Id, VotingId, sessionContract.StatusesParser(newStatusId, false), voting.TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
 
             if (changeStatusTx.Status.Value == new HexBigInteger(1))
                 dbTransaction.Commit();
@@ -930,7 +931,7 @@ namespace Votereum.Services
             _context.SessionVotingUsersVotes.Add(new SessionVotingUsersVote { UserId = UserId, VotingId = VotingId });
             _context.SaveChanges();
 
-            var voteTx = await voteInSeqVotingFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { voting.SessionId, VotingId, OptionNumber, UserId, user.Name + " " + user.Surname });
+            var voteTx = await voteInSeqVotingFun.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { voting.SessionId, VotingId, OptionNumber, UserId, user.Name + " " + user.Surname });
 
             if (voteTx.Status.Value == new HexBigInteger(1))
                 dbTransaction.Commit();
@@ -962,7 +963,7 @@ namespace Votereum.Services
             _context.SessionVotingUsersVotes.Add(new SessionVotingUsersVote { UserId = UserId, VotingId = VotingId });
             _context.SaveChanges();
 
-            var voteTx = await voteInVotingFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { voting.SessionId, VotingId, OptionIds, UserId, user.Name + " " + user.Surname });
+            var voteTx = await voteInVotingFun.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { voting.SessionId, VotingId, OptionIds, UserId, user.Name + " " + user.Surname });
 
             if (voteTx.Status.Value == new HexBigInteger(1))
                 dbTransaction.Commit();

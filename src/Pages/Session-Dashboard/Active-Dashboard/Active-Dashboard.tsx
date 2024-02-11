@@ -198,7 +198,7 @@ const ActiveDashboard = (session: ISessionData) => {
                                             <FixedSizeList
                                                 height={600}
                                                 width={'100%'}
-                                                itemSize={70}
+                                                itemSize={90}
                                                 itemCount={
                                                     sessionVotings?.length
                                                 }
