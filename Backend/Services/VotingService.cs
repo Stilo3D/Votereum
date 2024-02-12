@@ -10,6 +10,7 @@ using Votereum.Services.Interfaces;
 using Account = Nethereum.Web3.Accounts.Account;
 using Function = Nethereum.Contracts.Function;
 using Votereum.Models.Responses.Votings;
+using Votereum.Utils;
 
 namespace Votereum.Services
 {
@@ -19,8 +20,8 @@ namespace Votereum.Services
         private readonly IConfiguration _configuration;
         private readonly CheckVotingStatusService _statusCheckService;
         private readonly PresidentialContract _presidentialContract;
-
         private readonly IErrorService _errorService;
+        private readonly HexBigInteger maxGas = new HexBigInteger(6000000);
 
         public VotingService(VotereumContext context, IConfiguration configuration, IErrorService errorService, CheckVotingStatusService statusCheckService)
         {
@@ -275,16 +276,21 @@ namespace Votereum.Services
             var account = _presidentialContract.GetAccount();
             var CLEARSMARTCONTRACTSTATE = await _presidentialContract.GetPresidentialContractFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
             var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
+            var dbTransaction = _context.Database.BeginTransaction();
 
+
+            // _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [VoteUsers]");
+            //_context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
             if (createVotingTx.Status.Value == new HexBigInteger(1))
             {
                 object[] _input = new object[0];
                 var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
                 // _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
-                _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [UserVotes]");
-                _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerId });
+                //_context.Database.ExecuteSqlRaw("TRUNCATE TABLE [VoteUsers]");
+                _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerId, StatusId = 0 });
                 _context.SaveChanges();
                 response.Message = "Głosowanie utworzone pomyślnie!";
+                dbTransaction.Commit();
             }
             else
             {
@@ -353,6 +359,8 @@ namespace Votereum.Services
             var voting = _context.Votings.FirstOrDefault(v => v.Id == VotingId);
             var voteMethod = _presidentialContract.GetPresidentialContractFunction("vote");
             var account = _presidentialContract.GetAccount();
+            var dbTransaction = _context.Database.BeginTransaction();
+
             if (user == null || voting == null)
                 return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas głosowania", 404);
 
@@ -362,12 +370,14 @@ namespace Votereum.Services
             if (_context.UserVotes.Any(vu => vu.UserId == UserId && vu.VotingId == voting.Id))
                 return _errorService.GetErrorResponse<BasicResponse>("Głos został już oddany", 400);
 
-            var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { CandidateNumber, UserId });
+            string dataTohash = user.Name + user.Surname + user.Pesel + user.Id;
+            var transaction = await voteMethod.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { CandidateNumber, Hasher.HashValue(dataTohash) });
             if (transaction.Status.Value == new HexBigInteger(1))
             {
                 response.Message = "Zagłosowano pomyślnie";
                 _context.UserVotes.Add(new VoteUser { UserId = UserId, VotingId = VotingId });
-                _context.SaveChangesAsync();
+                _context.SaveChanges();
+                dbTransaction.Commit();
             }
             else
                 return _errorService.GetErrorResponse<BasicResponse>("Wystąpił błąd podczas głosowania", 400);
@@ -389,7 +399,7 @@ namespace Votereum.Services
                 return _errorService.GetErrorResponse<BasicResponse>("Brak uprawnień do dodawania kandydatów", 401);
             if (foundVoting.StatusId != 0) throw new Exception();
 
-            var addCandidatesToState = await addCandidatesFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { Candidates });
+            var addCandidatesToState = await addCandidatesFun.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { Candidates });
 
             if (IncrementVotingStatus(foundVoting.Id) && addCandidatesToState.Status.Value == new HexBigInteger(1))
                 response.Message = "Kandydaci dodani pomyślnie";
@@ -411,7 +421,7 @@ namespace Votereum.Services
 
             var openVoting = _presidentialContract.GetPresidentialContractFunction("openVoting");
             var account = _presidentialContract.GetAccount();
-            var transaction = await openVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[0]);
+            var transaction = await openVoting.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[0]);
 
             if (transaction.Status.Value == new HexBigInteger(1))
             {
@@ -436,7 +446,7 @@ namespace Votereum.Services
 
             var openVoting = _presidentialContract.GetPresidentialContractFunction("closeVoting");
             var account = _presidentialContract.GetAccount();
-            var transaction = await openVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[0]);
+            var transaction = await openVoting.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[0]);
 
             if (transaction.Status.Value == new HexBigInteger(1))
             {

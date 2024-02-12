@@ -10,7 +10,7 @@
     margin-left: 0 !important;
 }
 
-.css-1qxadfk-MuiPaper-root-MuiDialog-paper{
+.css-1qxadfk-MuiPaper-root-MuiDialog-paper {
     width: 30% !important;
     max-width: 100% !important;
 }
@@ -21,9 +21,13 @@
 .css-v3zyv7-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input {
     padding: 10px 30px 10px 15px !important;
 }
-.css-1vrqiqu-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root{
+.css-1vrqiqu-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root {
     min-width: 100% !important;
 }
-.css-xzkq1u-MuiFormHelperText-root{
-    margin-bottom:  1vh !important;
+.css-xzkq1u-MuiFormHelperText-root {
+    margin-bottom: 1vh !important;
+}
+
+.add-point-title {
+    width: 85% !important;
 }

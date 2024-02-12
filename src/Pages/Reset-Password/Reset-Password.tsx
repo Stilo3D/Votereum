@@ -94,6 +94,13 @@ const ResetPassword: React.FC = () => {
                                         </div>
                                         <div className="submit-buttons-div">
                                             <Button
+                                                type="button"
+                                                text="Wstecz"
+                                                className="btn1 registerButton"
+                                                onClick={() => navigate(-1)}
+                                                fontWeight={100}
+                                            />
+                                            <Button
                                                 type="submit"
                                                 text="Potwierdź"
                                                 className="btn1 submitButton"

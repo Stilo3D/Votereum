@@ -198,11 +198,13 @@ const UserHome = () => {
             </div>
             <div className="config-container">
                 <div className="center-content">
-                    <h2>Twoje Dane</h2>
-                    <UserAvatar
-                        name={user?.name + ' ' + user?.surname}
-                        size="150"
-                    ></UserAvatar>
+                    <h2>Twoje dane</h2>
+                    <div className="avatar-container">
+                        <UserAvatar
+                            name={user?.name + ' ' + user?.surname}
+                            size="200"
+                        ></UserAvatar>
+                    </div>
                     <div className="info">
                         <p>
                             <span className="label">Imię:</span>

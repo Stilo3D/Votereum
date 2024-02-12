@@ -232,9 +232,9 @@ using (var scope = app.Services.CreateScope())
             //};
             int count = dbContext.Users.Where(e => e.IsEnvoy == true & (e.RoleId == 2 || e.RoleId == 3)).Count();
             dbContext.Users.AddRange(Generator.GenerateEnvoys(460 - count));
-            //dbContext.Votings.AddRange(votes);
-            //dbContext.SessionVotings.AddRange(ParVotings);
-            //dbContext.SchedulePoints.AddRange(schedulePoints);
+           /* dbContext.Votings.AddRange(votes);
+            dbContext.SessionVotings.AddRange(ParVotings);
+            dbContext.SchedulePoints.AddRange(schedulePoints);*/
             dbContext.SaveChanges();
         }
     }
