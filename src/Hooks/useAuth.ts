@@ -36,6 +36,8 @@ const useAuth = () => {
 
             const response = await axiosAuth.post(ENDPOINTS.Login, formData);
             const accessToken = response.data.accessToken;
+            // eslint-disable-next-line no-debugger
+            debugger;
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const decodedToken: any = jwtDecode(accessToken);
             const expiresInUnixTimestamp = decodedToken.exp;
@@ -61,6 +63,8 @@ const useAuth = () => {
                 isEnvoy: user.isEnvoy,
                 position: user.position,
             });
+            // eslint-disable-next-line no-debugger
+            debugger;
             navigate(PATHS.UserHome);
 
             return { succeed: true };

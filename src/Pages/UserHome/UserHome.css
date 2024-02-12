@@ -151,6 +151,10 @@ img.Profile {
     text-overflow: ellipsis;
 }
 
+.positionValue{
+    margin-left: auto !important;
+}
+
 /* .results-container{
     visibility: hidden;
 } */

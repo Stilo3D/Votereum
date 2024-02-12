@@ -62,7 +62,7 @@ namespace Votereum.Controllers
         }
 
         [HttpGet(EndpointsNames.GetUser)]
-        [Authorize(Roles = RoleAccessRights.Admin)]
+        [Authorize(Roles = RoleAccessRights.All)]
         public async Task<ActionResult<UserResponse>> GetUser(int UserId)
         {
             UserResponse response;

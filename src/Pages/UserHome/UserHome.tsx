@@ -219,7 +219,8 @@ const UserHome = () => {
                         {user?.position != null && (
                             <p>
                                 <span className="label">Stanowisko:</span>
-                                <span className="userValue">
+                                <br />
+                                <span className="positionValue">
                                     {user?.position}
                                 </span>
                             </p>

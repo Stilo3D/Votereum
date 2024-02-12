@@ -226,13 +226,13 @@ namespace Votereum.Controllers
 
         [HttpGet(EndpointsNames.GetPDFResults)]
         [Authorize(Roles = RoleAccessRights.AdminAndManager)]
-        public ActionResult<PDFResponse> GetPDFResults(int VotingId)
+        public async Task<ActionResult<PDFResponse>> GetPDFResults(int VotingId)
         {
             PDFResponse response;
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = _sessionService.GetPDFResults(userId, VotingId);
+                response = await _sessionService.GetPDFResults(userId, VotingId);
                 if (response.ErrorCode != 0)
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
                 return File(response.pdfBytes, "application/pdf", "Wyniki.pdf");
@@ -504,19 +504,19 @@ namespace Votereum.Controllers
         }
 
         //Endpoint test
-        //[HttpGet("AddAttendance")]
-        //public async Task<ActionResult> AddAttedance(int SessionId, int amountEnvoys)
-        //{
-        //    try
-        //    {
-        //        var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-        //        await _sessionService.AddAttedance(SessionId, amountEnvoys);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return _httpService.HttpResult(500, ex.Message);
-        //    }
-        //    return Ok();
-        //}
+        [HttpGet("AddAttendance")]
+        public async Task<ActionResult> AddAttedance(int SessionId, int amountEnvoys)
+        {
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                await _sessionService.AddAttedance(SessionId, amountEnvoys);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return Ok();
+        }
     }
 }

@@ -612,7 +612,7 @@ namespace Votereum.Services
 
             if (session == null)
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
-            if (session.ManagerId == UserId)
+            if (session.ManagerId != UserId)
                 return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 404);
             if (StatusId != null)
             {
@@ -695,7 +695,7 @@ namespace Votereum.Services
                 {
                     var query = _context.SchedulePoints
                         .Include(s => s.SessionDate)
-                        .ThenInclude(sd=> sd.Session)
+                        .ThenInclude(sd => sd.Session)
                         .Where(s => SessionId == 0 || s.SessionDate.SessionId == SessionId)
                         .OrderBy(s => s.SessionDate.Date)
                         .ThenBy(s => s.SessionDateId)
@@ -1015,7 +1015,7 @@ namespace Votereum.Services
             }
             return response;
         }
-        public PDFResponse GetPDFResults(int UserId, int VotingId)
+        public async Task<PDFResponse> GetPDFResults(int UserId, int VotingId)
         {
             PDFResponse response = new();
 
@@ -1047,12 +1047,38 @@ namespace Votereum.Services
                 }
             }
             ///////////////////////////////////////////////////////////////////////////////////////////
-
-            var voting = _context.SessionVotings.Include(sv => sv.Session).ThenInclude(s => s.Manager).FirstOrDefault(sv => sv.Id == VotingId);
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
+            var voting = _context.SessionVotings.Include(v => v.Type).Include(sv => sv.Session).ThenInclude(s => s.Manager).FirstOrDefault(sv => sv.Id == VotingId);
+            var getResultsFun = sessionContract.GetSessionContractFunction("getResultsFromSequentialVoting");
+            var getOptionsFunc = sessionContract.GetSessionContractFunction("getOptionsFromListVoting");
+            var getListResultsFun = sessionContract.GetSessionContractFunction("getResultsFromListVoting");
+            var account = sessionContract.GetAccount();
+            var dbTransaction = _context.Database.BeginTransaction();
+            ///////////////////////////////////////////////////////////////////////////////////////////
+
             if (voting == null)
-            {
                 return _errorService.GetErrorResponse<PDFResponse>("Nie znaleziono głosowania", 404);
+
+            if (voting.TypeId == 4) //if its a list voting, we have to downlaod options
+            {
+                var getOptionsTx = await getOptionsFunc.CallDeserializingToObjectAsync<SessionListVotingOptions>(account.Address, null, null, new object[] { voting.SessionId, voting.Id });
+                var getResultsTx = await getListResultsFun.CallDeserializingToObjectAsync<SessionListVotingResults>(account.Address, null, null, new object[] { voting.SessionId, voting.Id });
+                var listOptions = new List<string>();
+                var listVotingResults = new List<listVotingResults>();
+
+                var OptionsNumberToChoose = getOptionsTx.optionNumberToChoose;
+                foreach (var option in getOptionsTx.optionNames)
+                    listOptions.Add(option);
+                foreach (var result in getResultsTx.listVotingResults)
+                    listVotingResults.Add(new listVotingResults { OptionNr = (int)result.id, Votes = (int)result.votesNumber });
+            }
+            else
+            {
+                var sessionVotingsResults = await getResultsFun.CallDeserializingToObjectAsync<SessionSeqVotingResults>(account.Address, null, null, new object[] { voting.SessionId, VotingId });
+
+                var AbstainVotesNumber = sessionVotingsResults.votesAbstain.Count();  //assign results to voting
+                var ForVotesNumber = sessionVotingsResults.votesFor.Count();
+                var AgainstVotesNumber = sessionVotingsResults.votesAgainst.Count();
             }
 
             bool IsManager = user.Id == voting.Session.Manager.Id ? true : false;
