@@ -18,14 +18,14 @@ const ClosedDashboard = (session: ISessionData) => {
     const { getPDF } = useSessions();
     return (
         <div className="session-votings-tile-closed">
-            <div className="button-closed-votings-cotainer">
+            {/* <div className="button-closed-votings-cotainer">
                 <Button
                     type="button"
                     text="Pobierz raport całościowy"
                     onClick={() => console.log('Pobierz raport calosciowy')}
                     className="btn voting-all-raports-button"
                 ></Button>
-            </div>
+            </div> */}
             <div className="votings-content">
                 <h2 className="closed-header">
                     Głosowania które odbyły się na posiedzeniu

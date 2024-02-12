@@ -11,7 +11,7 @@ import useVotings from '../../Hooks/useVotings';
 import { ISessionData } from '../../Models/responses/ISessionData';
 import Tile from '../../Components/Tile/Tile';
 import { useNavigate } from 'react-router-dom';
-import useStore from '../../Zustand/useStore';
+// import useStore from '../../Zustand/useStore';
 import useSessions from '../../Hooks/useSessions';
 import ReadMoreIcon from '@mui/icons-material/ReadMore';
 import { useQuery } from 'react-query';
@@ -26,12 +26,12 @@ const Votes = () => {
         KEYS.ManagerVotings,
         () => getSessions()
     );
-    const { setVote } = useStore();
+    //const { setVote } = useStore();
     const navigate = useNavigate();
 
     const selectVoting = async (id: number, type: number) => {
-        const vote = presidentialVotings.find((element) => element.id === id);
-        if (vote != undefined) setVote(vote);
+        //const vote = presidentialVotings.find((element) => element.id === id);
+        //if (vote != undefined) setVote(vote);
 
         type == 1
             ? navigate(PATHS.UpdateVoting + id)

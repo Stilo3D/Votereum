@@ -320,7 +320,6 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
                                             )}
 
                                             {voting &&
-                                                voting.statusId < 5 &&
                                                 user?.role == 'Manager' && (
                                                     <Button
                                                         text="Zarządzaj"

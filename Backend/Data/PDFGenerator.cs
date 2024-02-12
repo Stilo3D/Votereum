@@ -35,7 +35,7 @@ namespace Votereum.Data
                     Font header4Font = new Font(baseFontBold, 16, Font.BOLD);
                     Paragraph header1 = new Paragraph(details.VotingNumber, header1Font);
                     Paragraph header2 = new Paragraph(details.Name, header2Font);
-                    Paragraph header3= new Paragraph(details.SessionName, header3Font);
+                    Paragraph header3 = new Paragraph(details.SessionName, header3Font);
                     Paragraph header4 = new Paragraph(details.SessionDate, header4Font);
                     header1.Alignment = Element.ALIGN_CENTER;
                     header2.Alignment = Element.ALIGN_CENTER;
@@ -136,11 +136,34 @@ namespace Votereum.Data
 
                             cell2.HorizontalAlignment = Element.ALIGN_CENTER;
                             cell2.VerticalAlignment = Element.ALIGN_MIDDLE;
-                            cell2.Colspan = 1; 
+                            cell2.Colspan = 1;
 
 
                             table.AddCell(cell1);
                             table.AddCell(cell2);
+                        }
+                        var mod = details.Votes.Count % 4;
+                        if (mod != 0)
+                        {
+                            var amount = 4 - mod;
+                            for(int i=0; i<amount; i++)
+                            {
+                                PdfPCell cell1 = new PdfPCell(new Phrase("", dataFont));
+                                PdfPCell cell2 = new PdfPCell(new Phrase("", resultFont));
+
+                                cell1.HorizontalAlignment = Element.ALIGN_CENTER;
+                                cell1.VerticalAlignment = Element.ALIGN_MIDDLE;
+                                cell1.FixedHeight = 40f;
+                                cell1.Colspan = 2;
+
+                                cell2.HorizontalAlignment = Element.ALIGN_CENTER;
+                                cell2.VerticalAlignment = Element.ALIGN_MIDDLE;
+                                cell2.Colspan = 1;
+
+
+                                table.AddCell(cell1);
+                                table.AddCell(cell2);
+                            }
                         }
 
                         document.Add(table);
@@ -166,7 +189,7 @@ namespace Votereum.Data
                     ct1.Go();
 
                     ColumnText ct2 = new ColumnText(contentByte);
-                    ct2.SetSimpleColumn(new Phrase(details.Signature, font), x, y - fontSize - marginBetweenTexts, x + totalWidth+2, 0, fontSize, Element.ALIGN_RIGHT);
+                    ct2.SetSimpleColumn(new Phrase(details.Signature, font), x, y - fontSize - marginBetweenTexts, x + totalWidth + 2, 0, fontSize, Element.ALIGN_RIGHT);
                     ct2.Go();
 
                     contentByte.EndText();

@@ -105,8 +105,8 @@ namespace Votereum.Services
             else //user is admin            
                 Sessions = _context.Sessions.ToList();
 
-            if (Sessions == null || Sessions.Count() == 0)            
-                return response;            
+            if (Sessions == null || Sessions.Count() == 0)
+                return response;
 
             foreach (var session in Sessions)
             {
@@ -558,7 +558,7 @@ namespace Votereum.Services
             var addOptions = sessionContract.GetSessionContractFunction("addOptionsToListVoting");
             var account = sessionContract.GetAccount();
             var dbTransaction = _context.Database.BeginTransaction();
-            var getOptionsTx = TypeId == 4 ? await getOptionsFunc.CallDeserializingToObjectAsync<SessionListVotingOptions>(account.Address, null, null, new object[] { voting.SessionId, voting.Id }): null;
+            var getOptionsTx = TypeId == 4 ? await getOptionsFunc.CallDeserializingToObjectAsync<SessionListVotingOptions>(account.Address, null, null, new object[] { voting.SessionId, voting.Id }) : null;
 
             if (session == null || voting == null)
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia lub głosowania", 404);
@@ -1021,32 +1021,32 @@ namespace Votereum.Services
             PDFResponse response = new();
 
             //Pobierane z blockchain///////////////////////////////////////////////////////////////////
-            var list = new List<ResultDto>
-            {
-                new ResultDto { Name = "ZA", Result = 248, ResultType = "głosów" },
-                new ResultDto { Name = "PRZECIW", Result = 194, ResultType = "głosów" },
-                new ResultDto { Name = "WSTRZYMUJE SIĘ", Result = 18, ResultType = "głosów" }
-            };
+            var list = new List<ResultDto>();
+            //{
+            //    new ResultDto { Name = "ZA", Result = 248, ResultType = "głosów" },
+            //    new ResultDto { Name = "PRZECIW", Result = 194, ResultType = "głosów" },
+            //    new ResultDto { Name = "WSTRZYMUJE SIĘ", Result = 18, ResultType = "głosów" }
+            //};
 
             var votesList = new List<(string, string)>();
 
-            var users = _context.Users.Where(u => u.RoleId == 3 || u.IsEnvoy == true).ToList();
-            int i = 0;
-            for (i = 0; i < users.Count; i++)
-            {
-                if (i < 248)
-                {
-                    votesList.Add(new(users[i].Name + " " + users[i].Surname, "ZA"));
-                }
-                else if (i < 442)
-                {
-                    votesList.Add(new(users[i].Name + " " + users[i].Surname, "PRZECIW"));
-                }
-                else
-                {
-                    votesList.Add(new(users[i].Name + " " + users[i].Surname, "WSTRZYMUJĘ\nSIĘ"));
-                }
-            }
+            //var users = _context.Users.Where(u => u.RoleId == 3 || u.IsEnvoy == true).ToList();
+            //int i = 0;
+            //for (i = 0; i < users.Count; i++)
+            //{
+            //    if (i < 248)
+            //    {
+            //        votesList.Add(new(users[i].Name + " " + users[i].Surname, "ZA"));
+            //    }
+            //    else if (i < 442)
+            //    {
+            //        votesList.Add(new(users[i].Name + " " + users[i].Surname, "PRZECIW"));
+            //    }
+            //    else
+            //    {
+            //        votesList.Add(new(users[i].Name + " " + users[i].Surname, "WSTRZYMUJĘ\nSIĘ"));
+            //    }
+            //}
             ///////////////////////////////////////////////////////////////////////////////////////////
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             var voting = _context.SessionVotings.Include(v => v.Type).Include(sv => sv.Session).ThenInclude(s => s.Manager).FirstOrDefault(sv => sv.Id == VotingId);
@@ -1077,11 +1077,28 @@ namespace Votereum.Services
             {
                 var sessionVotingsResults = await getResultsFun.CallDeserializingToObjectAsync<SessionSeqVotingResults>(account.Address, null, null, new object[] { voting.SessionId, VotingId });
 
-                var AbstainVotesNumber = sessionVotingsResults.votesAbstain.Count();  //assign results to voting
+                foreach (var vote in sessionVotingsResults.votesFor)
+                {
+                    votesList.Add(new(vote.fullname, "ZA"));
+                }
+                foreach (var vote in sessionVotingsResults.votesAgainst)
+                {
+                    votesList.Add(new(vote.fullname, "PRZECIW"));
+                }
+                foreach (var vote in sessionVotingsResults.votesAbstain)
+                {
+                    votesList.Add(new(vote.fullname, "WSTRZYMUJĘ SIĘ"));
+                }
                 var ForVotesNumber = sessionVotingsResults.votesFor.Count();
                 var AgainstVotesNumber = sessionVotingsResults.votesAgainst.Count();
+                var AbstainVotesNumber = sessionVotingsResults.votesAbstain.Count();  //assign results to voting
+                list = new List<ResultDto>
+                {
+                    new ResultDto { Name = "ZA", Result = ForVotesNumber, ResultType = "głosów" },
+                    new ResultDto { Name = "PRZECIW", Result = AgainstVotesNumber, ResultType = "głosów" },
+                    new ResultDto { Name = "WSTRZYMUJE SIĘ", Result = AbstainVotesNumber, ResultType = "głosów" }
+                };
             }
-
             bool IsManager = user.Id == voting.Session.Manager.Id ? true : false;
 
             var dto = new PDFGenerateDto
