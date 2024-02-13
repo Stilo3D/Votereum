@@ -53,8 +53,8 @@ const VotingResults = () => {
 
     return (
         <div className="container-wrapper">
-            <div className="votes-container voting-result-container">
-                <div className="vote-title">
+            <div className="votes-container-results voting-result-container">
+                <div className="vote-title-results">
                     <div className="vote-header-container">
                         <div className="title-content">
                             <h2>{voting?.name}</h2>

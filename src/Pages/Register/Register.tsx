@@ -24,7 +24,23 @@ const validationSchema = Yup.object().shape({
         .required('Pole wymagane'),
     Pesel: Yup.string()
         .matches(/^[0-9]{11}$/, 'PESEL musi zawierać 11 cyfr')
-        .required('Pole wymagane'),
+        .required('Pole wymagane')
+        .test(
+            'is-adult',
+            'Aby być uprawnionym do głosowania powinieneś skończyć 18 lat',
+            (value) => {
+                const after2000: number = +value.substring(2, 4);
+
+                if (after2000 - 20 > 0)
+                    //user born after 2000
+                    return (
+                        +new Date().getFullYear().toString().slice(-2) -
+                            +value.substring(0, 2) >=
+                        18
+                    );
+                return true;
+            }
+        ),
     Password: Yup.string()
         .min(8, 'Hasło musi mieć przynajmniej 8 znaków')
         .required('Pole wymagane'),

@@ -105,7 +105,7 @@ const UserHome = () => {
                                 <Tile
                                     text={
                                         voting.isVoted
-                                            ? 'Głos Oddany'
+                                            ? 'Głos oddany'
                                             : voting.statusId == 0 ||
                                               voting.statusId == 1
                                             ? 'Głosowanie nierozpoczęte'
