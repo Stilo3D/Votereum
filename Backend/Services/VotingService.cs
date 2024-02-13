@@ -277,8 +277,6 @@ namespace Votereum.Services
             //var CLEARSMARTCONTRACTSTATE = await _presidentialContract.GetPresidentialContractFunction("clearState").SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
             var dbTransaction = _context.Database.BeginTransaction();
             object[] _input = new object[0];
-            // _context.Database.ExecuteSqlRaw("TRUNCATE TABLE [Votings]");
-            //_context.Database.ExecuteSqlRaw("TRUNCATE TABLE [VoteUsers]");
 
             var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
             var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
