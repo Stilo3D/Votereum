@@ -9,7 +9,7 @@
         public string OptionsHeader { get; set; }
         public string ResultHeader { get; set; }
         public bool IsPublic { get; set; }
-
+        public string Resolution {  get; set; }
         public string? NamedColumn1 { get; set; }
         public string? NamedColumn2 { get; set; }
         public string? Position { get; set; }

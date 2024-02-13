@@ -174,6 +174,31 @@ const useSessions = () => {
             return parseApiErrors(error);
         }
     };
+
+    const getPDF = async (id: number) => {
+        try {
+            const response = await axiosAuth.get(
+                ENDPOINTS.GetPdfResults + '?VotingId=' + id,
+                {
+                    responseType: 'arraybuffer',
+                }
+            );
+
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'Wyniki Głosowania ' + id + '.pdf');
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(link);
+        } catch (error) {
+            return parseApiErrors(error);
+        }
+    };
     return {
         getSessions,
         getSession,
@@ -189,6 +214,7 @@ const useSessions = () => {
         getSchedule,
         deleteSchedulePoint,
         deleteSessionDate,
+        getPDF,
     };
 };
 

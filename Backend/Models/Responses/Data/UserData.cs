@@ -8,6 +8,7 @@
         public string? Pesel { get; set; }
         public int? RoleId { get; set; }
         public string? RoleName { get; set; } = null;
+        public string? PolishRoleName { get; set; } = null;
         public string? Position { get; set; } = null;
         public bool? IsEnvoy { get; set; } = false;
     }

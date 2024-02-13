@@ -144,3 +144,7 @@ img.Profile {
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+.positionValue{
+    margin-left: auto !important;
+}
