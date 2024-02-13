@@ -6,6 +6,7 @@ using iTextSharp.text.pdf;
 using iTextSharp.text;
 using Votereum.Models.Dtos;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Votereum.Data
 {
@@ -80,6 +81,7 @@ namespace Votereum.Data
                         nameCell.VerticalAlignment = Element.ALIGN_MIDDLE;
                         nameCell.FixedHeight = 50f;
 
+
                         PdfPCell resultCell =
                             new PdfPCell(new Phrase(row.Result.ToString() + " " + row.ResultType, dataFont));
                         resultCell.HorizontalAlignment = Element.ALIGN_CENTER;
@@ -91,6 +93,12 @@ namespace Votereum.Data
                     }
 
                     document.Add(dataTable);
+
+                    Font header5Font = new Font(baseFontBold, 12);
+                    Paragraph header5 = new Paragraph(details.Resolution, header5Font);
+                    header5.Alignment = Element.ALIGN_CENTER;
+                    document.Add(header5);
+
                     document.Add(new Paragraph("\n\n"));
 
                     //Named Results
@@ -107,6 +115,7 @@ namespace Votereum.Data
                         {
                             PdfPCell cell1 = new PdfPCell(new Phrase(details.NamedColumn1, headtableFont));
                             PdfPCell cell2 = new PdfPCell(new Phrase(details.NamedColumn2, headtableFont));
+
                             cell1.HorizontalAlignment = Element.ALIGN_CENTER;
                             cell1.VerticalAlignment = Element.ALIGN_MIDDLE;
                             cell1.BackgroundColor = BaseColor.BLACK;
@@ -146,7 +155,7 @@ namespace Votereum.Data
                         if (mod != 0)
                         {
                             var amount = 4 - mod;
-                            for(int i=0; i<amount; i++)
+                            for (int i = 0; i < amount; i++)
                             {
                                 PdfPCell cell1 = new PdfPCell(new Phrase("", dataFont));
                                 PdfPCell cell2 = new PdfPCell(new Phrase("", resultFont));

@@ -17,6 +17,7 @@ using Votereum.Models.Responses.Votings;
 using Votereum.Services.Interfaces;
 using static Microsoft.ApplicationInsights.MetricDimensionNames.TelemetryContext;
 using static Votereum.Utils.SessionContractEnums;
+using System.Text;
 
 namespace Votereum.Services
 {
@@ -1021,32 +1022,10 @@ namespace Votereum.Services
             PDFResponse response = new();
 
             //Pobierane z blockchain///////////////////////////////////////////////////////////////////
-            var list = new List<ResultDto>();
-            //{
-            //    new ResultDto { Name = "ZA", Result = 248, ResultType = "głosów" },
-            //    new ResultDto { Name = "PRZECIW", Result = 194, ResultType = "głosów" },
-            //    new ResultDto { Name = "WSTRZYMUJE SIĘ", Result = 18, ResultType = "głosów" }
-            //};
 
             var votesList = new List<(string, string)>();
+            var list = new List<ResultDto>();
 
-            //var users = _context.Users.Where(u => u.RoleId == 3 || u.IsEnvoy == true).ToList();
-            //int i = 0;
-            //for (i = 0; i < users.Count; i++)
-            //{
-            //    if (i < 248)
-            //    {
-            //        votesList.Add(new(users[i].Name + " " + users[i].Surname, "ZA"));
-            //    }
-            //    else if (i < 442)
-            //    {
-            //        votesList.Add(new(users[i].Name + " " + users[i].Surname, "PRZECIW"));
-            //    }
-            //    else
-            //    {
-            //        votesList.Add(new(users[i].Name + " " + users[i].Surname, "WSTRZYMUJĘ\nSIĘ"));
-            //    }
-            //}
             ///////////////////////////////////////////////////////////////////////////////////////////
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             var voting = _context.SessionVotings.Include(v => v.Type).Include(sv => sv.Session).ThenInclude(s => s.Manager).FirstOrDefault(sv => sv.Id == VotingId);
@@ -1060,6 +1039,7 @@ namespace Votereum.Services
             if (voting == null)
                 return _errorService.GetErrorResponse<PDFResponse>("Nie znaleziono głosowania", 404);
 
+            StringBuilder resolution = new StringBuilder();
             if (voting.TypeId == 4) //if its a list voting, we have to downlaod options
             {
                 var getOptionsTx = await getOptionsFunc.CallDeserializingToObjectAsync<SessionListVotingOptions>(account.Address, null, null, new object[] { voting.SessionId, voting.Id });
@@ -1070,13 +1050,29 @@ namespace Votereum.Services
                 var OptionsNumberToChoose = getOptionsTx.optionNumberToChoose;
                 foreach (var option in getOptionsTx.optionNames)
                     listOptions.Add(option);
-                foreach (var result in getResultsTx.listVotingResults)
-                    listVotingResults.Add(new listVotingResults { OptionNr = (int)result.id, Votes = (int)result.votesNumber });
+                foreach (var result in getResultsTx.listVotingResults.OrderByDescending(res => res.votesNumber))
+                    listVotingResults.Add(new listVotingResults { OptionNr = (int)result.id, Votes = (int)result.votesNumber, Voters = result.voters });
+
+                int rowNr = 0;
+                resolution.Append("Wybrane opcje:");
+                foreach ((string option, listVotingResults result) in listOptions.Zip(listVotingResults, (opt, res) => (opt, res)))
+                {
+                    list.Add(new ResultDto { Name = option, Result = result.Votes, ResultType = "głosów" });
+
+                    if (rowNr < OptionsNumberToChoose)
+                        resolution.Append(" " + option + (OptionsNumberToChoose - rowNr > 1 ? "," : null));
+
+                    foreach (var voter in result.Voters)
+                    {
+                        votesList.Add(new(voter.fullname, option));
+                    }
+                    rowNr++;
+                }
             }
             else
             {
                 var sessionVotingsResults = await getResultsFun.CallDeserializingToObjectAsync<SessionSeqVotingResults>(account.Address, null, null, new object[] { voting.SessionId, VotingId });
-
+                resolution.Append("Decyzja:");
                 foreach (var vote in sessionVotingsResults.votesFor)
                 {
                     votesList.Add(new(vote.fullname, "ZA"));
@@ -1091,7 +1087,17 @@ namespace Votereum.Services
                 }
                 var ForVotesNumber = sessionVotingsResults.votesFor.Count();
                 var AgainstVotesNumber = sessionVotingsResults.votesAgainst.Count();
-                var AbstainVotesNumber = sessionVotingsResults.votesAbstain.Count();  //assign results to voting
+                var AbstainVotesNumber = sessionVotingsResults.votesAbstain.Count();
+
+                if (voting.TypeId == 2)
+                {
+                    resolution.Append(" " + (ForVotesNumber > AgainstVotesNumber ? "Przyjęty" : "Odrzucony"));
+                }
+                if (voting.TypeId == 3)
+                {
+                    resolution.Append(" " + (ForVotesNumber > (AgainstVotesNumber + AbstainVotesNumber) ? "Przyjęty" : "Odrzucony"));
+                }
+
                 list = new List<ResultDto>
                 {
                     new ResultDto { Name = "ZA", Result = ForVotesNumber, ResultType = "głosów" },
@@ -1103,7 +1109,7 @@ namespace Votereum.Services
 
             var dto = new PDFGenerateDto
             {
-                VotingNumber = "Głosowanie nr " + voting.Order,
+                VotingNumber = "Głosowanie nr " + voting.Order + "\n(" + voting.Type.Name + ")",
                 Name = voting.Name,
                 SessionName = voting.Session.Name,
                 SessionDate = "Data Zakończenia: " + voting.EndDate.ToString(),
@@ -1111,6 +1117,7 @@ namespace Votereum.Services
                 ResultHeader = "Ilość Posłow",
                 NamedColumn1 = "Osoba",
                 NamedColumn2 = "Głos",
+                Resolution = resolution.ToString(),
                 Position = IsManager ? user.Position : null,
                 Signature = IsManager ? user.Name + " " + user.Surname : null,
                 IsPublic = true,
