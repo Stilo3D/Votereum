@@ -2,7 +2,7 @@ a.value {
     display: flex;
     align-items: center;
     background-color: #111;
-    padding: 1vh;
-    padding-right: 1vw;
-    width: 1.5vw;
+    padding-right: 1.2vw;
+    padding-left: 0.5vw;
+    width: 1.8vw;
 }

@@ -177,7 +177,7 @@ const UsersList = () => {
                     </Button>
                 </div>
             </div>
-            <h1 className="header">Zarządzanie Użytkownikami</h1>
+            <h1 className="header">Zarządzanie użytkownikami</h1>
             <div className="tableTitleContainer">
                 <Button
                     variant="contained"

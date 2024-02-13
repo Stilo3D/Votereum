@@ -40,3 +40,22 @@
     height: 4px !important;
     background-color: rgba(255, 255, 255, 0.217);
 }
+
+.vote-title-results {
+    background-color: #000000;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0);
+    border-radius: 10px;
+    border: 3px solid #444;
+    width: 100%;
+    padding: 2vh;
+}
+
+.votes-container-results {
+    background-color: #000000;
+    position: relative;
+    width: 45%;
+    min-width: 500px;
+    min-height: 500px;
+    margin-top: 10vh;
+    display: flex;
+}

@@ -146,7 +146,9 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
                         )
                     }
                 />
-                <InputLabel id="combo-label">Data:</InputLabel>
+                <InputLabel className="combo-input-schedulepoint">
+                    Data:
+                </InputLabel>
                 <Select
                     labelId="combo-label"
                     type="number"
