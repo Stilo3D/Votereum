@@ -39,7 +39,7 @@ const AddEditParliamentVoting = () => {
     const { isLoading, setIsLoading, setSessionVote } = useStore();
     const [errorMessage, setErrorMessage] = useState('');
     const [idUpdate, setIdUpdate] = useState(0);
-    const [listVotingSelected, setListVotingSelected] = useState(false);
+    const [listVotingSelected, setListVotingSelected] = useState(true);
     const [options, setOptions] = useState<string[]>([]);
     const [optionsIncluded, setOptionsIncluded] = useState(false);
 
@@ -86,6 +86,7 @@ const AddEditParliamentVoting = () => {
                         setOptionsIncluded(true);
                         setOptions(voting.listOptions);
                     }
+
                     if (voting.listOptions?.length == 0 && voting.typeId == 4)
                         setListVotingSelected(true); //if list is empty then include addition form
 

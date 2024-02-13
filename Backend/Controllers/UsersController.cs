@@ -41,6 +41,126 @@ namespace Votereum.Controllers
             _httpService = httpservice;
         }
 
+        [HttpGet(EndpointsNames.GetUsers)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
+        public async Task<ActionResult<UsersResponse>> GetUsers()
+        {
+            UsersResponse response;
+            try
+            {
+                response = await _userService.GetUsers();
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.GetUser)]
+        [Authorize(Roles = RoleAccessRights.All)]
+        public async Task<ActionResult<UserResponse>> GetUser(int UserId)
+        {
+            UserResponse response;
+            try
+            {
+                response = await _userService.GetUser(UserId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.GetManagers)]
+        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
+        public async Task<ActionResult<ManagersResponse>> GetManagers()
+        {
+            ManagersResponse response;
+            try
+            {
+                response = await _userService.GetManagers();
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.GetEnvoys)]
+        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
+        public async Task<ActionResult<EnvoysResponse>> GetEnvoys(int pageNumber, int pageSize)
+        {
+            EnvoysResponse response;
+            try
+            {
+                response = await _userService.GetEnvoys(pageNumber, pageSize);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.GetRoles)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
+        public async Task<ActionResult<RolesResponse>> GetRoles()
+        {
+            RolesResponse response;
+            try
+            {
+                response = await _userService.GetRoles();
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.GetSearchedPaginatedUsers)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
+        public async Task<ActionResult<List<UsersResponse>>> GetSearchedPaginatedUsers(string search, int pageNumber, int pageSize)
+        {
+            UsersResponse response;
+            try
+            {
+                response = await _userService.GetSearchedPaginatedUsers(search, pageNumber, pageSize);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
         [HttpPost(EndpointsNames.Login)]
         public async Task<ActionResult<AuthResponse>> Login([FromForm] UserLogin user)
         {
@@ -105,127 +225,6 @@ namespace Votereum.Controllers
             try
             {
                 response = _userService.ChangePassword(req.Password, req.RePassword, req.UserId);
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
-
-        [HttpGet(EndpointsNames.GetUsers)]
-        [Authorize(Roles = RoleAccessRights.Admin)]
-        public async Task<ActionResult<UsersResponse>> GetUsers()
-        {
-            UsersResponse response;
-            try
-            {
-                response = await _userService.GetUsers();
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
-
-        [HttpGet(EndpointsNames.GetUser)]
-        [Authorize(Roles = RoleAccessRights.Admin)]
-        public async Task<ActionResult<UserResponse>> GetUser(int UserId)
-        {
-            UserResponse response;
-            try
-            {
-                response = await _userService.GetUser(UserId);
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
-
-        [HttpGet(EndpointsNames.GetManagers)]
-        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
-        public async Task<ActionResult<ManagersResponse>> GetManagers()
-        {
-            ManagersResponse response;
-            try
-            {
-                response = await _userService.GetManagers();
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
-
-        [HttpGet(EndpointsNames.GetEnvoys)]
-        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
-        public async Task<ActionResult<EnvoysResponse>> GetEnvoys(int pageNumber, int pageSize)
-        {
-            EnvoysResponse response;
-            try
-            {
-                response = await _userService.GetEnvoys(pageNumber, pageSize);
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
-
-        // GET: api/GetRoles
-        [HttpGet(EndpointsNames.GetRoles)]
-        [Authorize(Roles = RoleAccessRights.Admin)]
-        public async Task<ActionResult<RolesResponse>> GetRoles()
-        {
-            RolesResponse response;
-            try
-            {
-                response = await _userService.GetRoles();
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
-
-        [HttpGet(EndpointsNames.GetSearchedPaginatedUsers)]
-        [Authorize(Roles = RoleAccessRights.Admin)]
-        public async Task<ActionResult<List<UsersResponse>>> GetSearchedPaginatedUsers(string search, int pageNumber, int pageSize)
-        {
-            UsersResponse response;
-            try
-            {
-                response = await _userService.GetSearchedPaginatedUsers(search, pageNumber, pageSize);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);
