@@ -200,7 +200,7 @@ const NotActiveDashboard = (session: ISessionData) => {
                                         className="btn"
                                     />
                                     <Button
-                                        text="Dodaj Głosowanie"
+                                        text="Dodaj głosowanie"
                                         link={
                                             PATHS.AddParliamentVoting +
                                             session.id
