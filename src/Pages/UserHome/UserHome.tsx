@@ -205,6 +205,7 @@ const UserHome = () => {
                             size="200"
                         ></UserAvatar>
                     </div>
+                    {user?.position != null && <p>{user?.position}</p>}
                     <div className="info">
                         <p>
                             <span className="label">Imię:</span>
@@ -214,19 +215,6 @@ const UserHome = () => {
                             <span className="label">Nazwisko:</span>
                             <span className="userValue">{user?.surname}</span>
                         </p>
-                        <p>
-                            <span className="label">Typ:</span>
-                            <span className="userValue">{user?.roleName}</span>
-                        </p>
-                        {user?.position != null && (
-                            <p>
-                                <span className="label">Stanowisko:</span>
-                                <br />
-                                <span className="positionValue">
-                                    {user?.position}
-                                </span>
-                            </p>
-                        )}
                     </div>
                 </div>
             </div>
