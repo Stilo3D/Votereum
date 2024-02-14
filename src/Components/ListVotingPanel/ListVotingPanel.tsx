@@ -16,12 +16,12 @@ interface optionVotes {
 const ListVotingPanel = (voting: IActiveSessionVotingData) => {
     const { isLoading, setIsLoading } = useStore();
     const { sendVoteForSessionListVoting } = useData();
-    const optionsNumberToChoose = voting.optionsNumberToChoose;
     const initialVotesOnOptions: optionVotes[] | undefined =
         voting?.listOptions?.map((option) => ({
             option: option,
             voted: false,
         }));
+    const optionsNumberToChoose = voting.optionsNumberToChoose || 0;
     const [numberOfOptionsChosen, setNumberOfOptionsChosen] = useState(0);
     const [votesOnOptions, setVotesOnOptions] = useState<
         optionVotes[] | undefined
@@ -66,18 +66,18 @@ const ListVotingPanel = (voting: IActiveSessionVotingData) => {
                 <div className="vote-container">
                     <div>
                         <h1 className="vote-header">{voting?.name}</h1>
-                        <a className="vote-description">
+                        <span className="vote-description-list">
                             {voting?.description}
-                        </a>
-                        <div className="candidates-container">
+                        </span>
+                        <div className="container-of-options">
                             {votesOnOptions !== undefined &&
                                 voting?.listOptions?.map((option, index) => (
                                     <div key={index}>
                                         <div
                                             className={
                                                 votesOnOptions[index].voted
-                                                    ? 'candidate-container green-border'
-                                                    : 'candidate-container'
+                                                    ? 'candidate-container-list green-border'
+                                                    : 'candidate-container-list'
                                             }
                                             onClick={() => handleSelect(index)}
                                         >
@@ -88,13 +88,10 @@ const ListVotingPanel = (voting: IActiveSessionVotingData) => {
                                                 }
                                                 color="success"
                                                 id={String(1)}
-                                            />
-                                            <label
-                                                className="candidate-label"
-                                                htmlFor={String(1)}
-                                            >
+                                            ></Radio>
+                                            <span className="candidate-label-list">
                                                 {option}
-                                            </label>
+                                            </span>
                                         </div>
                                     </div>
                                 ))}
@@ -107,8 +104,9 @@ const ListVotingPanel = (voting: IActiveSessionVotingData) => {
                                 className="btn1 submitButton"
                                 fontWeight={100}
                                 disabled={
-                                    numberOfOptionsChosen !=
-                                    optionsNumberToChoose
+                                    numberOfOptionsChosen >
+                                        optionsNumberToChoose ||
+                                    numberOfOptionsChosen == 0
                                 }
                                 onClick={() => handleSubmit()}
                             />
