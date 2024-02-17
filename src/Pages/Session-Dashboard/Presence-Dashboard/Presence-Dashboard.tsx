@@ -105,7 +105,7 @@ const PresenceDashboard = (session: ISessionData) => {
                                     : 'numberEnvoys red-text'
                             }
                         >
-                            Ilość obecnych posłów {presentEnvoysNumber}/460
+                            Liczba obecnych posłów {presentEnvoysNumber}/460
                         </h2>
                         <div className="button-session-submit">
                             <Button

@@ -265,7 +265,7 @@ const AddEditParliamentVoting = () => {
                                                         }
                                                     />
                                                     <label htmlFor="VotingType">
-                                                        Ilość opcji do wyboru:
+                                                        Liczba opcji do wyboru:
                                                     </label>
                                                     <Field
                                                         type="number"
@@ -307,7 +307,7 @@ const AddEditParliamentVoting = () => {
                                                 !listVotingSelected && (
                                                     <>
                                                         <label htmlFor="VotingType">
-                                                            Ilość opcji do
+                                                            Liczba opcji do
                                                             wyboru:
                                                         </label>
                                                         <Field
