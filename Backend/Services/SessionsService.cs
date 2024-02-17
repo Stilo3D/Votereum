@@ -1057,7 +1057,7 @@ namespace Votereum.Services
                 resolution.Append("Wybrane opcje:");
                 foreach ((string option, listVotingResults result) in listOptions.Zip(listVotingResults, (opt, res) => (opt, res)))
                 {
-                    list.Add(new ResultDto { Name = option, Result = result.Votes, ResultType = "głosów" });
+                    list.Add(new ResultDto { Name = option, Result = result.Votes });
 
                     if (rowNr < OptionsNumberToChoose)
                         resolution.Append(" " + option + (OptionsNumberToChoose - rowNr > 1 ? "," : null));
@@ -1100,9 +1100,9 @@ namespace Votereum.Services
 
                 list = new List<ResultDto>
                 {
-                    new ResultDto { Name = "ZA", Result = ForVotesNumber, ResultType = "głosów" },
-                    new ResultDto { Name = "PRZECIW", Result = AgainstVotesNumber, ResultType = "głosów" },
-                    new ResultDto { Name = "WSTRZYMUJE SIĘ", Result = AbstainVotesNumber, ResultType = "głosów" }
+                    new ResultDto { Name = "ZA", Result = ForVotesNumber},
+                    new ResultDto { Name = "PRZECIW", Result = AgainstVotesNumber },
+                    new ResultDto { Name = "WSTRZYMUJE SIĘ", Result = AbstainVotesNumber}
                 };
             }
             bool IsManager = user.Id == voting.Session.Manager.Id ? true : false;
@@ -1114,7 +1114,7 @@ namespace Votereum.Services
                 SessionName = voting.Session.Name,
                 SessionDate = "Data Zakończenia: " + voting.EndDate.ToString(),
                 OptionsHeader = "Wybór",
-                ResultHeader = "Ilość Posłow",
+                ResultHeader = "Liczba głosów",
                 NamedColumn1 = "Osoba",
                 NamedColumn2 = "Głos",
                 Resolution = resolution.ToString(),

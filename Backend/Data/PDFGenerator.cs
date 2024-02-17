@@ -83,7 +83,7 @@ namespace Votereum.Data
 
 
                         PdfPCell resultCell =
-                            new PdfPCell(new Phrase(row.Result.ToString() + " " + row.ResultType, dataFont));
+                            new PdfPCell(new Phrase(row.Result.ToString(), dataFont));
                         resultCell.HorizontalAlignment = Element.ALIGN_CENTER;
                         resultCell.VerticalAlignment = Element.ALIGN_MIDDLE;
                         resultCell.FixedHeight = 50f;
