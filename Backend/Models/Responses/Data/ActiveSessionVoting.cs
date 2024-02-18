@@ -1,4 +1,6 @@
-﻿namespace Votereum.Models.Responses.Data
+﻿using Votereum.Models.Dtos;
+
+namespace Votereum.Models.Responses.Data
 {
     public class ActiveSessionVoting
     {
@@ -26,5 +28,6 @@
     {
         public int OptionNr { get; set; }
         public int Votes { get; set; }
+        public List<EnvoyData> Voters { get; set; }
     }
 }

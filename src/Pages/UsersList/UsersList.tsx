@@ -359,7 +359,7 @@ const UsersList = () => {
                 }
             >
                 {isOnlyEnvoys == true
-                    ? 'Ilość posłów ' + envoysNumber + ' / 460'
+                    ? 'Liczba posłów ' + envoysNumber + ' / 460'
                     : null}
             </span>
         </div>

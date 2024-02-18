@@ -12,6 +12,7 @@ export interface IStore {
         role: string;
         roleName: string;
         isEnvoy: boolean;
+        position?: string;
     };
     setIsLogged: (value: boolean) => void;
     setIsLoading: (value: boolean) => void;
@@ -22,6 +23,7 @@ export interface IStore {
         role: string;
         roleName: string;
         isEnvoy: boolean;
+        position?: string;
     }) => void;
     logout: () => void;
     vote: null | IVotingData | ISessionVotingsData;

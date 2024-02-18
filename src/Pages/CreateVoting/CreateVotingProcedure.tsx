@@ -320,10 +320,13 @@ const CreateVotingProcedure: React.FC<CreateVotingProps> = ({
                                             )}
 
                                             {voting &&
-                                                voting.statusId < 5 &&
                                                 user?.role == 'Manager' && (
                                                     <Button
-                                                        text="Zarządzaj"
+                                                        text={
+                                                            voting.statusId != 5
+                                                                ? 'Zarządzaj'
+                                                                : 'Wyniki'
+                                                        }
                                                         onClick={() =>
                                                             openDashboard()
                                                         }

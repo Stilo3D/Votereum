@@ -4,5 +4,8 @@ export interface IUsersData {
     surname: string;
     pesel: string;
     roleId: number;
+    roleName: string;
+    polishRoleName: string;
+    isEnvoy: boolean;
     position: string;
 }

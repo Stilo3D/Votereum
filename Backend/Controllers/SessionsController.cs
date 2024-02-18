@@ -15,6 +15,7 @@ using Votereum.Services;
 using Votereum.Services.Interfaces;
 using Votereum.Utils;
 using static Microsoft.ApplicationInsights.MetricDimensionNames.TelemetryContext;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Votereum.Controllers
 {
@@ -202,6 +203,46 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
+        [HttpGet(EndpointsNames.GetSchedulePoints)]
+        [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
+        public ActionResult<ScheduleResponse> GetSchedulePoints(int SessionId)
+        {
+            ScheduleResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.GetSchedulePoints(userId, SessionId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.GetPDFResults)]
+        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
+        public async Task<ActionResult<PDFResponse>> GetPDFResults(int VotingId)
+        {
+            PDFResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = await _sessionService.GetPDFResults(userId, VotingId);
+                if (response.ErrorCode != 0)
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                return File(response.pdfBytes, "application/pdf", "Wyniki.pdf");
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+        }
+
         [HttpPost(EndpointsNames.ConfirmPresence)]
         [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
         public async Task<ActionResult<BasicResponse>> ConfirmAttedance(ConfirmAttendanceReq req)
@@ -307,26 +348,6 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpGet(EndpointsNames.GetSchedulePoints)]
-        [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
-        public ActionResult<ScheduleResponse> GetSchedulePoints(int SessionId)
-        {
-            ScheduleResponse response;
-            try
-            {
-                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = _sessionService.GetSchedulePoints(userId, SessionId);
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
 
         [HttpPost(EndpointsNames.AddEditSchedulePoint)]
         [Authorize(Roles = RoleAccessRights.Manager)]
@@ -356,47 +377,6 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpDelete(EndpointsNames.DeleteSchedulePoint)]
-        [Authorize(Roles = RoleAccessRights.Manager)]
-        public ActionResult<BasicResponse> DeleteSchedulePoint(int PointId)
-        {
-            BasicResponse response;
-            try
-            {
-                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = _sessionService.DeleteSchedulePoint(PointId, userId);
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
-
-        [HttpDelete(EndpointsNames.DeleteSessionDate)]
-        [Authorize(Roles = RoleAccessRights.Manager)]
-        public ActionResult<BasicResponse> DeleteSessionDate(int SessionDateId)
-        {
-            BasicResponse response;
-            try
-            {
-                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = _sessionService.DeleteSessionDate(SessionDateId, userId);
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
 
         [HttpPost(EndpointsNames.VoteOnSessionVoting)]
         [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
@@ -460,41 +440,6 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        [HttpGet(EndpointsNames.GetPDFResults)]
-        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
-        public ActionResult<PDFResponse> GetPDFResults(int VotingId)
-        {
-            PDFResponse response;
-            try
-            {
-                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = _sessionService.GetPDFResults(userId, VotingId);
-                if (response.ErrorCode != 0)
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                return File(response.pdfBytes, "application/pdf", "Wyniki.pdf");
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-        }
-
-        //Endpoint test
-        [HttpGet("AddAttendance")]
-        public async Task<ActionResult> AddAttedance(int SessionId, int amountEnvoys)
-        {
-            try
-            {
-                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                await _sessionService.AddAttedance(SessionId, amountEnvoys);
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return Ok();
-        }
-
         [HttpPost(EndpointsNames.UpdateSessionAsManager)]
         [Authorize(Roles = RoleAccessRights.Manager)]
         public ActionResult<BasicResponse> UpdateSession([FromBody] VotingProcedureInsertReq req)
@@ -514,6 +459,64 @@ namespace Votereum.Controllers
                 return _httpService.HttpResult(500, ex.Message);
             }
             return _httpService.HttpOK(response);
+        }
+
+        [HttpDelete(EndpointsNames.DeleteSchedulePoint)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<BasicResponse> DeleteSchedulePoint(int PointId)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.DeleteSchedulePoint(PointId, userId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpDelete(EndpointsNames.DeleteSessionDate)]
+        [Authorize(Roles = RoleAccessRights.Manager)]
+        public ActionResult<BasicResponse> DeleteSessionDate(int SessionDateId)
+        {
+            BasicResponse response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                response = _sessionService.DeleteSessionDate(SessionDateId, userId);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        //Endpoint test
+        [HttpGet("AddAttendance")]
+        public async Task<ActionResult> AddAttedance(int SessionId, int amountEnvoys)
+        {
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+                await _sessionService.AddAttedance(SessionId, amountEnvoys);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return Ok();
         }
     }
 }

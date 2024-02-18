@@ -51,7 +51,7 @@ const Home = () => {
                         <p className="title-p">
                             W trakcie głosowania fizycznego, oddawanie głosów
                             przez osoby odbywa się zazwyczaj jedno po drugim
-                            (powód - ograniczona ilość osób w komisjach). Aby
+                            (powód - ograniczona liczba osób w komisjach). Aby
                             przyspieszyć proces i umożliwić głosowanie dla
                             tysięcy ludzi jednocześnie, wykorzystujemy
                             najszybsze sieci łańcuchów bloków. Do

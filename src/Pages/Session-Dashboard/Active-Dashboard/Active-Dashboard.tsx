@@ -139,7 +139,7 @@ const ActiveDashboard = (session: ISessionData) => {
                         </div>
                         <div className="center-tile">
                             <h2 className="envoys-number-header">
-                                Ilość obecnych posłów {envoysNumber}/460
+                                Liczba obecnych posłów {envoysNumber}/460
                             </h2>
                             {isLoading ? (
                                 <Loader message="Proszę czekać, trwa zmiana statusu głosowania" />

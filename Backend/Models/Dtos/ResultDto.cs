@@ -4,6 +4,6 @@
     {
         public string Name { get; set; }
         public decimal Result { get; set; }
-        public string ResultType { get; set; } = string.Empty;
+        //public string ResultType { get; set; } = string.Empty;
     }
 }
