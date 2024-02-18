@@ -6,7 +6,7 @@ namespace Votereum.Models
     [Table("SessionVotings")]
     public class SessionVoting : VotingAbstract
     {
-        [Column(Order = 1)]
+        [Column(Order = 0)]
         public new int Id { get; set; }
         public int Order {  get; set; }
         public int SessionId { get; set; }
