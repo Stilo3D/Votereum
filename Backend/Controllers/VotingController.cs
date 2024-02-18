@@ -130,6 +130,86 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
+        [HttpGet(EndpointsNames.GetVotingsByType)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
+        public async Task<ActionResult<VotingsResponse>> GetVotingsByType(int VotingType)
+        {
+            VotingsResponse response;
+            try
+            {
+                response = await _votingService.GetVotingsByType(VotingType);
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.RunChecking)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
+        public async Task<ActionResult<BasicResponse>> RunChecking()
+        {
+            BasicResponse response = new();
+            try
+            {
+                response.Message = _statusCheckService.StartMonitoring();
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.StopChecking)]
+        [Authorize(Roles = RoleAccessRights.Admin)]
+        public async Task<ActionResult<BasicResponse>> StopChecking()
+        {
+            BasicResponse response = new();
+            try
+            {
+                response.Message = _statusCheckService.StopMonitoring();
+                if (response.ErrorCode != 0)
+                {
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
+        [HttpGet(EndpointsNames.GetVotingResults)]
+        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
+        public async Task<ActionResult<VotingResults>> GetVotingResults(int VotingId)
+        {
+            VotingResults response;
+            try
+            {
+                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
+
+                response = await _votingService.GetVotingResults(userId, VotingId);
+                if (response.ErrorCode != 0)
+                    return _httpService.HttpResult(response.ErrorCode, response.Message);
+            }
+            catch (Exception ex)
+            {
+                return _httpService.HttpResult(500, ex.Message);
+            }
+            return _httpService.HttpOK(response);
+        }
+
         [HttpPost(EndpointsNames.Vote)]
         [Authorize(Roles = RoleAccessRights.All)]
         public async Task<ActionResult<BasicResponse>> Vote([FromBody] VoteReq req)
@@ -283,85 +363,6 @@ namespace Votereum.Controllers
                 return _httpService.HttpResult(500, ex.Message);
             }
 
-            return _httpService.HttpOK(response);
-        }
-
-        [HttpGet(EndpointsNames.GetVotingsByType)]
-        [Authorize(Roles = RoleAccessRights.Admin)]
-        public async Task<ActionResult<VotingsResponse>> GetVotingsByType(int VotingType)
-        {
-            VotingsResponse response;
-            try
-            {
-                response = await _votingService.GetVotingsByType(VotingType);
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
-
-        [HttpGet(EndpointsNames.RunChecking)]
-        [Authorize(Roles = RoleAccessRights.Admin)]
-        public async Task<ActionResult<BasicResponse>> RunChecking()
-        {
-            BasicResponse response = new();
-            try
-            {
-                response.Message = _statusCheckService.StartMonitoring();
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
-
-        [HttpGet(EndpointsNames.StopChecking)]
-        [Authorize(Roles = RoleAccessRights.Admin)]
-        public async Task<ActionResult<BasicResponse>> StopChecking()
-        {
-            BasicResponse response = new();
-            try
-            {
-                response.Message = _statusCheckService.StopMonitoring();
-                if (response.ErrorCode != 0)
-                {
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
-            return _httpService.HttpOK(response);
-        }
-        [HttpGet(EndpointsNames.GetVotingResults)]
-        [Authorize(Roles = RoleAccessRights.AdminAndManager)]
-        public async Task<ActionResult<VotingResults>> GetVotingResults(int VotingId)
-        {
-            VotingResults response;
-            try
-            {
-                var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-
-                response = await _votingService.GetVotingResults(userId, VotingId);
-                if (response.ErrorCode != 0)
-                    return _httpService.HttpResult(response.ErrorCode, response.Message);
-            }
-            catch (Exception ex)
-            {
-                return _httpService.HttpResult(500, ex.Message);
-            }
             return _httpService.HttpOK(response);
         }
     }

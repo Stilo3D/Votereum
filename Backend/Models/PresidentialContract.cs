@@ -13,7 +13,7 @@ namespace Votereum.Models
             _configuration = iConfig;
         }
         public Contract GetContract()
-        {
+        {            
             var abi = @"[
 	{
 		""inputs"": [
@@ -87,9 +87,9 @@ namespace Votereum.Models
 				""type"": ""uint256""
 			},
 			{
-				""internalType"": ""uint256"",
+				""internalType"": ""string"",
 				""name"": ""voterId"",
-				""type"": ""uint256""
+				""type"": ""string""
 			}
 		],
 		""name"": ""vote"",

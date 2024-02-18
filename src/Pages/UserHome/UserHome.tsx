@@ -93,6 +93,7 @@ const UserHome = () => {
                                     withResults={
                                         voting.statusId < 3 ? false : true
                                     }
+                                    fullValue={1234554}
                                 />
                             ))}
                         </div>
@@ -104,7 +105,7 @@ const UserHome = () => {
                                 <Tile
                                     text={
                                         voting.isVoted
-                                            ? 'Głos Oddany'
+                                            ? 'Głos oddany'
                                             : voting.statusId == 0 ||
                                               voting.statusId == 1
                                             ? 'Głosowanie nierozpoczęte'
@@ -197,11 +198,14 @@ const UserHome = () => {
             </div>
             <div className="config-container">
                 <div className="center-content">
-                    <h2>Twoje Dane</h2>
-                    <UserAvatar
-                        name={user?.name + ' ' + user?.surname}
-                        size="150"
-                    ></UserAvatar>
+                    <h2>Twoje dane</h2>
+                    <div className="avatar-container">
+                        <UserAvatar
+                            name={user?.name + ' ' + user?.surname}
+                            size="200"
+                        ></UserAvatar>
+                    </div>
+                    {user?.position != null && <p>{user?.position}</p>}
                     <div className="info">
                         <p>
                             <span className="label">Imię:</span>
@@ -210,10 +214,6 @@ const UserHome = () => {
                         <p>
                             <span className="label">Nazwisko:</span>
                             <span className="userValue">{user?.surname}</span>
-                        </p>
-                        <p>
-                            <span className="label">Typ:</span>
-                            <span className="userValue">{user?.roleName}</span>
                         </p>
                     </div>
                 </div>

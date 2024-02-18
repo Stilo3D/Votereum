@@ -83,6 +83,7 @@ namespace Votereum.Services
                 Pesel = user.HidePesel(),
                 RoleId = user.RoleId,
                 RoleName = user.Role.RoleName,
+                PolishRoleName = user.Role.PolishName,
                 Position = user.Position,
                 IsEnvoy = user.IsEnvoy,
             };
@@ -250,11 +251,6 @@ namespace Votereum.Services
             {
                 new Claim(JwtRegisteredClaimNames.Sub,userDB.Id.ToString()),
                 new Claim(ClaimTypes.Role,userDB.Role.RoleName),
-                new Claim("name",userDB.Name),
-                new Claim("surName",userDB.Surname),
-                new Claim("roleName",userDB.Role.RoleName),
-                new Claim("rolePolishName",userDB.Role.PolishName),
-                new Claim("isEnvoy",userDB.IsEnvoy.ToString(), ClaimValueTypes.Boolean)
             };
 
             var token = new JwtSecurityToken(
@@ -262,7 +258,7 @@ namespace Votereum.Services
                 audience: _configuration["JWT:Audience"],
                 claims: claims,
                 expires: DateTime.UtcNow.AddDays(1),
-                signingCredentials: new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256) // Uwierzytelnianie z użyciem HMACSHA256
+                signingCredentials: new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256)
             );
             var tokenString = tokenHandler.WriteToken(token);
             result.accessToken = tokenString;
@@ -272,9 +268,9 @@ namespace Votereum.Services
         public async Task<UserResponse> Register(RegisterReq req)
         {
             UserResponse result = new UserResponse();
-            if(!req.Password.Equals(req.RePassword))
+            if (!req.Password.Equals(req.RePassword))
             {
-                return _errorService.GetErrorResponse<UserResponse>("Podane hasła nie są takie same",400);
+                return _errorService.GetErrorResponse<UserResponse>("Podane hasła nie są takie same", 400);
             }
 
             var user = new User
@@ -330,7 +326,7 @@ namespace Votereum.Services
         {
             BasicResponse response = new BasicResponse();
             var user = _context.Users.FirstOrDefault(u => u.IDCardNumber.Equals(IdCardNumber) && u.Pesel.Equals(Pesel));
-            if(user == null)
+            if (user == null)
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znalezion takiego użytkownika", 404);
             }
@@ -346,7 +342,7 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono takiego użytkownika", 404);
             }
-            if(!Password.Equals(RePassword))
+            if (!Password.Equals(RePassword))
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Hasła nie są takie same", 404);
             }
@@ -368,6 +364,19 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono roli", 404);
             }
+
+            user.IsEnvoy = roleId == 3 ? true : false;
+            user.Position = null;
+
+            if (user.RoleId == 3 && roleId == 2)
+            {
+                user.Position = "Marszałek Sejmu RP";
+                user.IsEnvoy = true;
+            }
+
+            if (user.RoleId == 4 && roleId == 2)
+                user.Position = "Przewodniczący Państwowej Komisji Wyborczej";
+
             user.RoleId = roleId;
             _context.SaveChanges();
             result.Message = "Pomyślnie zmieniono rolę";

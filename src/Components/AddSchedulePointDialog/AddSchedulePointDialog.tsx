@@ -103,8 +103,8 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
         >
             <DialogTitle className="add-point-title">
                 {id == 0
-                    ? 'Dodaj Punkt Harmonogramu'
-                    : 'Edytuj Punkt Harmonogramu'}
+                    ? 'Dodaj punkt harmonogramu'
+                    : 'Edytuj punkt harmonogramu'}
             </DialogTitle>
             <DialogContent className="custom-dialog_content">
                 <InputLabel>Treść punktu harmonogramu</InputLabel>
@@ -146,7 +146,9 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
                         )
                     }
                 />
-                <InputLabel id="combo-label">Data:</InputLabel>
+                <InputLabel className="combo-input-schedulepoint">
+                    Data:
+                </InputLabel>
                 <Select
                     labelId="combo-label"
                     type="number"

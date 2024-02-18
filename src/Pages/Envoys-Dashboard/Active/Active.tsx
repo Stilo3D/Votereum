@@ -127,9 +127,9 @@ const Active = (session: ISessionData) => {
                                     >
                                         {sessionVotings !== undefined && (
                                             <FixedSizeList
-                                                height={400}
+                                                height={600}
                                                 width={'100%'}
-                                                itemSize={70}
+                                                itemSize={90}
                                                 itemCount={
                                                     sessionVotings?.length
                                                 }

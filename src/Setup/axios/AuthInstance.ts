@@ -10,7 +10,6 @@ const axiosAuth = axios.create({
 
 axiosAuth.interceptors.request.use(
     (config) => {
-        //config.headers['Content-Type'] = 'application/json';
         const token = localStorage.getItem(LOCALSTORAGE.accessToken);
         if (token) config.headers.Authorization = `Bearer ${token}`;
         return config;
@@ -30,10 +29,6 @@ const UnauthorizedLogoutInterceptor = ({ children }: any) => {
 
         const errInterceptor = (error: any) => {
             if (error.response.status == 401) Logout(true);
-            // else {
-            //     console.error('Błąd HTTP:', error.response.status);
-            //     console.error('Odpowiedź:', error.response.data);
-            // }
 
             return Promise.reject(error);
         };

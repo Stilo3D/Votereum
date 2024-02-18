@@ -1,0 +1,7 @@
+{
+    "incorrectPesel": "PESEL musi zawierać 11 cyfr",
+    "requiredField": "Pole wymagane",
+    "idCard": "Podany numer dowodu jest nieprawidłowy",
+    "incorrectEmailOrPassword": "Błędny pesel lub hasło",
+    "usedPesel": "Użytkownik o podanym PESELU istnieje"
+}

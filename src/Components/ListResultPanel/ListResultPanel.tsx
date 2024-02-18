@@ -7,10 +7,13 @@ const ListResultPanel = (voting: IActiveSessionVotingData) => {
     const [votesNumber, setVotesNumber] = useState<number>(0);
 
     useEffect(() => {
+        setVotesNumber(0);
         if (voting.listVotingResults != undefined) {
             const results = voting?.listVotingResults?.map((val) => val.votes);
             setOptionVotes(results);
-            for (const num of results) setVotesNumber(votesNumber + num);
+            let votesNumberVar = 0;
+            for (const num of results) votesNumberVar += num;
+            setVotesNumber(votesNumberVar);
         }
     }, []);
 
@@ -22,7 +25,11 @@ const ListResultPanel = (voting: IActiveSessionVotingData) => {
                 <div className="candidates-container">
                     <div className="option-result">
                         {voting?.listOptions?.map((option, index) => (
-                            <div key={index}>
+                            <div
+                                key={index}
+                                // eslint-disable-next-line no-console
+                                onClick={() => console.log(votesNumber)}
+                            >
                                 <Progress
                                     nameValue={option}
                                     value={

@@ -24,7 +24,7 @@ namespace Votereum.Data
         public DbSet<VoteUser> UserVotes { get; set; }
         public DbSet<SessionVotingUsersVote> SessionVotingUsersVotes { get; set; }
         public DbSet<SessionsParliament> Sessions { get; set; }
-        public DbSet<SessionStatuses> SessionStatuses { get; set; } //change to VotingStatuses
+        public DbSet<SessionStatuses> SessionStatuses { get; set; }
         public DbSet<EnvoysAttendance> EnvoysAttendance { get; set; }
         public DbSet<SessionDates> SessionDates { get; set; }
         public DbSet<SchedulePoint> SchedulePoints { get; set; }

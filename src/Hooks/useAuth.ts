@@ -8,7 +8,22 @@ import jwtDecode from 'jwt-decode';
 import useUserStore from '../Zustand/useStore';
 import { parseApiErrors } from '../utils/parseAPIErrors';
 import { ChangeState, ValidState } from '../Pages/Reset-Password/formik-states';
+import useData from './useData';
+import { IUsersData } from '../Models/responses/IUsersData';
 
+// eslint-disable-next-line react-hooks/rules-of-hooks
+const { getUserData } = useData();
+
+const getUser = async (id: number) => {
+    const response = await getUserData(id);
+
+    if (response.succeed) {
+        const data = JSON.stringify(response.data);
+        const usersData = JSON.parse(data);
+        const user: IUsersData = usersData.user;
+        return user;
+    }
+};
 const useAuth = () => {
     const navigate = useNavigate();
     const formData = new FormData();
@@ -21,6 +36,8 @@ const useAuth = () => {
 
             const response = await axiosAuth.post(ENDPOINTS.Login, formData);
             const accessToken = response.data.accessToken;
+            // eslint-disable-next-line no-debugger
+            debugger;
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const decodedToken: any = jwtDecode(accessToken);
             const expiresInUnixTimestamp = decodedToken.exp;
@@ -31,15 +48,23 @@ const useAuth = () => {
                 LOCALSTORAGE.expirationToken,
                 expires.toString()
             );
-            //console.log(decodedToken);
+            const user = await getUser(decodedToken.sub);
+            if (user === undefined)
+                return {
+                    succeed: false,
+                    message: 'Nie udało się pobrać danych użytkownika',
+                };
             login({
                 id: decodedToken.sub,
-                name: decodedToken.name,
-                surname: decodedToken.surName,
-                role: decodedToken.roleName,
-                roleName: decodedToken.rolePolishName,
-                isEnvoy: decodedToken.isEnvoy,
+                name: user.name,
+                surname: user.surname,
+                role: user.roleName,
+                roleName: user.polishRoleName,
+                isEnvoy: user.isEnvoy,
+                position: user.position,
             });
+            // eslint-disable-next-line no-debugger
+            debugger;
             navigate(PATHS.UserHome);
 
             return { succeed: true };

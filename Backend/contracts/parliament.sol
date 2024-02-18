@@ -50,8 +50,7 @@ contract SessionData {
     }
 
     address private owner;
-    uint256 indexOfCurrentVoting = 0;
-    Session[] sessions;
+     Session[] sessions;
 
     constructor() {
         owner = msg.sender;
@@ -625,4 +624,4 @@ contract SessionData {
     // }
 }
 
-//Address of newest contract - 0x0678d21075283b691367B1232e9dF43eA77F9AB2
+//Address of newest contract - 0x997F0bCDA035F0e4A4bbA05928383E1BD2F84B34

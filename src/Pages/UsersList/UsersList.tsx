@@ -177,7 +177,7 @@ const UsersList = () => {
                     </Button>
                 </div>
             </div>
-            <h1 className="header">Zarządzanie Użytkownikami</h1>
+            <h1 className="header">Zarządzanie użytkownikami</h1>
             <div className="tableTitleContainer">
                 <Button
                     variant="contained"
@@ -359,7 +359,7 @@ const UsersList = () => {
                 }
             >
                 {isOnlyEnvoys == true
-                    ? 'Ilość posłów ' + envoysNumber + ' / 460'
+                    ? 'Liczba posłów ' + envoysNumber + ' / 460'
                     : null}
             </span>
         </div>

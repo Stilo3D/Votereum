@@ -80,6 +80,7 @@ builder.Services.AddAuthentication(options =>
             IssuerSigningKey = new SymmetricSecurityKey(secretKey),
         };
     });
+
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo { Title = "Votereum", Version = "v0.1" });
@@ -193,47 +194,47 @@ using (var scope = app.Services.CreateScope())
             }
             dbContext.Users.AddRange(users);
             dbContext.SaveChanges();
-            DateTime data = DateTime.Now.Date;
+            //DateTime data = DateTime.Now.Date;
             //List<Voting> votes = new List<Voting>
             //{
             //    new Voting{Id=2 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2020 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeId=1, ManagerId=4,StatusId = 3, StartDate=new DateTime(2020,10,10,7,0,0), EndDate=new DateTime(2020,10,10,21,00,00)},
             //    new Voting{Id=3 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2015 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeId=1, ManagerId=2, StartDate=new DateTime(2015,10,10,7,0,0), EndDate=new DateTime(2015,10,10,21,00,00)},
             //    new Voting{Id=4 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2010 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeId=1, ManagerId=2, StartDate=new DateTime(2010,10,20,7,0,0), EndDate=new DateTime(2010,10,20,21,00,00)},
             //};
-            List<SessionVoting> ParVotings = new List<SessionVoting>
-            {
-                new SessionVoting{Name="Wybór Marszałka Sejmu RP", Description="Głosowanie za wyborem Marszałka Sejmu RP", TypeId=2, SessionId=1, Order=1},
-                new SessionVoting{Name="Wybór Marcina Kowalskiego na Wicemarszałka Sejmu RP", Description="Głosowanie za wyborem Marcina Kowalskiego na Wicemarszałka Sejmu RP", TypeId=3, SessionId=1, Order=3},
-                new SessionVoting{Name="Wybór Kamili Nowak na Wicemarszałka Sejmu RP", Description="Głosowanie za wyborem Kamili Nowak na Wicemarszałka Sejmu RP", TypeId=3, SessionId=1, Order=2}
-            };
-            List<SessionsParliament> sessions = new List<SessionsParliament>
-            {
-                new SessionsParliament{ Name="1. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", StatusId=0, ManagerId=3},
-                new SessionsParliament{ Name="2. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", StatusId=0, ManagerId=3},
-                new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", StatusId=0, ManagerId=3},
-                new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", StatusId=0, ManagerId=3},
-            };
-            dbContext.Sessions.AddRange(sessions);
-            dbContext.SaveChanges();
-            List<SessionDates> dates = new List<SessionDates>
-            {
-                new SessionDates{ Date=DateTime.Now.Date, SessionId=1, IsActive=true},
-                new SessionDates{ Date=DateTime.Now.Date.AddDays(1), SessionId=1, IsActive=false},
-            };
-            dbContext.SessionDates.AddRange(dates);
-            dbContext.SaveChanges();
-            List<SchedulePoint> schedulePoints = new List<SchedulePoint>
-            {
-                new SchedulePoint {Content = "12:00 - 12:15 Głosowania", Order=1, SessionDateId=1},
-                new SchedulePoint {Content = "12:15 - 14:00 Wypowiedzi", Order=2, SessionDateId=1},
-                new SchedulePoint {Content = "14:00 - 16:00 Przerwa", Order=3, SessionDateId=1},
-                new SchedulePoint {Content = "16:00 - 16:10 Głosowania", Order=4, SessionDateId=1},
-            };
+            //List<SessionVoting> ParVotings = new List<SessionVoting>
+            //{
+            //    new SessionVoting{Name="Wybór Marszałka Sejmu RP", Description="Głosowanie za wyborem Marszałka Sejmu RP", TypeId=2, SessionId=1, Order=1},
+            //    new SessionVoting{Name="Wybór Marcina Kowalskiego na Wicemarszałka Sejmu RP", Description="Głosowanie za wyborem Marcina Kowalskiego na Wicemarszałka Sejmu RP", TypeId=3, SessionId=1, Order=3},
+            //    new SessionVoting{Name="Wybór Kamili Nowak na Wicemarszałka Sejmu RP", Description="Głosowanie za wyborem Kamili Nowak na Wicemarszałka Sejmu RP", TypeId=3, SessionId=1, Order=2}
+            //};
+            //List<SessionsParliament> sessions = new List<SessionsParliament>
+            //{
+            //    new SessionsParliament{ Name="1. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", StatusId=0, ManagerId=3},
+            //    new SessionsParliament{ Name="2. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", StatusId=0, ManagerId=3},
+            //    new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", StatusId=0, ManagerId=3},
+            //    new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", StatusId=0, ManagerId=3},
+            //};
+            //dbContext.Sessions.AddRange(sessions);
+            //dbContext.SaveChanges();
+            //List<SessionDates> dates = new List<SessionDates>
+            //{
+            //    new SessionDates{ Date=DateTime.Now.Date, SessionId=1, IsActive=true},
+            //    new SessionDates{ Date=DateTime.Now.Date.AddDays(1), SessionId=1, IsActive=false},
+            //};
+            //dbContext.SessionDates.AddRange(dates);
+            //dbContext.SaveChanges();
+            //List<SchedulePoint> schedulePoints = new List<SchedulePoint>
+            //{
+            //    new SchedulePoint {Content = "12:00 - 12:15 Głosowania", Order=1, SessionDateId=1},
+            //    new SchedulePoint {Content = "12:15 - 14:00 Wypowiedzi", Order=2, SessionDateId=1},
+            //    new SchedulePoint {Content = "14:00 - 16:00 Przerwa", Order=3, SessionDateId=1},
+            //    new SchedulePoint {Content = "16:00 - 16:10 Głosowania", Order=4, SessionDateId=1},
+            //};
             int count = dbContext.Users.Where(e => e.IsEnvoy == true & (e.RoleId == 2 || e.RoleId == 3)).Count();
             dbContext.Users.AddRange(Generator.GenerateEnvoys(460 - count));
-            //dbContext.Votings.AddRange(votes);
+           /* dbContext.Votings.AddRange(votes);
             dbContext.SessionVotings.AddRange(ParVotings);
-            dbContext.SchedulePoints.AddRange(schedulePoints);
+            dbContext.SchedulePoints.AddRange(schedulePoints);*/
             dbContext.SaveChanges();
         }
     }

@@ -9,6 +9,7 @@ import * as Yup from 'yup';
 import { PATHS } from '../../utils/consts';
 import * as React from 'react';
 import { useSnackbar } from '../../Hooks/useSnackbar';
+import { Link } from 'react-router-dom';
 
 const validationSchema = Yup.object().shape({
     Pesel: Yup.string()
@@ -87,12 +88,12 @@ const Login = () => {
                                     fontWeight={100}
                                 />
                             </div>
-                            <a
+                            <Link
                                 className="password-recovery"
-                                href={PATHS.ResetPassword}
+                                to={PATHS.ResetPassword}
                             >
-                                Zapomniałeś hasło?
-                            </a>
+                                Zapomniałeś hasła?
+                            </Link>
                         </div>
                     </div>
                 </Form>

@@ -7,6 +7,7 @@ type ProgressProps = {
     withResults?: boolean;
     asPercents?: boolean;
     realValue?: number;
+    fullValue?: number;
 };
 const ProgressBar: React.FC<ProgressProps> = ({
     nameValue,
@@ -15,6 +16,7 @@ const ProgressBar: React.FC<ProgressProps> = ({
     withResults = true,
     asPercents = true,
     realValue = undefined,
+    fullValue = 0,
 }) => {
     const containerStyles = {
         height: 50,
@@ -52,11 +54,14 @@ const ProgressBar: React.FC<ProgressProps> = ({
             </div>
             {withResults ? (
                 realValue ? (
-                    <a className="value">{realValue}</a>
+                    <a title="to jest" className="value">
+                        {realValue}
+                    </a>
                 ) : (
-                    <a className="value">{`${value}${
-                        asPercents ? '%' : ''
-                    }`}</a>
+                    <a
+                        className="value"
+                        title={fullValue.toString() + ' głosów'}
+                    >{`${value}${asPercents ? '%' : ''}`}</a>
                 )
             ) : null}
         </div>

@@ -51,6 +51,7 @@ body {
     gap: 4em;
     margin-left: 2em;
     margin-right: 2em;
+    width: 100%;
     h3 {
         color: #0bb8ad;
     }
@@ -59,8 +60,8 @@ body {
 .title1,
 .title2,
 .title3 {
-    width: calc(33.33% - 1rem); /* Równy podział na 3 części z marginesem */
-    height: calc(33vw - 8vw - 1rem);
+    width: 25vw; /* Równy podział na 3 części z marginesem */
+    height: 22vw;
     background-color: #000000;
     color: #fff;
     padding: 1vh;
@@ -107,6 +108,7 @@ body {
     border: 3px solid #444;
     font-size: 1rem;
     margin-top: 7vh;
+    text-align: justify;
 }
 
 .functional1 {
@@ -180,6 +182,7 @@ h4 {
 
 .title-p {
     padding: 2vh;
+    text-align: justify;
 }
 
 .Home {

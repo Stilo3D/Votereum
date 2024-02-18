@@ -17,6 +17,7 @@ using Votereum.Models.Responses.Votings;
 using Votereum.Services.Interfaces;
 using static Microsoft.ApplicationInsights.MetricDimensionNames.TelemetryContext;
 using static Votereum.Utils.SessionContractEnums;
+using System.Text;
 
 namespace Votereum.Services
 {
@@ -26,6 +27,7 @@ namespace Votereum.Services
         private readonly IConfiguration _configuration;
         private readonly IErrorService _errorService;
         private readonly SessionContract sessionContract;
+        private readonly HexBigInteger maxGas = new HexBigInteger(6000000);
 
         public SessionService(VotereumContext context, IConfiguration configuration, IErrorService errorService)
         {
@@ -105,7 +107,7 @@ namespace Votereum.Services
                 Sessions = _context.Sessions.ToList();
 
             if (Sessions == null || Sessions.Count() == 0)
-                return _errorService.GetErrorResponse<SessionsResponse>("Nie znaleziono posiedzeń", 404);
+                return response;
 
             foreach (var session in Sessions)
             {
@@ -116,7 +118,7 @@ namespace Votereum.Services
                     Name = session.Name,
                     StatusId = session.StatusId,
                     Description = session.Description,
-                    StatusName = (_context.SessionStatuses.FirstOrDefault(s => s.Id == session.StatusId)).Name.ToString(),
+                    StatusName = _context.SessionStatuses.FirstOrDefault(s => s.Id == session.StatusId).Name.ToString(),
                     NewestDate = (dates.Count > 0 ? dates[0].Date : new DateTime(0)),
                 });
             }
@@ -189,7 +191,7 @@ namespace Votereum.Services
                     Description = voting.Description,
                     TypeId = voting.TypeId,
                     Order = voting.Order,
-                    //TypeName = voting.Type.Name,
+                    StatusId = voting.StatusId,
                     EndDate = voting.EndDate,
                 });
             }
@@ -389,7 +391,7 @@ namespace Votereum.Services
                 _context.Sessions.Add(newSession);
                 _context.SaveChanges();
 
-                var createSessionTx = await createSession.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { newSession.Id });
+                var createSessionTx = await createSession.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { newSession.Id }); //its 0.004 MATIC
                 if (createSessionTx.Status.Value == new HexBigInteger(1))
                     dbTransaction.Commit();
                 else
@@ -517,11 +519,11 @@ namespace Votereum.Services
             _context.SessionVotings.Add(newVoting);
             _context.SaveChanges();
 
-            var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, newVoting.Name, newVoting.TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
+            var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, newVoting.Name, newVoting.TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
             Nethereum.RPC.Eth.DTOs.TransactionReceipt addOptionsTx = new Nethereum.RPC.Eth.DTOs.TransactionReceipt();
 
             if (TypeId == 4 && ListOptions.Length > 0)  //options have to exist
-                addOptionsTx = await addOptions.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, ListOptions, OptionsNumber });
+                addOptionsTx = await addOptions.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { SessionId, newVoting.Id, ListOptions, OptionsNumber });
 
             if (createVotingTx.Status.Value == new HexBigInteger(1) && TypeId == 4 && addOptionsTx.Status.Value == new HexBigInteger(1))
             {
@@ -557,7 +559,7 @@ namespace Votereum.Services
             var addOptions = sessionContract.GetSessionContractFunction("addOptionsToListVoting");
             var account = sessionContract.GetAccount();
             var dbTransaction = _context.Database.BeginTransaction();
-            var getOptionsTx = await getOptionsFunc.CallDeserializingToObjectAsync<SessionListVotingOptions>(account.Address, null, null, new object[] { voting.SessionId, voting.Id });
+            var getOptionsTx = TypeId == 4 ? await getOptionsFunc.CallDeserializingToObjectAsync<SessionListVotingOptions>(account.Address, null, null, new object[] { voting.SessionId, voting.Id }) : null;
 
             if (session == null || voting == null)
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia lub głosowania", 404);
@@ -580,10 +582,10 @@ namespace Votereum.Services
                 voting.TypeId = TypeId;
 
                 if (TypeId == 4 && ListOptions.Length > 0 && getOptionsTx.optionIds.Count() == 0) //if voting has no option added
-                    addOptionsTx = await addOptions.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, ListOptions, OptionsNumber });
+                    addOptionsTx = await addOptions.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, ListOptions, OptionsNumber });
 
                 _context.SaveChanges();
-                var changeVotingTx = await changeVotingName.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, Name, TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
+                var changeVotingTx = await changeVotingName.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { SessionId, UpdateVotingId, Name, TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
 
                 if (changeVotingTx.Status.Value == new HexBigInteger(1) && (addOptionsTx.Status == null || addOptionsTx.Status.Value == new HexBigInteger(1)))
                     dbTransaction.Commit();
@@ -612,7 +614,7 @@ namespace Votereum.Services
 
             if (session == null)
                 return _errorService.GetErrorResponse<BasicResponse>("Nie znaleziono posiedzenia", 404);
-            if (session.ManagerId == UserId)
+            if (session.ManagerId != UserId)
                 return _errorService.GetErrorResponse<BasicResponse>("Nie posiadasz uprawnień do tego posiedzenia", 404);
             if (StatusId != null)
             {
@@ -627,7 +629,7 @@ namespace Votereum.Services
 
             session.StatusId = newStatusId;
             _context.SaveChanges();
-            var changeStatusTx = impactfulStatuses.Any(value => value == newStatusId) ? await changeSessionStatus.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { SessionId, sessionContract.StatusesParser(newStatusId, true) }) : null; //check if status should be change in contract
+            var changeStatusTx = impactfulStatuses.Any(value => value == newStatusId) ? await changeSessionStatus.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { SessionId, sessionContract.StatusesParser(newStatusId, true) }) : null; //check if status should be change in contract
 
             if (changeStatusTx == null || changeStatusTx.Status.Value == new HexBigInteger(1))
                 dbTransaction.Commit();
@@ -672,7 +674,7 @@ namespace Votereum.Services
             voting.StatusId = newStatusId;
             _context.SaveChanges();
 
-            var changeStatusTx = await changeVotingStatusFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { voting.Session.Id, VotingId, sessionContract.StatusesParser(newStatusId, false), voting.TypeId == 4 ? ContractVotingTypes.list : ContractVotingTypes.sequential });
+            var changeStatusTx = await changeVotingStatusFun.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { voting.Session.Id, VotingId, sessionContract.StatusesParser(newStatusId, false), voting.TypeId == 4 ? ContractVotingTypes.list.ToString() : ContractVotingTypes.sequential.ToString() });
 
             if (changeStatusTx.Status.Value == new HexBigInteger(1))
                 dbTransaction.Commit();
@@ -695,7 +697,7 @@ namespace Votereum.Services
                 {
                     var query = _context.SchedulePoints
                         .Include(s => s.SessionDate)
-                        .ThenInclude(sd=> sd.Session)
+                        .ThenInclude(sd => sd.Session)
                         .Where(s => SessionId == 0 || s.SessionDate.SessionId == SessionId)
                         .OrderBy(s => s.SessionDate.Date)
                         .ThenBy(s => s.SessionDateId)
@@ -930,7 +932,7 @@ namespace Votereum.Services
             _context.SessionVotingUsersVotes.Add(new SessionVotingUsersVote { UserId = UserId, VotingId = VotingId });
             _context.SaveChanges();
 
-            var voteTx = await voteInSeqVotingFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { voting.SessionId, VotingId, OptionNumber, UserId, user.Name + " " + user.Surname });
+            var voteTx = await voteInSeqVotingFun.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { voting.SessionId, VotingId, OptionNumber, UserId, user.Name + " " + user.Surname });
 
             if (voteTx.Status.Value == new HexBigInteger(1))
                 dbTransaction.Commit();
@@ -962,7 +964,7 @@ namespace Votereum.Services
             _context.SessionVotingUsersVotes.Add(new SessionVotingUsersVote { UserId = UserId, VotingId = VotingId });
             _context.SaveChanges();
 
-            var voteTx = await voteInVotingFun.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null, new object[] { voting.SessionId, VotingId, OptionIds, UserId, user.Name + " " + user.Surname });
+            var voteTx = await voteInVotingFun.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { voting.SessionId, VotingId, OptionIds, UserId, user.Name + " " + user.Surname });
 
             if (voteTx.Status.Value == new HexBigInteger(1))
                 dbTransaction.Commit();
@@ -1015,58 +1017,107 @@ namespace Votereum.Services
             }
             return response;
         }
-        public PDFResponse GetPDFResults(int UserId, int VotingId)
+        public async Task<PDFResponse> GetPDFResults(int UserId, int VotingId)
         {
             PDFResponse response = new();
 
             //Pobierane z blockchain///////////////////////////////////////////////////////////////////
-            var list = new List<ResultDto>
-            {
-                new ResultDto { Name = "ZA", Result = 248, ResultType = "głosów" },
-                new ResultDto { Name = "PRZECIW", Result = 194, ResultType = "głosów" },
-                new ResultDto { Name = "WSTRZYMUJE SIĘ", Result = 18, ResultType = "głosów" }
-            };
 
             var votesList = new List<(string, string)>();
+            var list = new List<ResultDto>();
 
-            var users = _context.Users.Where(u => u.RoleId == 3 || u.IsEnvoy == true).ToList();
-            int i = 0;
-            for (i = 0; i < users.Count; i++)
-            {
-                if (i < 248)
-                {
-                    votesList.Add(new(users[i].Name + " " + users[i].Surname, "ZA"));
-                }
-                else if (i < 442)
-                {
-                    votesList.Add(new(users[i].Name + " " + users[i].Surname, "PRZECIW"));
-                }
-                else
-                {
-                    votesList.Add(new(users[i].Name + " " + users[i].Surname, "WSTRZYMUJĘ\nSIĘ"));
-                }
-            }
+            ///////////////////////////////////////////////////////////////////////////////////////////
+            var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
+            var voting = _context.SessionVotings.Include(v => v.Type).Include(sv => sv.Session).ThenInclude(s => s.Manager).FirstOrDefault(sv => sv.Id == VotingId);
+            var getResultsFun = sessionContract.GetSessionContractFunction("getResultsFromSequentialVoting");
+            var getOptionsFunc = sessionContract.GetSessionContractFunction("getOptionsFromListVoting");
+            var getListResultsFun = sessionContract.GetSessionContractFunction("getResultsFromListVoting");
+            var account = sessionContract.GetAccount();
+            var dbTransaction = _context.Database.BeginTransaction();
             ///////////////////////////////////////////////////////////////////////////////////////////
 
-            var voting = _context.SessionVotings.Include(sv => sv.Session).ThenInclude(s => s.Manager).FirstOrDefault(sv => sv.Id == VotingId);
-            var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             if (voting == null)
-            {
                 return _errorService.GetErrorResponse<PDFResponse>("Nie znaleziono głosowania", 404);
-            }
 
+            StringBuilder resolution = new StringBuilder();
+            if (voting.TypeId == 4) //if its a list voting, we have to downlaod options
+            {
+                var getOptionsTx = await getOptionsFunc.CallDeserializingToObjectAsync<SessionListVotingOptions>(account.Address, null, null, new object[] { voting.SessionId, voting.Id });
+                var getResultsTx = await getListResultsFun.CallDeserializingToObjectAsync<SessionListVotingResults>(account.Address, null, null, new object[] { voting.SessionId, voting.Id });
+                var listOptions = new List<string>();
+                var listVotingResults = new List<listVotingResults>();
+
+                var OptionsNumberToChoose = getOptionsTx.optionNumberToChoose;
+                foreach (var option in getOptionsTx.optionNames)
+                    listOptions.Add(option);
+                foreach (var result in getResultsTx.listVotingResults.OrderByDescending(res => res.votesNumber))
+                    listVotingResults.Add(new listVotingResults { OptionNr = (int)result.id, Votes = (int)result.votesNumber, Voters = result.voters });
+
+                int rowNr = 0;
+                resolution.Append("Wybrane opcje:");
+                foreach ((string option, listVotingResults result) in listOptions.Zip(listVotingResults, (opt, res) => (opt, res)))
+                {
+                    list.Add(new ResultDto { Name = option, Result = result.Votes });
+
+                    if (rowNr < OptionsNumberToChoose)
+                        resolution.Append(" " + option + (OptionsNumberToChoose - rowNr > 1 ? "," : null));
+
+                    foreach (var voter in result.Voters)
+                    {
+                        votesList.Add(new(voter.fullname, option));
+                    }
+                    rowNr++;
+                }
+            }
+            else
+            {
+                var sessionVotingsResults = await getResultsFun.CallDeserializingToObjectAsync<SessionSeqVotingResults>(account.Address, null, null, new object[] { voting.SessionId, VotingId });
+                resolution.Append("Decyzja:");
+                foreach (var vote in sessionVotingsResults.votesFor)
+                {
+                    votesList.Add(new(vote.fullname, "ZA"));
+                }
+                foreach (var vote in sessionVotingsResults.votesAgainst)
+                {
+                    votesList.Add(new(vote.fullname, "PRZECIW"));
+                }
+                foreach (var vote in sessionVotingsResults.votesAbstain)
+                {
+                    votesList.Add(new(vote.fullname, "WSTRZYMUJĘ SIĘ"));
+                }
+                var ForVotesNumber = sessionVotingsResults.votesFor.Count();
+                var AgainstVotesNumber = sessionVotingsResults.votesAgainst.Count();
+                var AbstainVotesNumber = sessionVotingsResults.votesAbstain.Count();
+
+                if (voting.TypeId == 2)
+                {
+                    resolution.Append(" " + (ForVotesNumber > AgainstVotesNumber ? "Przyjęty" : "Odrzucony"));
+                }
+                if (voting.TypeId == 3)
+                {
+                    resolution.Append(" " + (ForVotesNumber > (AgainstVotesNumber + AbstainVotesNumber) ? "Przyjęty" : "Odrzucony"));
+                }
+
+                list = new List<ResultDto>
+                {
+                    new ResultDto { Name = "ZA", Result = ForVotesNumber},
+                    new ResultDto { Name = "PRZECIW", Result = AgainstVotesNumber },
+                    new ResultDto { Name = "WSTRZYMUJE SIĘ", Result = AbstainVotesNumber}
+                };
+            }
             bool IsManager = user.Id == voting.Session.Manager.Id ? true : false;
 
             var dto = new PDFGenerateDto
             {
-                VotingNumber = "Głosowanie nr " + voting.Order,
+                VotingNumber = "Głosowanie nr " + voting.Order + "\n(" + voting.Type.Name + ")",
                 Name = voting.Name,
                 SessionName = voting.Session.Name,
                 SessionDate = "Data Zakończenia: " + voting.EndDate.ToString(),
                 OptionsHeader = "Wybór",
-                ResultHeader = "Ilość Posłow",
+                ResultHeader = "Liczba głosów",
                 NamedColumn1 = "Osoba",
                 NamedColumn2 = "Głos",
+                Resolution = resolution.ToString(),
                 Position = IsManager ? user.Position : null,
                 Signature = IsManager ? user.Name + " " + user.Surname : null,
                 IsPublic = true,
