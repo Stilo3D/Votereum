@@ -47,7 +47,7 @@ const NotActiveDashboard = (session: ISessionData) => {
     const showSnackbar = useSnackbar();
     const { data: schedules, refetch } = useQuery<IScheduleData[]>(
         KEYS.SessionSchedule,
-        () => getSchedule(0)
+        () => getSchedule(session.id, true)
     );
     const { data: sessionVotings } = useQuery<ISessionVotingsData[]>({
         queryKey: KEYS.SessionVotings,

@@ -205,13 +205,13 @@ namespace Votereum.Controllers
 
         [HttpGet(EndpointsNames.GetSchedulePoints)]
         [Authorize(Roles = RoleAccessRights.ManagerAndEnvoy)]
-        public ActionResult<ScheduleResponse> GetSchedulePoints(int SessionId)
+        public ActionResult<ScheduleResponse> GetSchedulePoints(int SessionId, bool AllDates)
         {
             ScheduleResponse response;
             try
             {
                 var userId = int.TryParse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int parseUserId) ? parseUserId : 0;
-                response = _sessionService.GetSchedulePoints(userId, SessionId);
+                response = _sessionService.GetSchedulePoints(userId, SessionId, AllDates);
                 if (response.ErrorCode != 0)
                 {
                     return _httpService.HttpResult(response.ErrorCode, response.Message);

@@ -37,7 +37,7 @@ const ActiveDashboard = (session: ISessionData) => {
 
     const { data: schedules } = useQuery<IScheduleData[]>(
         KEYS.SessionSchedule,
-        () => getSchedule(session.id)
+        () => getSchedule(session.id, false)
     );
     const { data: sessionVotingsData } = useQuery<IActiveSessionVotingsData>(
         KEYS.SessionVotings,
