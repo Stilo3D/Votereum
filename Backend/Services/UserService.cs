@@ -177,8 +177,7 @@ namespace Votereum.Services
             var paginatedUsers = users
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize);
-            //var filtredUsers = users.Skip(startIndex).Take(pageSize).ToList();
-            foreach (var user in paginatedUsers)
+             foreach (var user in paginatedUsers)
             {
                 var pesel = user.Pesel;
                 string lastDigits = pesel.Substring(pesel.Length - 3);

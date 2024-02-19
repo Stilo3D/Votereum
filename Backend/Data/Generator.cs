@@ -75,8 +75,7 @@ namespace Votereum.Data
 
         public static List<User> GenerateEnvoys(int count)
         {
-            //int count = 460;
-            List<User> users = new List<User>();
+             List<User> users = new List<User>();
             for (int i = 0; i < count; i++)
             {
                 string gender = GenerateRandomGender();

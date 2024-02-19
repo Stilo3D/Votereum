@@ -24,12 +24,12 @@ namespace Votereum.Data
                     document.SetPageSize(PageSize.A4);
                     document.Open();
 
-                    //Two fonts with polish characters
+                    //Two fonts  
                     BaseFont baseFont = BaseFont.CreateFont(BaseFont.HELVETICA, BaseFont.CP1257, BaseFont.EMBEDDED);
                     BaseFont baseFontBold =
                         BaseFont.CreateFont(BaseFont.HELVETICA_BOLD, BaseFont.CP1257, BaseFont.EMBEDDED);
 
-                    // Document Header
+                    //  Header
                     Font header1Font = new Font(baseFontBold, 28, Font.BOLD);
                     Font header2Font = new Font(baseFontBold, 24, Font.BOLD);
                     Font header3Font = new Font(baseFontBold, 20, Font.BOLD);
@@ -53,8 +53,7 @@ namespace Votereum.Data
                     document.Add(spacing);
 
                     Font dataFont = new Font(baseFont, 20);
-                    //Add table with votes amount
-                    PdfPTable dataTable = new PdfPTable(2);
+                     PdfPTable dataTable = new PdfPTable(2);
 
                     // Table headers
                     Font headtableFont = new Font(baseFont, 16, Font.BOLD);
@@ -101,8 +100,7 @@ namespace Votereum.Data
 
                     document.Add(new Paragraph("\n\n"));
 
-                    //Named Results
-                    if (details.IsPublic && details.Votes != null)
+                     if (details.IsPublic && details.Votes != null)
                     {
                         int totalColumns = 12;
                         float rowHeight = 20f;
@@ -178,8 +176,7 @@ namespace Votereum.Data
                         document.Add(table);
                     }
 
-                    //Signature Issuer
-                    float fontSize = 14;
+                     float fontSize = 14;
                     float marginBetweenTexts = 10f;
                     Font font = new Font(baseFont, fontSize, Font.BOLD);
                     PdfContentByte contentByte = writer.DirectContent;
@@ -205,13 +202,11 @@ namespace Votereum.Data
                 }
                 catch (IOException)
                 {
-                    //MessageBox.Show"Dokument jest otwarty");
-                    throw;
+                     throw;
                 }
                 catch
                 {
-                    //MessageBox.Show("Coś poszlo nie tak");
-                    throw;
+                     throw;
                 }
                 finally
                 {

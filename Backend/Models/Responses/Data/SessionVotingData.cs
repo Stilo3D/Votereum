@@ -15,11 +15,6 @@ namespace Votereum.Models.Responses.Data
         public int StatusId { get; set; }
         public int OptionsNumberToChoose { get; set; }
         public List<string> ListOptions { get; set; }
-        //public List<VoteResultsData> Results { get; set; }
-
-        //public SessionVotingData()
-        //{
-        //    Results = new List<VoteResultsData>();
-        //}
+ 
     }
 }

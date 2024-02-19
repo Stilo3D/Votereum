@@ -600,28 +600,7 @@ contract SessionData {
 
         if (!voted) revert();
     }
-
-    // function getSessionsVotingIds(uint256 sessionId)
-    //     external
-    //     view
-    //     returns (uint256[] memory, uint256[] memory)
-    // {
-    //     uint256 index = findSessionIndex(sessionId);
-
-    //     uint256[] memory a = new uint256[](sessions[index].listVotings.length);
-    //     uint256[] memory b = new uint256[](
-    //         sessions[index].sequentialVotings.length
-    //     );
-
-    //     for (uint256 i = 0; i < sessions[index].listVotings.length; i++) {
-    //         a[i] = sessions[index].listVotings[i].id;
-    //     }
-    //     for (uint256 i = 0; i < sessions[index].sequentialVotings.length; i++) {
-    //         b[i] = sessions[index].sequentialVotings[i].id;
-    //     }
-
-    //     return (a, b);
-    // }
+ 
 }
 
 //Address of newest contract - 0x997F0bCDA035F0e4A4bbA05928383E1BD2F84B34

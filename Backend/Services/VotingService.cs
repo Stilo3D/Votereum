@@ -152,9 +152,7 @@ namespace Votereum.Services
                     return _errorService.GetErrorResponse<VotingResponse>("Nie znaleziono głosowania", 404);
             }
             if (voting != null)
-            {
-                //object[] _input = new object[0];
-
+            { 
                 var results = await getAllResults.CallDeserializingToObjectAsync<VotingResultsDto>(account.Address, null, null, new object[] { voting.Id });
                 var sum = results.Votes.Sum();
                 var newVote = new VotingData

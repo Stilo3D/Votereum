@@ -25,11 +25,7 @@ const ListResultPanel = (voting: IActiveSessionVotingData) => {
                 <div className="candidates-container">
                     <div className="option-result">
                         {voting?.listOptions?.map((option, index) => (
-                            <div
-                                key={index}
-                                // eslint-disable-next-line no-console
-                                onClick={() => console.log(votesNumber)}
-                            >
+                            <div key={index}>
                                 <Progress
                                     nameValue={option}
                                     value={

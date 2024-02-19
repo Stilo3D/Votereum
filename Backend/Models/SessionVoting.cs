@@ -14,7 +14,7 @@ namespace Votereum.Models
         public SessionVotingStatuses? Status { get; set; }
 
         /*
-        0 - Nierozpoczęte       //add candidates during voting addition
+        0 - Nierozpoczęte       
         1 - Aktywne
         2 - Zakonczone
          */

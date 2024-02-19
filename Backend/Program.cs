@@ -28,25 +28,16 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
-// Add services to the container.
-builder.Services.AddControllers().AddJsonOptions(options =>
+ builder.Services.AddControllers().AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.IgnoreNullValues = true;
 });
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
+ builder.Services.AddEndpointsApiExplorer();
 
-// Add services to the container.
-builder.Services.AddDbContext<VotereumContext>(options =>
+ builder.Services.AddDbContext<VotereumContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DBConnection")), ServiceLifetime.Transient);
 
-// Konfiguracja loggera Serilog
-//Log.Logger = new LoggerConfiguration()
-//    .WriteTo.MSSqlServer(
-//        connectionString: builder.Configuration.GetConnectionString("DBConnection"),
-//        sinkOptions: new MSSqlServerSinkOptions { TableName = "SQLLogs" })
-//    .CreateLogger();
-// Dodaj Serilog do już istniejącego ILogger
+ 
 builder.Services.AddLogging(loggingBuilder =>
 {
     loggingBuilder.AddSerilog();
@@ -178,8 +169,7 @@ using (var scope = app.Services.CreateScope())
                 new User("23456789012", "Przemysław", "Kuczyński", "Envoy123#", "ENV 123456", 3,null, true, true),
                 new User("23456789013", "Rafał", "Kurzyna", "Envoy123#", "ENV 123456", 3,null, true, true),
                 new User("59090381675", "Poseł", "Wioseł", "Haslo123#", "USR 123456", 4,null, true),
-                //Normal users to test
-                new User("59090381676", "Łukasz", "Malinowski", "Haslo123#", "ENV 123456", 3,null, true,true),
+                 new User("59090381676", "Łukasz", "Malinowski", "Haslo123#", "ENV 123456", 3,null, true,true),
                 new User("68110135319", "Marcin", "Kowalski", "Haslo123#", "ENV 123456", 3,null, true, true),
                 new User("69102919843", "Kamila", "Nowak",  "Haslo123#", "ENV 123456", 3, null, true, true),
                 new User("04282239262", "Katarzyna", "Duda", "Haslo123#", "USR 123456", 4, null,true),
@@ -187,54 +177,16 @@ using (var scope = app.Services.CreateScope())
                 new User("85092695152", "Łukasz", "Kowal", "Haslo123#", "USR 123456", 4, null),
                 new User("04210333213", "Kamil", "Marciniak", "Haslo123#", "USR 123456", 4, null),
             };
-            //users.AddRange(Generator.GenerateEnvoys());
-            foreach (var user in users)
+             foreach (var user in users)
             {
                 user.PasswordHash();
             }
             dbContext.Users.AddRange(users);
             dbContext.SaveChanges();
-            //DateTime data = DateTime.Now.Date;
-            //List<Voting> votes = new List<Voting>
-            //{
-            //    new Voting{Id=2 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2020 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeId=1, ManagerId=4,StatusId = 3, StartDate=new DateTime(2020,10,10,7,0,0), EndDate=new DateTime(2020,10,10,21,00,00)},
-            //    new Voting{Id=3 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2015 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeId=1, ManagerId=2, StartDate=new DateTime(2015,10,10,7,0,0), EndDate=new DateTime(2015,10,10,21,00,00)},
-            //    new Voting{Id=4 ,Name="Wybory Prezydenta Rzeczypospolitej Polskiej w 2010 r.", Description="Kandydaci na Prezydenta Rzeczypospolitej Polskiej", TypeId=1, ManagerId=2, StartDate=new DateTime(2010,10,20,7,0,0), EndDate=new DateTime(2010,10,20,21,00,00)},
-            //};
-            //List<SessionVoting> ParVotings = new List<SessionVoting>
-            //{
-            //    new SessionVoting{Name="Wybór Marszałka Sejmu RP", Description="Głosowanie za wyborem Marszałka Sejmu RP", TypeId=2, SessionId=1, Order=1},
-            //    new SessionVoting{Name="Wybór Marcina Kowalskiego na Wicemarszałka Sejmu RP", Description="Głosowanie za wyborem Marcina Kowalskiego na Wicemarszałka Sejmu RP", TypeId=3, SessionId=1, Order=3},
-            //    new SessionVoting{Name="Wybór Kamili Nowak na Wicemarszałka Sejmu RP", Description="Głosowanie za wyborem Kamili Nowak na Wicemarszałka Sejmu RP", TypeId=3, SessionId=1, Order=2}
-            //};
-            //List<SessionsParliament> sessions = new List<SessionsParliament>
-            //{
-            //    new SessionsParliament{ Name="1. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", StatusId=0, ManagerId=3},
-            //    new SessionsParliament{ Name="2. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 3 głosowania", StatusId=0, ManagerId=3},
-            //    new SessionsParliament{ Name="3. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 4 głosowania", StatusId=0, ManagerId=3},
-            //    new SessionsParliament{ Name="4. Posiedzenie Sejmu X Kadencji", Description="Zaplanowane 8 głosowań", StatusId=0, ManagerId=3},
-            //};
-            //dbContext.Sessions.AddRange(sessions);
-            //dbContext.SaveChanges();
-            //List<SessionDates> dates = new List<SessionDates>
-            //{
-            //    new SessionDates{ Date=DateTime.Now.Date, SessionId=1, IsActive=true},
-            //    new SessionDates{ Date=DateTime.Now.Date.AddDays(1), SessionId=1, IsActive=false},
-            //};
-            //dbContext.SessionDates.AddRange(dates);
-            //dbContext.SaveChanges();
-            //List<SchedulePoint> schedulePoints = new List<SchedulePoint>
-            //{
-            //    new SchedulePoint {Content = "12:00 - 12:15 Głosowania", Order=1, SessionDateId=1},
-            //    new SchedulePoint {Content = "12:15 - 14:00 Wypowiedzi", Order=2, SessionDateId=1},
-            //    new SchedulePoint {Content = "14:00 - 16:00 Przerwa", Order=3, SessionDateId=1},
-            //    new SchedulePoint {Content = "16:00 - 16:10 Głosowania", Order=4, SessionDateId=1},
-            //};
+            
             int count = dbContext.Users.Where(e => e.IsEnvoy == true & (e.RoleId == 2 || e.RoleId == 3)).Count();
             dbContext.Users.AddRange(Generator.GenerateEnvoys(460 - count));
-           /* dbContext.Votings.AddRange(votes);
-            dbContext.SessionVotings.AddRange(ParVotings);
-            dbContext.SchedulePoints.AddRange(schedulePoints);*/
+            
             dbContext.SaveChanges();
         }
     }
@@ -252,25 +204,16 @@ var columnOptions = new ColumnOptions
     }
 };
 
-//// Konfiguracja loggera Serilog
-Log.Logger = new LoggerConfiguration()
+ Log.Logger = new LoggerConfiguration()
     .WriteTo.MSSqlServer(
         connectionString: builder.Configuration.GetConnectionString("DBConnection"),
         sinkOptions: new SinkOptions { TableName = "Logs", AutoCreateSqlTable = true }
                 , null, null, LogEventLevel.Information, null, columnOptions: columnOptions, null, null)
     .MinimumLevel.Override("Microsoft", LogEventLevel.Error)
     .CreateLogger();
+ 
 
-//Log.Logger = new LoggerConfiguration()
-//    .WriteTo.MSSqlServer(
-//        connectionString: builder.Configuration.GetConnectionString("DBConnection"),
-//        sinkOptions: new MSSqlServerSinkOptions { TableName = "Logs", AutoCreateSqlTable = true },
-//        restrictedToMinimumLevel: LogEventLevel.Information)
-//    .MinimumLevel.Override("Microsoft", LogEventLevel.Error)
-//    .CreateLogger();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
+ if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 {
     app.UseSwagger();
     app.UseSwaggerUI(c =>
@@ -297,4 +240,4 @@ app.MapControllers();
 
 app.Run();
 
-//0xB86814B2Dbd7eDc73236841EA0CDD3E6A6De1d77 - new contract address
+ 

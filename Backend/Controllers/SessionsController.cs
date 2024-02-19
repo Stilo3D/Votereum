@@ -503,8 +503,7 @@ namespace Votereum.Controllers
             return _httpService.HttpOK(response);
         }
 
-        //Endpoint test
-        [HttpGet("AddAttendance")]
+         [HttpGet("AddAttendance")]
         public async Task<ActionResult> AddAttedance(int SessionId, int amountEnvoys)
         {
             try

@@ -3,7 +3,6 @@ import { ISessionData } from '../../Models/responses/ISessionData';
 import { PATHS } from '../../utils/consts';
 import Tile from '../Tile/Tile';
 import Button from '../Button/Button';
-// import Progress from '../Progress/Progress';
 import './SessionActive.css';
 
 const SessionActive = (session: ISessionData) => {

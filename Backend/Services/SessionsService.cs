@@ -1021,21 +1021,18 @@ namespace Votereum.Services
         {
             PDFResponse response = new();
 
-            //Pobierane z blockchain///////////////////////////////////////////////////////////////////
-
+ 
             var votesList = new List<(string, string)>();
             var list = new List<ResultDto>();
 
-            ///////////////////////////////////////////////////////////////////////////////////////////
-            var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
+             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             var voting = _context.SessionVotings.Include(v => v.Type).Include(sv => sv.Session).ThenInclude(s => s.Manager).FirstOrDefault(sv => sv.Id == VotingId);
             var getResultsFun = sessionContract.GetSessionContractFunction("getResultsFromSequentialVoting");
             var getOptionsFunc = sessionContract.GetSessionContractFunction("getOptionsFromListVoting");
             var getListResultsFun = sessionContract.GetSessionContractFunction("getResultsFromListVoting");
             var account = sessionContract.GetAccount();
             var dbTransaction = _context.Database.BeginTransaction();
-            ///////////////////////////////////////////////////////////////////////////////////////////
-
+ 
             if (voting == null)
                 return _errorService.GetErrorResponse<PDFResponse>("Nie znaleziono głosowania", 404);
 

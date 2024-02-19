@@ -5,7 +5,6 @@ import Button from '../../../Components/Button/Button';
 import useSessions from '../../../Hooks/useSessions';
 import { useSnackbar } from '../../../Hooks/useSnackbar';
 
-// eslint-disable-next-line no-unused-vars
 const NotStarted = (session: ISessionData) => {
     const { confirmPresence } = useSessions();
     const showSnackbar = useSnackbar();

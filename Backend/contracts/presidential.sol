@@ -81,8 +81,7 @@ contract PresidentialVoting {
             newCandidate.fullname = candidatesList[i];
             newCandidate.votes = 0; // Initialize vote count to 0
 
-            // Add the new candidate to the candidates array
-            votings[indexOfActiveVoting].candidates.push(newCandidate);
+             votings[indexOfActiveVoting].candidates.push(newCandidate);
         }
 
         candidatesAdded = true;

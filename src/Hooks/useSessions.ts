@@ -20,8 +20,6 @@ const useSessions = () => {
                 ENDPOINTS.GetSession + '?SessionId=' + id
             );
             return response.data;
-            //const rawData = response.data;
-            //return { succeed: true, data: rawData };
         } catch (error) {
             return parseApiErrors(error);
         }

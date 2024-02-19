@@ -28,7 +28,7 @@ module.exports = {
         'react/jsx-filename-extension': [
             1,
             { extensions: ['.js', '.ts', '.tsx'] },
-        ], //should add ".ts" if typescript project
+        ],
         quotes: ['error', 'single'],
         semi: ['error', 'always'],
 
@@ -42,7 +42,7 @@ module.exports = {
                 ignoreDeclarationSort: true,
             },
         ],
-        'react-hooks/rules-of-hooks': 'error', // Checks rules of Hooks
+        'react-hooks/rules-of-hooks': 'error',
         'react/prop-types': 'off',
     },
 };
