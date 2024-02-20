@@ -154,6 +154,7 @@ namespace Votereum.Services
             if (voting != null)
             { 
                 var results = await getAllResults.CallDeserializingToObjectAsync<VotingResultsDto>(account.Address, null, null, new object[] { voting.Id });
+                
                 var sum = results.Votes.Sum();
                 var newVote = new VotingData
                 {
