@@ -177,8 +177,7 @@ namespace Votereum.Services
             var paginatedUsers = users
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize);
-            //var filtredUsers = users.Skip(startIndex).Take(pageSize).ToList();
-            foreach (var user in paginatedUsers)
+             foreach (var user in paginatedUsers)
             {
                 var pesel = user.Pesel;
                 string lastDigits = pesel.Substring(pesel.Length - 3);
@@ -293,6 +292,11 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<UserResponse>("Niepoprawny numer PESEL", 400);
             }
+
+            var birthday = user.GetDateBirth();
+
+            if (user.CalculateAge(birthday) < 18)
+                return _errorService.GetErrorResponse<UserResponse>("Musisz mieć ukończone 18 lat", 400);
 
             if (!user.ValidateID())
             {

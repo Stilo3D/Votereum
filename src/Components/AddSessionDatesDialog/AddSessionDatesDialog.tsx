@@ -2,10 +2,6 @@ import React, { useState } from 'react';
 import './AddSessionDatesDialog.css';
 import { Button, Dialog, DialogContent, DialogTitle } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-// import {
-//     DateValidationError,
-//     PickerChangeHandlerContext,
-// } from '@mui/x-date-pickers';
 
 const AddSessionDateDialog: React.FC<AddDateDialogProps> = ({
     open,

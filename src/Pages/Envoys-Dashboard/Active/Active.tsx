@@ -14,7 +14,6 @@ import { KEYS } from '../../../utils/consts';
 import ListVotingPanel from '../../../Components/ListVotingPanel/ListVotingPanel';
 import ListResultPanel from '../../../Components/ListResultPanel/ListResultPanel';
 
-// eslint-disable-next-line no-unused-vars
 const Active = (session: ISessionData) => {
     const { getActiveSessionVotings, getSchedule } = useSessions();
     const [sessionVotings, setSessionVotings] =
@@ -25,7 +24,7 @@ const Active = (session: ISessionData) => {
 
     const { data: schedules } = useQuery<IScheduleData[]>(
         KEYS.SessionSchedule,
-        () => getSchedule(session.id)
+        () => getSchedule(session.id, false)
     );
     const { data: sessionVotingsData } = useQuery<IActiveSessionVotingsData>(
         KEYS.SessionVotings,

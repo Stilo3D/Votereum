@@ -37,7 +37,7 @@ const ProgressBar: React.FC<ProgressProps> = ({
         borderRadius: 5,
         textAlign: 'left' as const,
         display: 'flex',
-        alignItems: 'center', // Dodaj align-items
+        alignItems: 'center',
     };
 
     const labelStyles = {

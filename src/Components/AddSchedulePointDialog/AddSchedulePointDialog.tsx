@@ -67,7 +67,6 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
             onEditPoint(content, order, sessionDateId, id);
             setHelper(false);
             setMainColor('white');
-            //setContent('');
             onClose();
         }
     };
@@ -129,7 +128,6 @@ const AddSchedulePointDialog: React.FC<AddSchedulePointDialogProps> = ({
                         style: {
                             color: 'white',
                             borderRadius: '6px',
-                            //padding: '5px 5px !important',
                         },
                     }}
                     InputLabelProps={{

@@ -20,8 +20,6 @@ const useSessions = () => {
                 ENDPOINTS.GetSession + '?SessionId=' + id
             );
             return response.data;
-            //const rawData = response.data;
-            //return { succeed: true, data: rawData };
         } catch (error) {
             return parseApiErrors(error);
         }
@@ -139,10 +137,14 @@ const useSessions = () => {
         }
     };
 
-    const getSchedule = async (id: number) => {
+    const getSchedule = async (id: number, allDates: boolean) => {
         try {
             const response = await axiosAuth.get(
-                ENDPOINTS.GetSchedule + '?SessionId=' + id
+                ENDPOINTS.GetSchedule +
+                    '?SessionId=' +
+                    id +
+                    '&AllDates=' +
+                    allDates
             );
             return response.data.schedulePoints;
         } catch (error) {

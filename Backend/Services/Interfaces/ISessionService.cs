@@ -23,7 +23,7 @@ namespace Votereum.Services.Interfaces
         Task<BasicResponse> UpdateSessionVoting(int UserId, int UpdateVotingId, int SessionId, int TypeId, int Order, string Name, string Description, string?[] ListOptions, int? OptionsNumber);
         Task<BasicResponse> ChangeStatus(int UserId, int SessionId, int? StatusId);
         Task<BasicResponse> ChangeVotingStatus(int UserId, int VotingId, int? StatusId);
-        ScheduleResponse GetSchedulePoints(int UserId, int SessionId);
+        ScheduleResponse GetSchedulePoints(int UserId, int SessionId, bool AllDates);
         BasicResponse AddSchedulePoint(int SessionId, int Order, string Content, int UserId);
         BasicResponse EditSchedulePoint(int Id, int SessionDateId, int Order, string Content, int UserId);
         BasicResponse DeleteSchedulePoint(int PointId, int UserId);

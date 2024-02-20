@@ -79,7 +79,7 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<SessionResponse>("Brak aktualnego posiedzenia", 404);
             }
-            var dates = _context.SessionDates.Where(sd => sd.SessionId == session.Id).Select(s => s.Date.ToString("dd MMMM yyyy")).ToList();
+            var dates = _context.SessionDates.Where(sd => sd.SessionId == session.Id).OrderBy(sd => sd.Date.Date).Select(s => s.Date.ToString("dd MMMM yyyy")).ToList();
             var present = _context.EnvoysAttendance.Include(ea => ea.SessionDate).FirstOrDefault(ea => ea.EnvoyId == UserId && ea.SessionDate.Date.Equals(DateTime.Now.Date));
             response = new SessionResponse
             {
@@ -203,7 +203,7 @@ namespace Votereum.Services
             SessionDatesResponse response = new SessionDatesResponse();
             try
             {
-                var dates = _context.SessionDates.Where(sd => sd.SessionId == SessionId && sd.Date >= DateTime.Now.Date).ToList();
+                var dates = _context.SessionDates.Where(sd => sd.SessionId == SessionId && sd.Date >= DateTime.Now.Date).OrderBy(sd => sd.Date.Date).ToList();
                 if (dates == null)
                 {
                     return _errorService.GetErrorResponse<SessionDatesResponse>("Brak dat w przód dla posiedzenia", 404);
@@ -666,9 +666,12 @@ namespace Votereum.Services
                 if (status == null)
                     return _errorService.GetErrorResponse<BasicResponse>("Podano nieprawidłowy status", 404);
             }
-
             int newStatusId = status != null ? status.Id : ++voting.StatusId;
             var newStatus = _context.SessionVotingStatuses.FirstOrDefault(ss => ss.Id == newStatusId);
+            if (newStatusId == 2)
+            {
+                voting.EndDate = DateTime.Now;
+            }
             if (newStatus == null)
                 return _errorService.GetErrorResponse<BasicResponse>("Nowy status jest nieprawidłowy", 404);
             voting.StatusId = newStatusId;
@@ -687,18 +690,18 @@ namespace Votereum.Services
             return response;
         }
 
-        public ScheduleResponse GetSchedulePoints(int UserId, int SessionId)
+        public ScheduleResponse GetSchedulePoints(int UserId, int SessionId, bool AllDates)
         {
             ScheduleResponse response = new ScheduleResponse();
             try
             {
                 var schedule = new List<SchedulePoint>();
-                if (SessionId == 0)
+                if (AllDates)
                 {
                     var query = _context.SchedulePoints
                         .Include(s => s.SessionDate)
                         .ThenInclude(sd => sd.Session)
-                        .Where(s => SessionId == 0 || s.SessionDate.SessionId == SessionId)
+                        .Where(s => s.SessionDate.SessionId == SessionId && s.SessionDate.Date >= DateTime.Now.Date && (s.SessionDate.Date == DateTime.Now.Date || AllDates))
                         .OrderBy(s => s.SessionDate.Date)
                         .ThenBy(s => s.SessionDateId)
                         .ThenBy(s => s.Order)
@@ -1021,12 +1024,10 @@ namespace Votereum.Services
         {
             PDFResponse response = new();
 
-            //Pobierane z blockchain///////////////////////////////////////////////////////////////////
 
             var votesList = new List<(string, string)>();
             var list = new List<ResultDto>();
 
-            ///////////////////////////////////////////////////////////////////////////////////////////
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             var voting = _context.SessionVotings.Include(v => v.Type).Include(sv => sv.Session).ThenInclude(s => s.Manager).FirstOrDefault(sv => sv.Id == VotingId);
             var getResultsFun = sessionContract.GetSessionContractFunction("getResultsFromSequentialVoting");
@@ -1034,7 +1035,6 @@ namespace Votereum.Services
             var getListResultsFun = sessionContract.GetSessionContractFunction("getResultsFromListVoting");
             var account = sessionContract.GetAccount();
             var dbTransaction = _context.Database.BeginTransaction();
-            ///////////////////////////////////////////////////////////////////////////////////////////
 
             if (voting == null)
                 return _errorService.GetErrorResponse<PDFResponse>("Nie znaleziono głosowania", 404);

@@ -87,7 +87,7 @@ const VotingResults = () => {
                                         </span>
                                         <span className="voting-results-element">
                                             {result.votes}
-                                            {bestScore == result.votes && (
+                                            {result.percentageOfVotes > 50 && (
                                                 <EmojiEventsIcon className="voting-result-emoji" />
                                             )}
                                         </span>

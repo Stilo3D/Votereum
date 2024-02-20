@@ -36,7 +36,6 @@ const AuthService = () => {
     const userToState = () => {
         const token = localStorage.getItem(LOCALSTORAGE.accessToken);
         if (token) {
-            //loginContext();
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const decodedToken: any = jwtDecode(token);
             login({
