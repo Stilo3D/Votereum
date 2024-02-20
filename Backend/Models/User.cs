@@ -105,29 +105,28 @@ namespace Votereum.Models
             int month = int.Parse(this.Pesel.Substring(2, 2));
             int day = int.Parse(this.Pesel.Substring(4, 2));
 
-            if (month > 80)
+            if (month > 80 && month <= 92)
             {
                 year += 1800;
                 month -= 80;
             }
-            else if (month > 60)
+            else if (month > 0 && month <= 12)
             {
-                year += 2200;
-                month -= 60;
+                year += 1900;
             }
-            else if (month > 40)
-            {
-                year += 2100;
-                month -= 40;
-            }
-            else if (month > 20)
+            else if (month > 20 && month <= 32)
             {
                 year += 2000;
                 month -= 20;
             }
+            else if (month > 40 && month <= 52)
+            {
+                year += 2100;
+                month -= 40;
+            }
             else
             {
-                year += 1900;
+                throw new ArgumentException("Nieprawidłowy numer PESEL - nieprawidłowy miesiąc.");
             }
 
             return new DateTime(year, month, day);
