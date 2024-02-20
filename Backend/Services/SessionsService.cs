@@ -79,7 +79,7 @@ namespace Votereum.Services
             {
                 return _errorService.GetErrorResponse<SessionResponse>("Brak aktualnego posiedzenia", 404);
             }
-            var dates = _context.SessionDates.Where(sd => sd.SessionId == session.Id).Select(s => s.Date.ToString("dd MMMM yyyy")).ToList();
+            var dates = _context.SessionDates.Where(sd => sd.SessionId == session.Id).OrderBy(sd => sd.Date.Date).Select(s => s.Date.ToString("dd MMMM yyyy")).ToList();
             var present = _context.EnvoysAttendance.Include(ea => ea.SessionDate).FirstOrDefault(ea => ea.EnvoyId == UserId && ea.SessionDate.Date.Equals(DateTime.Now.Date));
             response = new SessionResponse
             {
@@ -203,7 +203,7 @@ namespace Votereum.Services
             SessionDatesResponse response = new SessionDatesResponse();
             try
             {
-                var dates = _context.SessionDates.Where(sd => sd.SessionId == SessionId && sd.Date >= DateTime.Now.Date).ToList();
+                var dates = _context.SessionDates.Where(sd => sd.SessionId == SessionId && sd.Date >= DateTime.Now.Date).OrderBy(sd => sd.Date.Date).ToList();
                 if (dates == null)
                 {
                     return _errorService.GetErrorResponse<SessionDatesResponse>("Brak dat w przód dla posiedzenia", 404);

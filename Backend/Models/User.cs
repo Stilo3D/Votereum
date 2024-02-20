@@ -79,6 +79,9 @@ namespace Votereum.Models
 
         public bool ValidatePesel()
         {
+            if (this.Pesel == null)
+                return false;
+
             int[] multipliers = { 1, 3, 7, 9, 1, 3, 7, 9, 1, 3 };
 
             int sum = 0;
@@ -94,6 +97,50 @@ namespace Votereum.Models
                 return true;
             }
             return false;
+        }
+
+        public DateTime GetDateBirth()
+        {
+            int year = int.Parse(this.Pesel.Substring(0, 2));
+            int month = int.Parse(this.Pesel.Substring(2, 2));
+            int day = int.Parse(this.Pesel.Substring(4, 2));
+
+            if (month > 80)
+            {
+                year += 1800;
+                month -= 80;
+            }
+            else if (month > 60)
+            {
+                year += 2200;
+                month -= 60;
+            }
+            else if (month > 40)
+            {
+                year += 2100;
+                month -= 40;
+            }
+            else if (month > 20)
+            {
+                year += 2000;
+                month -= 20;
+            }
+            else
+            {
+                year += 1900;
+            }
+
+            return new DateTime(year, month, day);
+        }
+
+        public int CalculateAge(DateTime birthday)
+        {
+            DateTime today = DateTime.Today;
+            TimeSpan difference = today - birthday;
+
+            int age = (int)(difference.TotalDays / 365.25);
+
+            return age;
         }
 
         public bool ValidateID()

@@ -293,6 +293,11 @@ namespace Votereum.Services
                 return _errorService.GetErrorResponse<UserResponse>("Niepoprawny numer PESEL", 400);
             }
 
+            var birthday = user.GetDateBirth();
+
+            if (user.CalculateAge(birthday) < 18)
+                return _errorService.GetErrorResponse<UserResponse>("Musisz mieć ukończone 18 lat", 400);
+
             if (!user.ValidateID())
             {
                 return _errorService.GetErrorResponse<UserResponse>("Niepoprawny numer dowodu", 400);
