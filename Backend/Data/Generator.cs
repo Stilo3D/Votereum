@@ -26,7 +26,7 @@ namespace Votereum.Data
             "Kamińska", "Kowal", "Mazur", "Jankowska", "Kwiatkowska", "Wojciechowska", "Krawczyk", "Kaczmarek", "Piotrowska",
             "Grabowska", "Zając", "Kwiecień", "Wróbel", "Marciniak", "Świątek", "Wieczorek", "Urbańska", "Gajos", "Duda",
             "Kaczyńska", "Pawłowska", "Woźniak", "Kaczmarek", "Witkowska", "Nowakowska", "Król", "Malinowska", "Dudek", "Zawisza",
-            "Kaczmarczyk", "Górecka", "Sikora", "Sobczyk", "Błaszczyk", "Wesołowska", "Sadowska", "Zawisza", "Kowalscy", "Wiśniewscy"
+            "Kaczmarczyk", "Górecka", "Sikora", "Sobczyk", "Błaszczyk", "Wesołowska", "Sadowska", "Zawisza"
         };
 
         public static List<string> LastNamesMale = new List<string>
@@ -34,7 +34,7 @@ namespace Votereum.Data
             "Nowak", "Kowalski", "Wiśniewski", "Dąbrowski", "Lewandowski", "Kowalczyk", "Zieliński", "Szymański", "Wójcik",
             "Kamiński", "Kowal", "Mazur", "Jankowski", "Kwiatkowski", "Wojciechowski", "Krawczyk", "Kaczmarek", "Piotrowski",
             "Grabowski", "Zając", "Kwiecień", "Wróbel", "Marciniak", "Świątek", "Wieczorek", "Urbański", "Gajos", "Duda",
-            "Kaczyński", "Pawłowski", "Woźniak", "Kaczmarek", "Witkowski", "Nowakowski", "Król", "Malinowski", "Dudek", "Kowalscy", "Wiśniewscy"
+            "Kaczyński", "Pawłowski", "Woźniak", "Kaczmarek", "Witkowski", "Nowakowski", "Król", "Malinowski", "Dudek"
         };
 
         public static string GenerateRandomFirstName(string gender)
