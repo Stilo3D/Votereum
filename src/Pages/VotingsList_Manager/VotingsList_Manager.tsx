@@ -158,6 +158,7 @@ const VotingsList_Manager = () => {
                                         2000
                                             ? voting.date
                                                   ?.toString()
+                                                  .slice(0, -3)
                                                   .replace('T', ' ')
                                             : 'Brak danych'}
                                     </TableCell>
