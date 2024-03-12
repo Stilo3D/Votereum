@@ -205,7 +205,11 @@ const UserHome = () => {
                             size="200"
                         ></UserAvatar>
                     </div>
-                    {user?.position != null && <p>{user?.position}</p>}
+                    <div className="userhomepage-position">
+                        <p className="userhomepage-position-p">
+                            {user?.position != null && <>{user?.position}</>}
+                        </p>
+                    </div>
                     <div className="info">
                         <p>
                             <span className="label">Imię:</span>
