@@ -391,7 +391,7 @@ namespace Votereum.Services
 
             if (!(foundVoting?.ManagerId == UserId))
                 return _errorService.GetErrorResponse<BasicResponse>("Brak uprawnień do dodawania kandydatów", 401);
-            if (foundVoting.StatusId != 0) throw new Exception();
+            if (foundVoting.StatusId != 0) return _errorService.GetErrorResponse<BasicResponse>("Aktualny status wyborów to" + foundVoting.StatusId , 400);
 
             var addCandidatesToState = await addCandidatesFun.SendTransactionAndWaitForReceiptAsync(account.Address, maxGas, new HexBigInteger(0), null, new object[] { Candidates });
 
