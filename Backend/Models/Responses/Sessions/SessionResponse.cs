@@ -12,5 +12,6 @@ namespace Votereum.Models.Responses
         public DateTime? NewestDate { get; set; }
         public List<string> Dates { get; set; }
         public bool UserIsPresent {  get; set; }
+        public bool? IsEnvoy { get; set; }
     }
 }

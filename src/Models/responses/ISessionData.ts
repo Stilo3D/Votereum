@@ -7,4 +7,5 @@ export interface ISessionData {
     dates: string[];
     userIsPresent: boolean;
     newestDate: Date;
+    isEnvoy: boolean;
 }
