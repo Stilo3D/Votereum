@@ -81,6 +81,12 @@ namespace Votereum.Services
             }
             var dates = _context.SessionDates.Where(sd => sd.SessionId == session.Id).OrderBy(sd => sd.Date.Date).Select(s => s.Date.ToString("dd MMMM yyyy")).ToList();
             var present = _context.EnvoysAttendance.Include(ea => ea.SessionDate).FirstOrDefault(ea => ea.EnvoyId == UserId && ea.SessionDate.Date.Equals(DateTime.Now.Date));
+            var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
+            bool isEnvoy = false;
+            if (user != null)
+            {
+                isEnvoy = (user.IsEnvoy == true && user.RoleId < 3) || user.RoleId == 3;
+            }
             response = new SessionResponse
             {
                 Id = session.Id,
@@ -89,7 +95,8 @@ namespace Votereum.Services
                 StatusId = session.StatusId,
                 StatusName = session.Status.Name,
                 Dates = dates,
-                UserIsPresent = present != null
+                UserIsPresent = present != null,
+                IsEnvoy = isEnvoy,
             };
             return response;
         }
@@ -1091,7 +1098,7 @@ namespace Votereum.Services
 
                 if (voting.TypeId == 2)
                 {
-                    resolution.Append(" " + (ForVotesNumber > AgainstVotesNumber && ForVotesNumber>=230 ? "Przyjęty" : "Odrzucony"));
+                    resolution.Append(" " + (ForVotesNumber > AgainstVotesNumber && ForVotesNumber >= 230 ? "Przyjęty" : "Odrzucony"));
                 }
                 if (voting.TypeId == 3)
                 {

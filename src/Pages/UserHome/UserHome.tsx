@@ -136,7 +136,7 @@ const UserHome = () => {
                             )}
                         </div>
                     </div>
-                ) : session != null ? (
+                ) : session != null && session.isEnvoy == true ? (
                     <SessionActive {...session} />
                 ) : (
                     <>
