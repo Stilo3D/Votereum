@@ -26,14 +26,15 @@ namespace Votereum.Services
                     using (var scope = _serviceProvider.CreateScope())
                     {
                         _context = scope.ServiceProvider.GetRequiredService<VotereumContext>();
-                        var check = _context.AppStates.FirstOrDefault(ap => ap.Id == 1).IsActive;
+                        var state = _context.AppStates.FirstOrDefault(ap => ap.Id == 1);
+                        var check = state != null ? state.IsActive : false;
                         if (check)
                         {
                             Log.Information("Sprawdzanie statusów jest uruchomione");
                             VotingsCheck(_context);
                         }
                     }
-                    await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+                    await Task.Delay(TimeSpan.FromHours(1), stoppingToken);
                 }
             }
             catch (Exception ex)
