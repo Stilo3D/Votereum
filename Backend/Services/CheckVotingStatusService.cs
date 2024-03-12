@@ -30,8 +30,8 @@ namespace Votereum.Services
                         var check = state != null ? state.IsActive : false;
                         if (check)
                         {
-                            Log.Information("Sprawdzanie statusów jest uruchomione " + state.IsActive);
-                            //VotingsCheck(_context);
+                            Log.Information("Sprawdzanie statusów jest uruchomione ");
+                            VotingsCheck(_context);
                         }
                     }
                     await Task.Delay(TimeSpan.FromHours(1), stoppingToken);

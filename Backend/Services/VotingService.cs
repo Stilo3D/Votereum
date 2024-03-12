@@ -137,7 +137,7 @@ namespace Votereum.Services
 
             var user = _context.Users.FirstOrDefault(u => u.Id == UserId);
             var getAllResults = _presidentialContract.GetPresidentialContractFunction("getAllResults");
-            CheckVotingStatusService.VotingsCheck(_context);
+            //CheckVotingStatusService.VotingsCheck(_context);
             if (detectActiveVoting)
             {
                 var activeVoting = _presidentialContract.GetPresidentialContractFunction("getLatestVotingId");
