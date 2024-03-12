@@ -1091,11 +1091,11 @@ namespace Votereum.Services
 
                 if (voting.TypeId == 2)
                 {
-                    resolution.Append(" " + (ForVotesNumber > AgainstVotesNumber ? "Przyjęty" : "Odrzucony"));
+                    resolution.Append(" " + (ForVotesNumber > AgainstVotesNumber && ForVotesNumber>=230 ? "Przyjęty" : "Odrzucony"));
                 }
                 if (voting.TypeId == 3)
                 {
-                    resolution.Append(" " + (ForVotesNumber > (AgainstVotesNumber + AbstainVotesNumber) ? "Przyjęty" : "Odrzucony"));
+                    resolution.Append(" " + (ForVotesNumber > (AgainstVotesNumber + AbstainVotesNumber) && ForVotesNumber >= 230 ? "Przyjęty" : "Odrzucony"));
                 }
 
                 list = new List<ResultDto>
