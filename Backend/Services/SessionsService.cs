@@ -1095,14 +1095,21 @@ namespace Votereum.Services
                 var ForVotesNumber = sessionVotingsResults.votesFor.Count();
                 var AgainstVotesNumber = sessionVotingsResults.votesAgainst.Count();
                 var AbstainVotesNumber = sessionVotingsResults.votesAbstain.Count();
-
+                var sum = ForVotesNumber + AgainstVotesNumber + AbstainVotesNumber;
                 if (voting.TypeId == 2)
                 {
-                    resolution.Append(" " + (ForVotesNumber > AgainstVotesNumber && ForVotesNumber >= 230 ? "Przyjęty" : "Odrzucony"));
+                    if (sum > 230)
+                        resolution.Append(" " + (ForVotesNumber > AgainstVotesNumber && ForVotesNumber >= 230 ? "Przyjęty" : "Odrzucony"));
+                    else
+                        resolution.Append(" Liczba głosów posłów jest niewystarczająca");
+
                 }
                 if (voting.TypeId == 3)
                 {
-                    resolution.Append(" " + (ForVotesNumber > (AgainstVotesNumber + AbstainVotesNumber) && ForVotesNumber >= 230 ? "Przyjęty" : "Odrzucony"));
+                    if (sum > 230)
+                        resolution.Append(" " + (ForVotesNumber > (AgainstVotesNumber + AbstainVotesNumber) && ForVotesNumber >= 230 ? "Przyjęty" : "Odrzucony"));
+                    else
+                        resolution.Append(" Liczba głosów posłów jest niewystarczająca");
                 }
 
                 list = new List<ResultDto>
