@@ -1062,19 +1062,32 @@ namespace Votereum.Services
 
                 int rowNr = 0;
                 resolution.Append("Wybrane opcje:");
-                foreach ((string option, listVotingResults result) in listOptions.Zip(listVotingResults, (opt, res) => (opt, res)))
+
+                var sum = 0;
+                foreach(var r in listVotingResults)
                 {
-                    list.Add(new ResultDto { Name = option, Result = result.Votes });
-
-                    if (rowNr < OptionsNumberToChoose)
-                        resolution.Append(" " + option + (OptionsNumberToChoose - rowNr > 1 ? "," : null));
-
-                    foreach (var voter in result.Voters)
-                    {
-                        votesList.Add(new(voter.fullname, option));
-                    }
-                    rowNr++;
+                    sum += r.Votes;
                 }
+
+                if (sum > 230)
+                {
+                    foreach ((string option, listVotingResults result) in listOptions.Zip(listVotingResults, (opt, res) => (opt, res)))
+                    {
+                        list.Add(new ResultDto { Name = option, Result = result.Votes });
+
+                        if (rowNr < OptionsNumberToChoose)
+                            resolution.Append(" " + option + (OptionsNumberToChoose - rowNr > 1 ? "," : null));
+
+                        foreach (var voter in result.Voters)
+                        {
+                            votesList.Add(new(voter.fullname, option));
+                        }
+                        rowNr++;
+                    }
+                }
+                else
+                    resolution.Append(" Liczba głosów posłów jest niewystarczająca");
+
             }
             else
             {
@@ -1095,14 +1108,21 @@ namespace Votereum.Services
                 var ForVotesNumber = sessionVotingsResults.votesFor.Count();
                 var AgainstVotesNumber = sessionVotingsResults.votesAgainst.Count();
                 var AbstainVotesNumber = sessionVotingsResults.votesAbstain.Count();
-
+                var sum = ForVotesNumber + AgainstVotesNumber + AbstainVotesNumber;
                 if (voting.TypeId == 2)
                 {
-                    resolution.Append(" " + (ForVotesNumber > AgainstVotesNumber && ForVotesNumber >= 230 ? "Przyjęty" : "Odrzucony"));
+                    if (sum > 230)
+                        resolution.Append(" " + (ForVotesNumber > AgainstVotesNumber && ForVotesNumber >= 230 ? "Przyjęty" : "Odrzucony"));
+                    else
+                        resolution.Append(" Liczba głosów posłów jest niewystarczająca");
+
                 }
                 if (voting.TypeId == 3)
                 {
-                    resolution.Append(" " + (ForVotesNumber > (AgainstVotesNumber + AbstainVotesNumber) && ForVotesNumber >= 230 ? "Przyjęty" : "Odrzucony"));
+                    if (sum > 230)
+                        resolution.Append(" " + (ForVotesNumber > (AgainstVotesNumber + AbstainVotesNumber) && ForVotesNumber >= 230 ? "Przyjęty" : "Odrzucony"));
+                    else
+                        resolution.Append(" Liczba głosów posłów jest niewystarczająca");
                 }
 
                 list = new List<ResultDto>
