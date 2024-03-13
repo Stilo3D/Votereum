@@ -145,6 +145,16 @@ img.Profile {
     text-overflow: ellipsis;
 }
 
-.positionValue{
+.positionValue {
     margin-left: auto !important;
+}
+
+.userhomepage-position {
+    position: relative;
+    width: 40%;
+    text-align: center;
+}
+
+.userhomepage-position-p {
+    position: absolute;
 }
