@@ -21,7 +21,7 @@ namespace Votereum.Services
         private readonly CheckVotingStatusService _statusCheckService;
         private readonly PresidentialContract _presidentialContract;
         private readonly IErrorService _errorService;
-        private readonly HexBigInteger maxGas = new HexBigInteger(6000000);
+        private readonly HexBigInteger maxGas = new HexBigInteger(7000000);
 
         public VotingService(VotereumContext context, IConfiguration configuration, IErrorService errorService, CheckVotingStatusService statusCheckService)
         {
@@ -277,7 +277,7 @@ namespace Votereum.Services
             var dbTransaction = _context.Database.BeginTransaction();
             object[] _input = new object[0];
 
-            var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(4000000), new HexBigInteger(0), null);
+            var createVotingTx = await createVoting.SendTransactionAndWaitForReceiptAsync(account.Address, new HexBigInteger(7000000), new HexBigInteger(0), null);
             var votingId = await getVotingId.CallAsync<int>(account.Address, null, null, _input);
             _context.Votings.Add(new Voting { Id = votingId, Name = Name, Description = Description, TypeId = TypeId, ManagerId = ManagerId, StatusId = 0 });
             _context.SaveChanges();
