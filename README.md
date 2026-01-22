@@ -1,46 +1,135 @@
-# Getting Started with Create React App
+# Votereum
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+---
 
-## Available Scripts
+## 📺 Demo
 
-In the project directory, you can run:
+[![Votereum Platform Demo](https://img.youtube.com/vi/mVl2FiBpAqk/maxresdefault.jpg)](https://youtu.be/mVl2FiBpAqk)
 
-### `npm start`
+_Watch a complete walkthrough of the Votereum voting platform in action_
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+---
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+### Enterprise Blockchain Voting Platform
 
-### `npm test`
+> Production-ready, full-stack decentralized voting system combining Polygon blockchain smart contracts with modern web technologies for governmental elections.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React_18-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://reactjs.org/)
+[![.NET](https://img.shields.io/badge/.NET_7-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![Solidity](https://img.shields.io/badge/Solidity-363636?style=flat-square&logo=solidity&logoColor=white)](https://soliditylang.org/)
+[![Polygon](https://img.shields.io/badge/Polygon-8247E5?style=flat-square&logo=polygon&logoColor=white)](https://polygon.technology/)
 
-### `npm run build`
+---
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## 🎯 What It Does
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+A comprehensive e-voting platform that records all votes on the Polygon blockchain for tamper-proof transparency, handling both **presidential elections** and **complex parliamentary sessions** with real-time management dashboards.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Why Blockchain for Voting?
 
-### `npm run eject`
+Traditional electronic voting systems face critical challenges around **trust and transparency**. Votereum leverages blockchain technology to address these concerns:
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+- **Immutability**: Once recorded on the blockchain, votes cannot be altered or deleted, preventing result manipulation
+- **Transparency**: Election results are publicly verifiable while maintaining voter privacy
+- **Auditability**: Complete audit trail from vote casting to final tallying without centralized control
+- **Decentralization**: No single point of failure or authority that can compromise election integrity
+- **Trust**: Cryptographic proof replaces the need to trust election administrators
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+This makes blockchain ideal for governmental elections where **public trust** and **verifiable integrity** are paramount.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+**Key Capabilities:**
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+- Presidential voting with candidate management
+- Parliamentary sessions with sequential (For/Against/Abstain) and list-based voting
+- Role-based access control (Admin, Manager, Envoy, Voter)
+- Real-time voting dashboards with live updates
+- PDF report generation for official documentation
+- Complete audit trail via blockchain immutability
 
-## Learn More
+## 🛠️ Tech Stack
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+**Frontend:** React 18 + TypeScript • Material-UI • Zustand • React Query • Ethers.js • Formik
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+**Backend:** ASP.NET Core 7 • Entity Framework Core • SQL Server • Nethereum • JWT Auth • Serilog
+
+**Blockchain:** Solidity • Polygon (EVM) • 2 Production Smart Contracts (800+ LOC)
+
+---
+
+## 🏗️ Architecture
+
+```
+React Frontend (50+ components)
+        ↕ REST API
+ASP.NET Core Backend
+    ↕           ↕
+SQL Server    Polygon
+(metadata)    (votes)
+```
+
+**Hybrid data model:** Fast SQL queries for UI, immutable blockchain storage for votes.
+
+---
+
+## 💡 Technical Highlights
+
+### Smart Contracts (Solidity)
+
+- **Presidential Contract:** Manages candidate elections with duplicate vote prevention
+- **Parliament Contract:** 600+ LOC handling nested voting structures (sessions → votings → options → voters)
+- Custom access modifiers, state machines, gas-optimized storage
+
+### Full-Stack Implementation
+
+- **50+ React components** including 25 page components and 19 reusable UI components
+- **40+ RESTful API endpoints** with service/repository pattern
+- **Multi-layer security:** Smart contract ownership + JWT auth + role-based guards + SHA256 password hashing
+- **Performance optimization:** React Query caching, list virtualization, optimistic updates
+
+### Professional Practices
+
+- Clean architecture with clear separation of concerns
+- Dependency injection and SOLID principles
+- Comprehensive error handling and structured logging
+- Azure deployment ready with environment configuration
+
+---
+
+## 📊 Project Metrics
+
+- **~15,000 lines of code** across frontend, backend, and smart contracts
+- **2 deployed smart contracts** on production Polygon network
+- **4-tier role system** with granular permissions
+- **6+ months** of active development
+
+---
+
+## 🎓 Skills Demonstrated
+
+| Category         | Technologies & Concepts                                                                               |
+| ---------------- | ----------------------------------------------------------------------------------------------------- |
+| **Frontend**     | React 18, TypeScript, Material-UI, State Management (Zustand/React Query), Web3 (Ethers.js)           |
+| **Backend**      | ASP.NET Core, Entity Framework, RESTful API Design, JWT Authentication, SQL Server                    |
+| **Blockchain**   | Solidity, Smart Contract Development, Gas Optimization, Nethereum, Web3 Integration                   |
+| **Architecture** | Microservices, Clean Architecture, Repository Pattern, Hybrid Storage Models                          |
+| **Security**     | Multi-layer auth/authz, Smart contract access control, Input validation, XSS/SQL injection prevention |
+| **DevOps**       | Azure deployment, Environment management, Database migrations, Git workflow                           |
+
+---
+
+## 💼 Why This Project Matters
+
+✅ **Complex problem solving** - Not a simple CRUD app; handles intricate governmental workflows
+
+✅ **Production quality** - Type-safe, secure, performant, and fully functional
+
+✅ **Modern stack** - Latest React, .NET 7, blockchain integration
+
+✅ **Full ownership** - Architected and built end-to-end independently
+
+✅ **Real-world application** - Solves actual governmental voting challenges
+
+---
+
+**Built with:** React • TypeScript • .NET • Solidity • Polygon • Material-UI • Entity Framework • Azure
