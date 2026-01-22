@@ -1,5 +1,15 @@
 # Votereum
 
+---
+
+## 📺 Demo
+
+[![Votereum Platform Demo](https://img.youtube.com/vi/mVl2FiBpAqk/maxresdefault.jpg)](https://youtu.be/mVl2FiBpAqk)
+
+_Watch a complete walkthrough of the Votereum voting platform in action_
+
+---
+
 ### Enterprise Blockchain Voting Platform
 
 > Production-ready, full-stack decentralized voting system combining Polygon blockchain smart contracts with modern web technologies for governmental elections.
@@ -36,8 +46,6 @@ This makes blockchain ideal for governmental elections where **public trust** an
 - Real-time voting dashboards with live updates
 - PDF report generation for official documentation
 - Complete audit trail via blockchain immutability
-
----
 
 ## 🛠️ Tech Stack
 
@@ -125,4 +133,3 @@ SQL Server    Polygon
 ---
 
 **Built with:** React • TypeScript • .NET • Solidity • Polygon • Material-UI • Entity Framework • Azure
-
